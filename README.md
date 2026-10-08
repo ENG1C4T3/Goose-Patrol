@@ -1,1 +1,5 @@
 # Goose-Patrol
+2026 ENG1 Project @ York Uni
+
+## Authors 
+- Ainsworth Coultart
