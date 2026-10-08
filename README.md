@@ -4,3 +4,4 @@
 ## Authors 
 - Ainsworth Coultart
 - Michael Tahiroğlu
+- Pritam Lokanathan
