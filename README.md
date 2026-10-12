@@ -6,3 +6,4 @@
 - Michael Tahiroğlu
 - Pritam Lokanathan
 - Alex Hutchcroft
+- Hasnain Naqvi
