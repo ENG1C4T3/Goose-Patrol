@@ -7,3 +7,4 @@
 - Pritam Lokanathan
 - Alex Hutchcroft
 - Hasnain Naqvi
+- Jawed Yari
