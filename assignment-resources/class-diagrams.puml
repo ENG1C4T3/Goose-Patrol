@@ -2,23 +2,24 @@
 class Entity {
    - sprite: Sprite
    - collision: Circle
-   - position: Vector2 
+   - centre: Vector2 
    - rotation: float 
 
-   + Entity(postition: Vector2, radius:float, texture: Texture)
+   + Entity(postition: Vector2, rotation: float, radius:float, texture: Texture)
 
    + getSprite(): Sprite
    + getCollision(): Circle
-   + getPosition(): Vector2
+   + getCentre(): Vector2
    + getRotation(): float
-   + setPosition(position: Vector2): void
+   + setCentre(position: Vector2): void
    + setRotation(rotation: float): void
 
    + isColldingWith(Entity entity): boolean
    + moveFacing(distance: float): void
    + setTexture(texture: Texture): void
+   + draw(batch: SpriteBatch): void
   
-   + //tick(dt: float): void//
+   + tick(dt: float): void
 
 }
 
