@@ -1,9 +1,12 @@
+package io.mapjhak.goosepatrol;
 import java.util.Vector;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Circle;
+import com.badlogic.gdx.math.MathUtils;
 
 // The Entity class combines a Sprite with a collision Circle. It also stores
 // information about position and rotation.
@@ -39,15 +42,34 @@ public class Entity {
         Texture texture,
         Vector2 position
     ) {
-        Entity(texture, position, 0.0f, 0.0f);
-        this.radius = Math.min(this.sprite.getHeight(), this.sprite.getWidth());
+        this.sprite = new Sprite(texture);
+        // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
+        this.sprite.setCenter(centre.x, centre.y);
+        this.collision = new Circle(centre, 1.0f);
+
+        this.centre = position;
+        this.rotation = 0.0f;
+
+        this.collision.setRadius(
+            Math.min(this.sprite.getHeight(), this.sprite.getWidth())
+        );
     }
 
     // texture only case
     Entity(
         Texture texture
     ) {
-        Entity(texture, Vector2(0.0f, 0.0f));
+        this.sprite = new Sprite(texture);
+        // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
+        this.sprite.setCenter(centre.x, centre.y);
+        this.collision = new Circle(centre, 1.0f);
+
+        this.centre = new Vector2(0.0f, 0.0f);
+        this.rotation = 0.0f;
+
+        this.collision.setRadius(
+            Math.min(this.sprite.getHeight(), this.sprite.getWidth())
+        );
     }
 
     // getters and setters. boring, but necessary.
@@ -58,7 +80,7 @@ public class Entity {
     float getRotation() { return this.rotation; }
 
     void setCentre(Vector2 newCentre) { this.centre = newCentre; }
-    void setRotation(Vector2 newRotation) { this.rotation = newRotation; }
+    void setRotation(float newRotation) { this.rotation = newRotation; }
     void setTexture(Texture newTexture) {
         this.sprite.setTexture(newTexture);
     }
@@ -85,8 +107,8 @@ public class Entity {
     // moves in the current rotation by a given amount
     void moveFacing(float distance) {
         this.centre.add(
-            distance * Math.cos(this.rotation),
-            distance * Math.sin(this.rotation)
+            distance * MathUtils.cos(this.rotation),
+            distance * MathUtils.sin(this.rotation)
         );
     }
 
