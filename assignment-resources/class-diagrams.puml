@@ -74,10 +74,12 @@ class Projectile{
    + itemType: ItemType
    + isGooseAttracting: boolean
    + isGooseScaring: boolean
+   + velocity: Vector2
    
    + Projectile(type: ItemType)
 
    + tick(dt: float): void
+   + collidesWith(entity: Entity): void
    + land(): void
 }
 
