@@ -11,15 +11,13 @@ public class Goose extends Entity {
     private float notHealthMax;
     private boolean isFlying;
 
-    // test constructor. note that the image itself is a dummy image
-    // with no data.
     Goose(float maxHealth) {
         super(
-            new Texture("goose_test.png"),
+            new Texture("goose.png"),
             new Vector2(0.0f, 0.0f)
         );
     }
-    
+
     // more getters and setters.
     float getNotHealth() {
         return this.notHealth;
