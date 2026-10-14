@@ -43,7 +43,7 @@ class Student{
    - sanityMax: float
    - items: Array<Item>
 
-   + Student()
+   + Student(initSanityMax: float)
 
    + getSanity(): float
    + setSanity(newSanity: float): void

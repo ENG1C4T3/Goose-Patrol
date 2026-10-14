@@ -1,7 +1,6 @@
 package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.math.Vector2;
 
 enum ItemType {
     ITEM1,
@@ -13,7 +12,7 @@ public class Projectile extends Entity {
     ItemType itemType;
     boolean gooseAttracting; // if true, geese follow this projectile
     boolean gooseScaring; // if true, goose run away from this projectile
-    Vector2 velocity; // defines the velocity of the projectile
+    float speed;
 
     // remove after player gets own class
     static Entity player = new Entity(null);
@@ -22,13 +21,16 @@ public class Projectile extends Entity {
         ItemType itemType,
         boolean gooseAttracting,
         boolean gooseScaring,
-        Vector2 initialVelocity
+        float speed,
+        Student student
     ) {
         super(new Texture("goose_test.png"));
-        this.velocity = initialVelocity;
+        this.speed = speed;
         this.gooseAttracting = gooseAttracting;
         this.gooseScaring = gooseScaring;
         this.itemType = itemType;
+
+        this.setRotation(student.getRotation());
     }
 
     // TODO: add a constructor that creates a Projectile from the Item class.
@@ -39,6 +41,6 @@ public class Projectile extends Entity {
 
     @Override
     void tick(float dt) {
-        this.moveCentre(velocity.scl(dt));
+        this.moveFacing(dt * speed);
     }
 }
