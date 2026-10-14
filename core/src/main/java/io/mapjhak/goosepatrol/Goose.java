@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Vector2;
 
 // Goose class. implements the titular enemy of the game.
 // Note that many other fields could eventually be introduced.
+
 public class Goose extends Entity {
     private float notHealth;
     private float notHealthMax;
@@ -42,6 +43,7 @@ public class Goose extends Entity {
     }
 
     // tick for the Goose class. does nothing so far.
+    @Override
     void tick(float dt) {};
 }
 

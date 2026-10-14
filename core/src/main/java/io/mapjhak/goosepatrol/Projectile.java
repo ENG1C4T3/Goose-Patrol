@@ -8,6 +8,9 @@ enum ItemType {
 }
 // remove after item gets its own ItemType enum.
 
+// Projectile class implements the active versions of Items that move
+// in a given direction.
+
 public class Projectile extends Entity {
     ItemType itemType;
     boolean gooseAttracting; // if true, geese follow this projectile

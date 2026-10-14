@@ -52,6 +52,7 @@ public class Student extends Entity {
     }
 
     // tick for the Student class. does nothing so far.
+    @Override 
     void tick(float dt) {}
 
 
