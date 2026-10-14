@@ -112,6 +112,13 @@ public class Entity {
         );
     }
 
+    // moves the centre by a given Vector2
+    void moveCentre(Vector2 dv) {
+        this.setCentre(
+            this.centre.add(dv)
+        );
+    }
+
     // tick class. does nothing for the entity class.
     // inheriting classes override tick to do their own stuff.
     void tick(float dt) {};
