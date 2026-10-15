@@ -69,11 +69,25 @@ public class ItemData {
         10.0f
     );
 
+    // missing item. this is returned by ItemData.getFromType
+    // if it can't find the given item type.
+    public static ItemData item_missing = new ItemData(
+        new Texture("item_missing.png"),
+        "MISSING ITEM",
+        -1.0f,
+        false,
+        false,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f
+    );
+
     static ItemData getFromType(ItemType type) {
         switch (type) {
             case ITEM_1: return item_1;
             case ITEM_2: return item_2;
-            default: return item_1; // TODO: make a proper "missing item" item
+            default: return item_missing;
         }
     }
 }
