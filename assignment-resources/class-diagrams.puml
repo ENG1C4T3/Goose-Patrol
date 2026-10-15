@@ -100,8 +100,8 @@ class GameMap {
    - playerSpawn: Vector2
    'maybe add an obstacles class later down the line if needed
 
-   'done for now until we figure out how the map will look
-   + GameMap(mapPath: String)
+   'nvm changed it to fit with tiles (thougt i was being smart LOL)
+   + GameMap(width: float, height: float)
 
    + getPlayerSpawn(): Vector2
    + isWithinBounds(hitbox: Rectangle): boolean
