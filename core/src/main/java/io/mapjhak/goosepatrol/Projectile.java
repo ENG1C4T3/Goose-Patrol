@@ -1,29 +1,22 @@
 package io.mapjhak.goosepatrol;
 
-import com.badlogic.gdx.graphics.Texture;
 // remove after item gets its own ItemType enum.
 
 // Projectile class implements the active versions of Items that move
 // in a given direction.
 
 public class Projectile extends Entity {
-    ItemType itemType;
-    boolean gooseAttracting; // if true, geese follow this projectile
-    boolean gooseScaring; // if true, goose run away from this projectile
+    ItemData data;
     float speed;
 
     Projectile(
-        ItemType itemType,
-        boolean isGooseAttracting,
-        boolean isGooseScaring,
+        ItemType type,
         float moveSpeed,
         Student student
     ) {
-        super(new Texture("goose_test.png"));
+        super(ItemData.getFromType(type).texture);
         speed = moveSpeed;
-        gooseAttracting = isGooseAttracting;
-        gooseScaring = isGooseScaring;
-        this.itemType = itemType;
+        data = ItemData.getFromType(type);
 
         setRotation(student.getRotation());
     }
@@ -37,9 +30,7 @@ public class Projectile extends Entity {
             item.getCollision().radius
         );
 
-        itemType = item.itemType;
-        gooseAttracting = item.isGooseAttracting;
-        gooseScaring = item.isGooseScaring;
+        data = item.data;
 
         speed = moveSpeed;
         setRotation(student.getRotation());

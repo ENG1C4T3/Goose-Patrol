@@ -5,28 +5,23 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Vector2;
 
 public class Item extends Entity {
-    ItemType itemType;
-    boolean isProjectile;
-    boolean isGooseAttracting;
-    boolean isGooseScaring;
-    float sanityGain;
+    ItemData data;
     boolean active = false;
-
-
 
     Item(ItemType type) {
         super(
             // makeTexture(),
-            loadTexture(type),
+            ItemData.getFromType(type).texture,
             new Vector2(0.0f, 0.0f),
             0.0f,
             16.0f
         );
-        this.itemType = type;
+        
+        data = ItemData.getFromType(type);
     }
 
     // creates item from projectile
-    Item(Projectile projectile, boolean isActive) {
+    Item(Projectile projectile) {
         super(
             projectile.getSprite().getTexture(),
             projectile.getCentre(),
@@ -34,11 +29,8 @@ public class Item extends Entity {
             projectile.getCollision().radius
         );
 
-        active = isActive;
-        isGooseAttracting = projectile.gooseAttracting;
-        isGooseScaring = projectile.gooseScaring;
-        sanityGain = 0.0f; // TODO: change this once we have a proper item indexing system
-        
+        active = true;
+        data = projectile.data;  
     }
 
     // sets item to a certain colour
@@ -51,19 +43,8 @@ public class Item extends Entity {
         return texture;
     }
 
-    private static Texture loadTexture(ItemType type) {
-        switch (type) {
-            case ITEM_1:
-                return new Texture("item1_test.png");
-            case ITEM_2:
-                return new Texture("item2_test.png");
-            default:
-                return makeTexture();
-        }
-    }
-
     Projectile toProjectile(Student student, float speed) {
-        return new Projectile(itemType, isGooseAttracting, isGooseScaring, speed, student );
+        return new Projectile(this, speed, student);
     }
 
     @Override 
