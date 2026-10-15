@@ -90,4 +90,82 @@ Entity <|-- Goose
 Entity <|-- Item
 Entity <|-- Student
 Entity <|-- Projectile
+
+/'
+\\\\\\\\\\\\\\\ GAME MAP SECION /////////////
+'/
+class GameMap {
+   - tiledMap: TiledMap
+   - bounds: Rectangle
+   - playerSpawn: Vector2
+   'maybe add an obstacles class later down the line if needed
+
+   'done for now until we figure out how the map will look
+   + GameMap(mapPath: String)
+
+   + getPlayerSpawn(): Vector2
+   + isWithinBounds(hitbox: Rectangle): boolean
+   + isWalkable(hitbox: Rectangle): boolean
+   + getTiledMap(): TiledMap
+   + dispose(): void
+}
+
+
+class ItemSpawner {
+   - gameMap: GameMap
+
+   + ItemSpawner(gameMap: GameMap)
+
+   + spawnItem(itemType: ItemType, position: Vector2): Item
+   + spawnRandomItem(itemType: ItemType): Item
+   + canSpawnAt(position: Vector2): boolean
+   + getRandomSpawnPosition(): Vector2
+}
+
+GameMap <|-- ItemSpawner
+ItemSpawner --> Item 
+ItemSpawner --> ItemType
+
+/'
+\\\\\\\\\\\\\\\ HIDDEN EVENTS SECTION /////////////
+'/
+
+class HiddenEventManager {
+   - events: Array<HiddenEvent>
+   - triggeredCount: int
+
+   + HiddenEventManager()
+
+   + addEvent(event: HiddenEvent): void
+   + checkEvents(playerCollision: Circle): void
+   + getTriggeredCount(): int
+   + resetEvents(): void
+}
+
+class HiddenEvent {
+   - eventID: int
+   - triggerArea: Rectangle
+   - triggered: boolean
+   - eventType: EventType
+
+   + HiddenEvent(eventID: int, triggerArea: Rectangle, eventType: EventType)
+
+   + canTrigger(playerCollision: Circle): boolean
+   + trigger(): void
+   + isTriggered(): boolean
+}
+
+enum EventType {
+   Good,
+   bad,
+   evil,
+   etc...
+}
+
+HiddenEventManager <|-- HiddenEvent
+HiddenEvent --> EventType
+
+
+
 @enduml
+
