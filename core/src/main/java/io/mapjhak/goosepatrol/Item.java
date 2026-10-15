@@ -25,6 +25,22 @@ public class Item extends Entity {
         this.itemType = type;
     }
 
+    // creates item from projectile
+    Item(Projectile projectile, boolean isActive) {
+        super(
+            projectile.getSprite().getTexture(),
+            projectile.getCentre(),
+            projectile.getRotation(),
+            projectile.getCollision().radius
+        );
+
+        active = isActive;
+        isGooseAttracting = projectile.gooseAttracting;
+        isGooseScaring = projectile.gooseScaring;
+        sanityGain = 0.0f; // TODO: change this once we have a proper item indexing system
+        
+    }
+
     // sets item to a certain colour
     private static Texture makeTexture() {
         Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);

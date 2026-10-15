@@ -12,26 +12,38 @@ public class Projectile extends Entity {
     boolean gooseScaring; // if true, goose run away from this projectile
     float speed;
 
-    // remove after player gets own class
-    static Entity player = new Entity(null);
-
     Projectile(
         ItemType itemType,
-        boolean gooseAttracting,
-        boolean gooseScaring,
-        float speed,
+        boolean isGooseAttracting,
+        boolean isGooseScaring,
+        float moveSpeed,
         Student student
     ) {
         super(new Texture("goose_test.png"));
-        this.speed = speed;
-        this.gooseAttracting = gooseAttracting;
-        this.gooseScaring = gooseScaring;
+        speed = moveSpeed;
+        gooseAttracting = isGooseAttracting;
+        gooseScaring = isGooseScaring;
         this.itemType = itemType;
 
         setRotation(student.getRotation());
     }
 
-    // TODO: add a constructor that creates a Projectile from the Item class.
+    // creates projectile from item.
+    Projectile(Item item, float moveSpeed, Student student) {
+        super(
+            item.getSprite().getTexture(),
+            item.getCentre(),
+            item.getRotation(),
+            item.getCollision().radius
+        );
+
+        itemType = item.itemType;
+        gooseAttracting = item.isGooseAttracting;
+        gooseScaring = item.isGooseScaring;
+
+        speed = moveSpeed;
+        setRotation(student.getRotation());
+    }
 
     boolean collidesWith(Entity entity) {
         return entity.collidesWith(this);
