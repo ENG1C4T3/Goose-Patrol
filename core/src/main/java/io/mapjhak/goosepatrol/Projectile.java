@@ -28,7 +28,7 @@ public class Projectile extends Entity {
         this.gooseScaring = gooseScaring;
         this.itemType = itemType;
 
-        this.setRotation(student.getRotation());
+        setRotation(student.getRotation());
     }
 
     // TODO: add a constructor that creates a Projectile from the Item class.
@@ -39,6 +39,6 @@ public class Projectile extends Entity {
 
     @Override
     void tick(float dt) {
-        this.moveFacing(dt * speed);
+        moveFacing(dt * speed);
     }
 }

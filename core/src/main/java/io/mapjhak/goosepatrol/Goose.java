@@ -21,25 +21,25 @@ public class Goose extends Entity {
 
     // more getters and setters.
     float getNotHealth() {
-        return this.notHealth;
+        return notHealth;
     }
 
     // sets the value of notHealth. ensures that this stays between
     // 0.0f and maxNotHealth.
     void setNotHealth(float newHealth) {
-        this.notHealth = MathUtils.clamp(
+        notHealth = MathUtils.clamp(
             newHealth,
             0.0f,
-            this.notHealthMax
+            notHealthMax
         );
     }
 
-    boolean getFlying() { return this.isFlying; }
-    void setFlying(boolean newStatus) { this.isFlying = newStatus; }
+    boolean getFlying() { return isFlying; }
+    void setFlying(boolean newStatus) { isFlying = newStatus; }
 
     // changes not health.
     void changeNotHealth(float deltaNotHealth) {
-        this.setNotHealth(this.notHealth + deltaNotHealth);
+        this.setNotHealth(notHealth + deltaNotHealth);
     }
 
     // tick for the Goose class. does nothing so far.
