@@ -3,21 +3,26 @@ package io.mapjhak.goosepatrol;
 import com.badlogic.gdx.graphics.Texture;
 
 // ItemData is a class specifically for storing information about items and
-// retrieving them. This way, each items data is neatly contained and doesn't
-// have to be generated for each possible case
+// retrieving them. This way, each item's data is neatly contained and doesn't
+// have to be generated for each possible case. It also neatly contains the data
+// transfer from items to projectiles
+
 public class ItemData {
     // all members are public as this is a data class
 
-    // basic information
+    // basic informations
     public Texture texture;
     public String name;
-    public float rarityPercent;
+    public ItemType type;
+    public float rarityPercent; // a rarity percentage from 0 to 100.
 
     // information about how the item is used
-    public boolean isProjectile;
-    public boolean isConsumable;
-    public float pickUpRadius;
-    public float itemLifetime;
+    public boolean isProjectile; // if true, item is throwable (can turn to projectile)
+    public boolean isConsumable; // if true, item can be consumed (for some sanity gain)
+    public float projectileLandTime; // how long it takes for the projectile to land back as an (active) item. !! set to a negative value to never land.
+    public float pickUpRadius; // sets the radius at which item will get "picked up" by student
+    public float itemLifetime; // the lifetime of the item after its activated (throwable + landing items only)
+    public float sanityGain; // if consumed, how much does this item increase your sanity?
     
     // how the item affects geese
     public float gooseAttractionRadius;
@@ -26,21 +31,27 @@ public class ItemData {
     public ItemData(
         Texture texture,
         String name,
+        ItemType type,
         float rarityPercent,
         boolean isProjectile,
         boolean isConsumable,
+        float projectileLandTime,
         float pickUpRadius,
         float itemLifetime,
+        float sanityGain,
         float gooseAttractionRadius,
         float gooseScareRadius
     ) {
         this.texture = texture;
         this.name = name;
         this.rarityPercent = rarityPercent;
+        this.type = type;
         this.isProjectile = isProjectile;
         this.isConsumable = isConsumable;
+        this.projectileLandTime = projectileLandTime;
         this.pickUpRadius = pickUpRadius;
         this.itemLifetime = itemLifetime;
+        this.sanityGain = sanityGain;
         this.gooseAttractionRadius = gooseAttractionRadius;
         this.gooseScareRadius = gooseScareRadius;
     }
@@ -48,11 +59,14 @@ public class ItemData {
     public static ItemData item_1 = new ItemData(
         new Texture("item1_test.png"),
         "Item I",
+        ItemType.ITEM_1,
         0.0f,
         true,
         false,
+        3.0f,
         5.0f,
         5.0f,
+        0.0f,
         10.0f,
         0.0f
     );
@@ -60,9 +74,12 @@ public class ItemData {
     public static ItemData item_2 = new ItemData(
         new Texture("item2_test.png"),
         "Item II",
+        ItemType.ITEM_2,
         100.0f,
-        true,
         false,
+        true,
+        0.0f,
+        10.0f,
         10.0f,
         10.0f,
         0.0f,
@@ -74,10 +91,13 @@ public class ItemData {
     public static ItemData item_missing = new ItemData(
         new Texture("item_missing.png"),
         "MISSING ITEM",
+        ItemType.MISSING_ITEM,
         -1.0f,
         false,
         false,
+        -10.0f,
         0.0f,
+        100.0f,
         0.0f,
         0.0f,
         0.0f

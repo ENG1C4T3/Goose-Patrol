@@ -4,5 +4,7 @@ package io.mapjhak.goosepatrol;
 // So I have to put the ItemType enum into its own file.
 
 public enum ItemType {
-    ITEM_1, ITEM_2;
+    MISSING_ITEM,
+    ITEM_1,
+    ITEM_2;
 }
