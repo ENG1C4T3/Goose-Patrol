@@ -1,11 +1,6 @@
 package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Texture;
-
-enum ItemType {
-    ITEM1,
-    ITEM2;
-}
 // remove after item gets its own ItemType enum.
 
 // Projectile class implements the active versions of Items that move

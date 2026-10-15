@@ -12,9 +12,12 @@ public class Item extends Entity {
     float sanityGain;
     boolean active = false;
 
+
+
     Item(ItemType type) {
         super(
-            makeTexture(),
+            // makeTexture(),
+            loadTexture(type),
             new Vector2(0.0f, 0.0f),
             0.0f,
             16.0f
@@ -22,6 +25,7 @@ public class Item extends Entity {
         this.itemType = type;
     }
 
+    // sets item to a certain colour
     private static Texture makeTexture() {
         Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
         pixmap.setColor(1.0f, 0.8f, 0.0f, 1.0f);
@@ -31,9 +35,19 @@ public class Item extends Entity {
         return texture;
     }
 
+    private static Texture loadTexture(ItemType type) {
+        switch (type) {
+            case ITEM_1:
+                return new Texture("item1_test.png");
+            case ITEM_2:
+                return new Texture("item2_test.png");
+            default:
+                return makeTexture();
+        }
+    }
+
     Projectile toProjectile(Student student, float speed) {
         return new Projectile(itemType, isGooseAttracting, isGooseScaring, speed, student );
-
     }
 
     @Override 
