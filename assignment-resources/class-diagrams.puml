@@ -1,4 +1,8 @@
 @startuml entities
+
+class GameManager {
+}
+
 class Entity {
    - sprite: Sprite
    - collision: Circle
@@ -84,9 +88,27 @@ class Projectile{
    + land(): void
 }
 
+class Event {
+   - eventType: EventType
+   - isTriggered: boolean
+
+   + Event(type: EventType)
+   + getEventType(): EventType
+   + isTriggered(): boolean
+
+   + interact(student: Student): void
+   + tick(dt: float): void
+}
+
 enum ItemType {
    item1,
    item2,
+   etc.
+}
+
+enum EventType {
+   event1
+   event2
    etc.
 }
 
@@ -94,4 +116,5 @@ Entity <|-- Goose
 Entity <|-- Item
 Entity <|-- Student
 Entity <|-- Projectile
+Entity <|-- Event
 @enduml
