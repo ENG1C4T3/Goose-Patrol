@@ -53,6 +53,7 @@ public class Student extends Entity {
     private Rectangle movementBounds = null;
     private boolean facingLeft = false;
 
+
     Student(Vector2 spawnPoint) {
         this(loadTexture(), spawnPoint);
     }
@@ -103,39 +104,61 @@ public class Student extends Entity {
         return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
     }
 
+    @Override 
+    void setCentre(Vector2 newCentre) {
+        super.setCentre(newCentre.cpy());
+        placeAt(newCentre.x, newCentre.y);
 
-
-
-
-    private float sanity;
-    private float sanityMax;
-    private Array<Item> items;
-
-    // Test constructor, note items is initialised to empty rather than the starting items and
-    // both sanity and sanityMax are 0
-    public Student(float initSanityMax){
-        super(
-            new Texture("Student.png"),
-            new Vector2(.0f, .0f)
-        );
-        items = new Array<Item>();
-        sanity = 0;
-        sanityMax = initSanityMax;
     }
 
-    // Sanity Methods
-    float getSanity() {return sanity;}
-    void setSanity(float newSanity) {this.sanity = newSanity;}
+    //Sanity
+
+    float getSanity() {
+        return sanity;
+    }
+
+    float getMaxSanity() {
+        return MAX_SANITY;
+
+    }
+
+    void setSanity(float newSanity) {
+        sanity = MathUtils.clamp(newSanity, 0.0f, MAX_SANITY);
+    }
+
     void changeSanity(float deltaSanity) {
-        setSanity(MathUtils.clamp(sanity + deltaSanity, .0f, sanityMax));
+        setSanity(sanity + deltaSanity);
     }
 
-    // Item Methods
-    void addItem(Item item) {
+    boolean isFlustered() {
+        return sanity < FLUSTERED_THRESHOLD;
+    }
+
+    boolean isStartled() {
+        return startedTimer > 0.0f;
+    }
+
+    boolean onGooseContact() {
+        if (isStartled()) {
+            return false;
+        }
+        changeSanity(-GOOSE_CONTACT_SANITY_LOSS);
+        startedTimer = STARTLED_DURATION;
+        return true;
+    }
+
+    boolean addItem(Item item) {
+        if (item == null || items.size >= MAX_INVENTORY_SIZE) {
+            return false;
+        }
         items.add(item);
+        return true;
     }
 
     Item getItem(int index) {
+        if (!isValidSlot(index)) {
+            return null;
+        }
         return items.get(index);
     }
 
@@ -144,14 +167,15 @@ public class Student extends Entity {
     }
 
     void removeItem(int index) {
+        if (!isValidSlot(index)) {
+            return ;
+        }
         items.removeIndex(index);
+
+        if (selectedSlot >= items.size) {
+            selectedSlot = Math.max(0, items.size - 1);
+        }
     }
-
-    // tick for the Student class. does nothing so far.
-    @Override 
-    void tick(float dt) {}
-
-
-
+    
 
 }
