@@ -16,19 +16,26 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 // 1-9, 0 - Select inventory slot
 
 public class StudentController {
-    // slot 0 is key 1, ..., slot 9 is key 0, like a game hotbar
+    // slot 0 is key 1, ..., slot 9 is key 0, like a game hotbar.
     private static final int[] SLOT_KEYS = {
         Keys.NUM_1, Keys.NUM_2, Keys.NUM_3, Keys.NUM_4, Keys.NUM_5, Keys.NUM_6, Keys.NUM_7, Keys.NUM_8, Keys.NUM_9, Keys.NUM_0
     };
 
     private final Student student;
     private final Viewport viewport;
+
+    // reused every frame so no mew objects are created each tick
+
     private final Vector2 mouseWorld = new Vector2();
 
     StudentController(Student student, Viewport viewport) {
         this.student = student;
         this.viewport = viewport;
     }
+
+    // reads input for this frame. Call it once per frame before
+    // student.tick(dt) and do not call it while the game is paused.
+    // returns a Projectile if the student threw, something else null.
 
     Projectile update() {
         readMovement();
@@ -54,9 +61,14 @@ public class StudentController {
         if (isEitherPressed(Keys.D, Keys.RIGHT)) x += 1.0f;
         if (isEitherPressed(Keys.A, Keys.LEFT)) x -= 1.0f;
 
+        // pressing opposite keys calcels out to (0, 0) so the student stops
+
         student.setMoveDirection(x, y);
 
     }
+
+    // the mouse gives screen pixels, the viewport converts them to world
+    // coordinates, which also works after the windows is resized.
 
     private void readAim() {
         mouseWorld.set(Gdx.input.getX(), Gdx.input.getY());
