@@ -1,8 +1,6 @@
 package io.mapjhak.goosepatrol;
 
-
-// Student Class. implements the controllable protagonist of the game
-// Note that many other fields could eventually be introduced.
+// Student Class, implements the controllable protagonist of the game.
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
@@ -14,32 +12,48 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
-// The student class is the player character. It stores the inventory, the sanity bar, handles movement, aiming and item use.
+// The student class is the player character. 
+// It stores the inventory, the sanity bar, handles movement, aiming and item use.
+// It does not read the keyboard or mouse itself,
+// StudentController does that, so this class sttays easy to test and reuse.
 
-public class Student extends Entity {
+// Movement
 
+public class Student extends Entity { 
+
+    // pixels per second at full sanity
     static final float BASE_SPEED = 150.0f;
 
+    // speed multiplayer at zero sanity
     static final float MIN_SPEED_FACTOR = 0.6f;
 
+    // sanity(no health bar)
     static final float MAX_SANITY = 100.0f;
 
+    // below this the student is "flustered"
     static final float FLUSTERED_THRESHOLD = 30.0f;
-
+    
+    // short safe windows afrer a goose bumps into the student
     static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
 
+    // seconds
     static final float STARTLED_DURATION = 1.0f;
 
+    // sprite flickers oer second while startled
     static final float FLICKER_RATE = 10.0f;
 
+    // items
     static final int MAX_INVENTORY_SIZE = 10;
-    
+
+    // pixels per second
     static final float THROW_SPEED = 320.0f;
 
     static final ItemType[] STARTING_ITEMS =  { ItemType.ITEM_1, ItemType.ITEM_2};
 
+    // visuals
     private static final String TEXTURE_PATH = "student.png";
 
+    // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
 
     private final Array<Item> items = new Array<>();
@@ -66,10 +80,13 @@ public class Student extends Entity {
         }
     }
 
+    // Movement and Aiming
 
+    // sets the direction the student wants to walk in(0. 0) means stand still.
     void setMoveDirection(float x, float y) {
         moveDirection.set(x, y);
 
+        // normalise so walking diagonally is not faster than walking straight.
         if (!moveDirection.isZero()) {
             moveDirection.nor();
         }
@@ -79,10 +96,14 @@ public class Student extends Entity {
         return moveDirection;
     }
 
+
+    // turns the student towards a point in world corrdinates.
+    // rotation is in degrees, 0 = right, counter-clockwise like libGDX.
     void aimAt(float worldX, float worldY) {
         float dx = worldX - getCentre().x;
         float dy = worldY - getCentre().y;
 
+        // the cursor is exactly on the student so keep the old aim.
         if (MathUtils.isZero(dx) && MathUtils.isZero(dy)) {
             return ;
         }
@@ -95,12 +116,12 @@ public class Student extends Entity {
         return facingLeft;
     }
 
+    // the student cannot leave this area. pass null to remove the limit.
     void setMovementBounds(Rectangle bounds) {
         movementBounds = (bounds == null) ? null : new Rectangle(bounds);
     }
 
     // the speed drops as sanity drops so getting mobbed has a cost without a "game over" health bar.
-
     float getCurrentSpeed() {
         float sanityRatio = sanity / MAX_SANITY;
         return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
@@ -108,7 +129,6 @@ public class Student extends Entity {
 
     // Entity.setCentre only changes the stored vector.
     // this version also moves the sprite and the hitbox so all three always match.
-
     @Override 
     void setCentre(Vector2 newCentre) {
         super.setCentre(newCentre.cpy());
@@ -116,7 +136,7 @@ public class Student extends Entity {
 
     }
 
-    //Sanity
+    // Sanity
 
     float getSanity() {
         return sanity;
@@ -148,7 +168,6 @@ public class Student extends Entity {
     // call this when a goose touches the student.
     // returns true if sanity was lost so the caller can play a sound.
     // while startled more contact is ignored. this stops a crowd of geese from draining all sanity in a single frame.
-
     boolean onGooseContact() {
         if (isStartled()) {
             return false;
@@ -161,7 +180,6 @@ public class Student extends Entity {
     // Item Methods
 
     // returns false if the inventory is full or the item is null.
-
     boolean addItem(Item item) {
         if (item == null || items.size >= MAX_INVENTORY_SIZE) {
             return false;
@@ -171,7 +189,6 @@ public class Student extends Entity {
     }
 
     // returns null if there is no item at that index.
-
     Item getItem(int index) {
         if (!isValidSlot(index)) {
             return null;
@@ -190,7 +207,6 @@ public class Student extends Entity {
         items.removeIndex(index);
         
         // keep the selection on a real item after the list gets shorter.
-
         if (selectedSlot >= items.size) {
             selectedSlot = Math.max(0, items.size - 1);
         }
@@ -219,7 +235,6 @@ public class Student extends Entity {
 
     // throws the selected item ib the aim direction.
     // returns the new Projectile or null if the item cannot be thrown.
-
     Projectile throwSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isProjectile) {
@@ -228,7 +243,6 @@ public class Student extends Entity {
 
         // invenroty items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
         // cpy() makes sure the projectile never moves the student.
-
         item.setCentre(getCentre().cpy());
         item.setRotation(getRotation());
 
@@ -291,7 +305,6 @@ public class Student extends Entity {
     // gives visual feedback for the student's state. the customer asked for,
     // every event to use more than one medium so this pairs with,
     // the sound that the caller plays when onGooseContact returns true.
-
     private void updateAppearance() {
         float green = 1.0f;
         float blue = 1.0f;
@@ -327,7 +340,6 @@ public class Student extends Entity {
         pixmap.fillCircle(21,12,3);
 
         // eye, so the facing is visible.
-
         Texture texture = new Texture(pixmap);
         pixmap.dispose();
         return texture;
@@ -335,7 +347,6 @@ public class Student extends Entity {
     }
 
     // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
-
     private  static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
     }
