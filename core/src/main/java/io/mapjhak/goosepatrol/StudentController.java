@@ -6,10 +6,17 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-//StudentController turns keyboard and mouse input into actions on a Student.
+// StudentController turns keyboard and mouse input into actions on a Student.
 // Keeping here means the Student class has no direct dependency on Gdx.input, which makes it much easier to unit test.
+// Controls:
+// WASD / Arrow keys - Move
+// Mouse - Aim
+// Left click / Space - Throw selected item
+// E - Consume selected item
+// 1-9, 0 - Select inventory slot
 
 public class StudentController {
+    // slot 0 is key 1, ..., slot 9 is key 0, like a game hotbar
     private static final int[] SLOT_KEYS = {
         Keys.NUM_1, Keys.NUM_2, Keys.NUM_3, Keys.NUM_4, Keys.NUM_5, Keys.NUM_6, Keys.NUM_7, Keys.NUM_8, Keys.NUM_9, Keys.NUM_0
     };
