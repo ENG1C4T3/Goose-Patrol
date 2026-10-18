@@ -87,7 +87,7 @@ public class Student extends Entity {
             return ;
         }
 
-        setRotation(MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);
+        setRotation(MathUtils.atan2(dy, dx));
         facingLeft = dx < 0.0f;
     }
 

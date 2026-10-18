@@ -6,6 +6,8 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+//StudentController turns keyboard and mouse input into actions on a Student.
+// Keeping here means the Student class has no direct dependency on Gdx.input, which makes it much easier to unit test.
 
 public class StudentController {
     private static final int[] SLOT_KEYS = {
