@@ -99,10 +99,15 @@ public class Student extends Entity {
         movementBounds = (bounds == null) ? null : new Rectangle(bounds);
     }
 
+    // the speed drops as sanity drops so getting mobbed has a cost without a "game over" health bar.
+
     float getCurrentSpeed() {
         float sanityRatio = sanity / MAX_SANITY;
         return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
     }
+
+    // Entity.setCentre only changes the stored vector.
+    // this version also moves the sprite and the hitbox so all three always match.
 
     @Override 
     void setCentre(Vector2 newCentre) {
@@ -122,6 +127,8 @@ public class Student extends Entity {
 
     }
 
+
+    // keeps sanity between 0 and MAX_SANITY
     void setSanity(float newSanity) {
         sanity = MathUtils.clamp(newSanity, 0.0f, MAX_SANITY);
     }
@@ -138,6 +145,10 @@ public class Student extends Entity {
         return startledTimer > 0.0f;
     }
 
+    // call this when a goose touches the student.
+    // returns true if sanity was lost so the caller can play a sound.
+    // while startled more contact is ignored. this stops a crowd of geese from draining all sanity in a single frame.
+
     boolean onGooseContact() {
         if (isStartled()) {
             return false;
@@ -147,6 +158,10 @@ public class Student extends Entity {
         return true;
     }
 
+    // Item Methods
+
+    // returns false if the inventory is full or the item is null.
+
     boolean addItem(Item item) {
         if (item == null || items.size >= MAX_INVENTORY_SIZE) {
             return false;
@@ -154,6 +169,8 @@ public class Student extends Entity {
         items.add(item);
         return true;
     }
+
+    // returns null if there is no item at that index.
 
     Item getItem(int index) {
         if (!isValidSlot(index)) {
@@ -171,12 +188,16 @@ public class Student extends Entity {
             return ;
         }
         items.removeIndex(index);
+        
+        // keep the selection on a real item after the list gets shorter.
 
         if (selectedSlot >= items.size) {
             selectedSlot = Math.max(0, items.size - 1);
         }
     }
 
+
+    // selects an inventory slot, ignores slots that hold no item.
     void selectedSlot(int index) {
         if (isValidSlot(index)) {
             selectedSlot = index;
@@ -187,6 +208,7 @@ public class Student extends Entity {
         return selectedSlot;
     }
 
+    //number of items thrown or consumed. used for the item counter.
     Item getSelectedItem() {
         return getItem(selectedSlot);
     }
@@ -195,11 +217,17 @@ public class Student extends Entity {
         return itemsUsed;
     }
 
+    // throws the selected item ib the aim direction.
+    // returns the new Projectile or null if the item cannot be thrown.
+
     Projectile throwSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isProjectile) {
             return null;
         }
+
+        // invenroty items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
+        // cpy() makes sure the projectile never moves the student.
 
         item.setCentre(getCentre().cpy());
         item.setRotation(getRotation());
@@ -210,6 +238,9 @@ public class Student extends Entity {
         return projectile; 
     }
 
+
+    // eats or uses the selected item for its sanity gain.
+    // returns true if an item was consumed.
     boolean consumeSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isConsumable) {
@@ -222,6 +253,8 @@ public class Student extends Entity {
         return true;
     }
 
+
+    // tick for the Student class. moves the student and updates to look.
     @Override 
     void tick(float dt) {
         if (startledTimer > 0.0f) {
@@ -233,6 +266,7 @@ public class Student extends Entity {
         float newY = getCentre().y + moveDirection.y * step;
 
         if (movementBounds != null) {
+            // clamp with the radius so the whole hitbox stats inside.
             float radius = getCollision().radius;
             newX = MathUtils.clamp(newX, movementBounds.x + radius, movementBounds.x + movementBounds.width - radius);
             newY = MathUtils.clamp(newY, movementBounds.y + radius, movementBounds.y + movementBounds.height - radius);
@@ -242,15 +276,21 @@ public class Student extends Entity {
         updateAppearance();
     }
 
+    // private helpers.
     private boolean isValidSlot(int index) {
         return index >= 0 && index < items.size;
     }
 
+    // moves the centre, sprite and hitbox together.
     private void placeAt(float x, float y) {
         getCentre().set(x,y);
         getSprite().setCenter(x, y);
         getCollision().setPosition(x, y);
     }
+
+    // gives visual feedback for the student's state. the customer asked for,
+    // every event to use more than one medium so this pairs with,
+    // the sound that the caller plays when onGooseContact returns true.
 
     private void updateAppearance() {
         float green = 1.0f;
@@ -272,8 +312,7 @@ public class Student extends Entity {
         getSprite().setFlip(facingLeft, false);
     }
 
-    // loads student.png. if the file is missing, 
-    // it draws a simple placeholder so the game still runs before the art is ready.
+    // loads student.png. if the file is missing, it draws a simple placeholder so the game still runs before the art is ready.
 
     private static Texture loadTexture() {
         FileHandle file = Gdx.files.internal(TEXTURE_PATH);
@@ -286,6 +325,7 @@ public class Student extends Entity {
         pixmap.fillCircle(16, 16, 14);
         pixmap.setColor(Color.WHITE);
         pixmap.fillCircle(21,12,3);
+
         // eye, so the facing is visible.
 
         Texture texture = new Texture(pixmap);
