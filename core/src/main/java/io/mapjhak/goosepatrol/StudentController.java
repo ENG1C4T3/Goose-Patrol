@@ -36,4 +36,19 @@ public class StudentController {
         return null;
     }
 
+    private void readMovement() {
+        float x = 0.0f;
+        float y = 0.0f;
+
+        if (isEitherPressed(Keys.W, Keys.UP)) y += 1.0f;
+        if (isEitherPressed(Keys.S, Keys.DOWN)) y-= 1.0f;
+        if (isEitherPressed(Keys.D, Keys.RIGHT)) x += 1.0f;
+        if (isEitherPressed(Keys.A, Keys.LEFT)) x -= 1.0f;
+
+        student.setMoveDirection(x, y);
+
+    }
+
+    
+
 }
