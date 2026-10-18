@@ -4,12 +4,47 @@ package io.mapjhak.goosepatrol;
 // Student Class. implements the controllable protagonist of the game
 // Note that many other fields could eventually be introduced.
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+// The student class is the player character. It stores the inventory, the sanity bar, handles movement, aiming and item use.
+
 public class Student extends Entity {
+
+    static final float BASE_SPEED = 150.0f;
+
+    static final float MIN_SPEED_FACTOR = 0.6f;
+
+    static final float MAX_SANITY = 100.0f;
+
+    static final float FLUSTERED_THRESHOLD = 30.0f;
+
+    static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
+
+    static final float STARTLED_DURATION = 1.0f;
+
+    static final float FLICKER_RATE = 10.0f;
+
+    static final int MAX_INVENTORY_SIZE = 10;
+    
+    static final float THROW_SPEED = 320.0f;
+
+    static final ItemType[] STARTING_ITEMS =  { ItemType.ITEM_1, ItemType.ITEM_2};
+
+    private static final String TEXTURE_PATH = "student.png";
+
+    private static final float HITBOX_SCALE = 0.35f;
+
+
+
+
 
     private float sanity;
     private float sanityMax;
