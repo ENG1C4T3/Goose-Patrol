@@ -252,9 +252,44 @@ public class Student extends Entity {
         getCollision().setPosition(x, y);
     }
 
-    
+    private void updateAppearance() {
+        float green = 1.0f;
+        float blue = 1.0f;
+        float alpha = 1.0f;
 
+        if (isFlustered()) {
+            green = 0.55f;
+            blue = 0.55f;
+        }
+        if (isStartled()) {
+            boolean faded = ((int) (startledTimer * FLICKER_RATE)) % 2 == 0;
+            alpha = faded ? 0.35f : 1.0f;
+        }
 
+        getSprite().setColor(1.0f, green, blue, alpha);
+        getSprite().setFlip(facingLeft, false);
+    }
 
+    private static Texture loadTexture() {
+        FileHandle file = Gdx.files.internal(TEXTURE_PATH);
+        if (file.exists()) {
+            return new Texture(file);
+        }
+
+        Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.ROYAL);
+        pixmap.fillCircle(16, 16, 14);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillCircle(21,12,3);
+
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
+        return texture;
+
+    }
+
+    private  static float hitboxRadius(Texture texture) {
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+    }
 
 }
