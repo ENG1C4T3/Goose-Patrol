@@ -38,6 +38,11 @@ public class HiddenEvent {
         }
     }
 
+    public void reset() {
+        triggered = false;
+    }   
+
+
     // has the event happend before?
     public boolean isTriggered() {
         if (triggered) {
