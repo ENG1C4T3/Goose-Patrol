@@ -258,10 +258,12 @@ public class Student extends Entity {
         float alpha = 1.0f;
 
         if (isFlustered()) {
+            // red tint when sanity is low.
             green = 0.55f;
             blue = 0.55f;
         }
         if (isStartled()) {
+            // flicker on ad off while the safe window lasts.
             boolean faded = ((int) (startledTimer * FLICKER_RATE)) % 2 == 0;
             alpha = faded ? 0.35f : 1.0f;
         }
@@ -269,6 +271,9 @@ public class Student extends Entity {
         getSprite().setColor(1.0f, green, blue, alpha);
         getSprite().setFlip(facingLeft, false);
     }
+
+    // loads student.png. if the file is missing, 
+    // it draws a simple placeholder so the game still runs before the art is ready.
 
     private static Texture loadTexture() {
         FileHandle file = Gdx.files.internal(TEXTURE_PATH);
@@ -281,12 +286,15 @@ public class Student extends Entity {
         pixmap.fillCircle(16, 16, 14);
         pixmap.setColor(Color.WHITE);
         pixmap.fillCircle(21,12,3);
+        // eye, so the facing is visible.
 
         Texture texture = new Texture(pixmap);
         pixmap.dispose();
         return texture;
 
     }
+
+    // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
 
     private  static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
