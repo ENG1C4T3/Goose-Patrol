@@ -42,6 +42,29 @@ public class Student extends Entity {
 
     private static final float HITBOX_SCALE = 0.35f;
 
+    private final Array <Item> items = new Array<>();
+    private int selectedSlot = 0;
+    private int itemUsed = 0;
+
+    private float sanity = MAX_SANITY;
+    private float startedTimer = 0.0f;
+
+    private final Vector2 moveDirection = new Vector2();
+    private Rectangle movementBounds = null;
+    private boolean facingLeft = false;
+
+    Student(Vector2 spawnPoint) {
+        this(loadTexture(), spawnPoint);
+    }
+
+    private Student(Texture texture, Vector2 spawnPoint) {
+        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
+
+        for (ItemType type : STARTING_ITEMS) {
+            addItem(new Item(type));
+        }
+    }
+
 
 
 
