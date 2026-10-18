@@ -8,5 +8,13 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 
 
 public class StudentController {
+    private static final int[] SLOT_KEYS = {
+        Keys.NUM_1, Keys.NUM_2, Keys.NUM_3, Keys.NUM_4, Keys.NUM_5, Keys.NUM_6, Keys.NUM_7, Keys.NUM_8, Keys.NUM_9, Keys.NUM_0
+    };
+
+    private final Student student;
+    private final Viewport viewport;
+
+    private final Vector2 mouseWorld = new Vector2();
 
 }
