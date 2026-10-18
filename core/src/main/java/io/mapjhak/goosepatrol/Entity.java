@@ -1,5 +1,4 @@
 package io.mapjhak.goosepatrol;
-import java.util.Vector;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -61,10 +60,11 @@ public class Entity {
     ) {
         sprite = new Sprite(texture);
         // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
+        centre = new Vector2(0.0f, 0.0f);
+        
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, 1.0f);
 
-        centre = new Vector2(0.0f, 0.0f);
         rotation = 0.0f;
 
         collision.setRadius(

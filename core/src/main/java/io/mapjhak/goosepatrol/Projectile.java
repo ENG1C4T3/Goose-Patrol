@@ -14,7 +14,9 @@ public class Projectile extends Entity {
         float moveSpeed,
         Student student
     ) {
-        super(ItemData.getFromType(type).texture);
+        super(
+            ItemData.getFromType(type).texture
+        );
         speed = moveSpeed;
         data = ItemData.getFromType(type);
 
