@@ -195,6 +195,62 @@ public class Student extends Entity {
         return itemsUsed;
     }
 
+    Projectile throwSelectedItem() {
+        Item item = getSelectedItem();
+        if (item == null || !item.data.isProjectile) {
+            return null;
+        }
+
+        item.setCentre(getCentre().cpy());
+        item.setRotation(getRotation());
+
+        Projectile projectile = item.toProjectile(this, THROW_SPEED);
+        removeItem(selectedSlot);
+        itemsUsed++;
+        return projectile; 
+    }
+
+    boolean consumeSelectedItem() {
+        Item item = getSelectedItem();
+        if (item == null || !item.data.isConsumable) {
+            return false;
+        }
+
+        changeSanity(item.data.sanityGain);
+        removeItem(selectedSlot);
+        itemsUsed++;
+        return true;
+    }
+
+    @Override 
+    void tick(float dt) {
+        if (startledTimer > 0.0f) {
+            startledTimer = Math.max(0.0f, startledTimer - dt);
+        }
+
+        float step = getCurrentSpeed() * dt;
+        float newX = getCentre().x + moveDirection.x * step;
+        float newY = getCentre().y + moveDirection.y * step;
+
+        if (movementBounds != null) {
+            float radius = getCollision().radius;
+            newX = MathUtils.clamp(newX, movementBounds.x + radius, movementBounds.x + movementBounds.width - radius);
+            newY = MathUtils.clamp(newY, movementBounds.y + radius, movementBounds.y + movementBounds.height - radius);
+        }
+
+        placeAt(newX, newY);
+        updateAppearance();
+    }
+
+    private boolean isValidSlot(int index) {
+        return index >= 0 && index < items.size;
+    }
+
+    private void placeAt(float x, float y) {
+        getCentre().set(x,y);
+        getSprite().setCenter(x, y);
+        getCollision().setPosition(x, y);
+    }
 
     
 
