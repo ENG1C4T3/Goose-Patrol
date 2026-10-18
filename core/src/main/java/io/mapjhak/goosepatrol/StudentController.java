@@ -14,7 +14,26 @@ public class StudentController {
 
     private final Student student;
     private final Viewport viewport;
-
     private final Vector2 mouseWorld = new Vector2();
+
+    StudentController(Student student, Viewport viewport) {
+        this.student = student;
+        this.viewport = viewport;
+    }
+
+    Projectile update() {
+        readMovement();
+        readAim();
+        readSlotKeys();
+
+        if (Gdx.input.isKeyJustPressed(Keys.E)) {
+            student.consumeSelectedItem();
+        }
+
+        if (Gdx.input.isButtonJustPressed(Buttons.LEFT) || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
+            return student.throwSelectedItem();
+        }
+        return null;
+    }
 
 }
