@@ -61,14 +61,14 @@ public class Entity {
         sprite = new Sprite(texture);
         // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
         centre = new Vector2(0.0f, 0.0f);
-        
+
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, 1.0f);
 
         rotation = 0.0f;
 
         collision.setRadius(
-            Math.min(this.sprite.getHeight(), this.sprite.getWidth())
+            Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f
         );
     }
 
@@ -79,8 +79,15 @@ public class Entity {
     Vector2 getCentre() { return centre; }
     float getRotation() { return rotation; }
 
-    void setCentre(Vector2 newCentre) { centre = newCentre; }
-    void setRotation(float newRotation) { rotation = newRotation; }
+    void setCentre(Vector2 newCentre) {
+        centre = newCentre;
+        sprite.setCenter(newCentre.x, newCentre.y);
+        collision.setPosition(newCentre);
+    }
+    void setRotation(float newRotation) {
+        rotation = newRotation;
+        sprite.setRotation(newRotation * MathUtils.radiansToDegrees);
+    }
     void setTexture(Texture newTexture) {
         sprite.setTexture(newTexture);
     }
