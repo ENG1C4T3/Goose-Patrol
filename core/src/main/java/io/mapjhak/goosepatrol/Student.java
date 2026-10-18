@@ -44,10 +44,10 @@ public class Student extends Entity {
 
     private final Array<Item> items = new Array<>();
     private int selectedSlot = 0;
-    private int itemUsed = 0;
+    private int itemsUsed = 0;
 
     private float sanity = MAX_SANITY;
-    private float startedTimer = 0.0f;
+    private float startledTimer = 0.0f;
 
     private final Vector2 moveDirection = new Vector2();
     private Rectangle movementBounds = null;
@@ -135,7 +135,7 @@ public class Student extends Entity {
     }
 
     boolean isStartled() {
-        return startedTimer > 0.0f;
+        return startledTimer > 0.0f;
     }
 
     boolean onGooseContact() {
@@ -143,7 +143,7 @@ public class Student extends Entity {
             return false;
         }
         changeSanity(-GOOSE_CONTACT_SANITY_LOSS);
-        startedTimer = STARTLED_DURATION;
+        startledTimer = STARTLED_DURATION;
         return true;
     }
 
@@ -176,6 +176,6 @@ public class Student extends Entity {
             selectedSlot = Math.max(0, items.size - 1);
         }
     }
-    
+
 
 }
