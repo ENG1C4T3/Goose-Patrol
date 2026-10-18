@@ -49,6 +49,21 @@ public class StudentController {
 
     }
 
-    
+    private void readAim() {
+        mouseWorld.set(Gdx.input.getX(), Gdx.input.getY());
+        viewport.unproject(mouseWorld);
+        student.aimAt(mouseWorld.x,mouseWorld.y);
+    }
 
+    private void readSlotKeys() {
+        for (int i = 0; i < SLOT_KEYS.length; i++) {
+            if (Gdx.input.isKeyJustPressed((SLOT_KEYS[i]))) {
+                student.selectedSlot(i);
+            }
+        }
+    }
+
+    private boolean isEitherPressed(int keyA, int keyB) {
+        return Gdx.input.isKeyPressed(keyA) || Gdx.input.isKeyPressed(keyB);
+    }
 }
