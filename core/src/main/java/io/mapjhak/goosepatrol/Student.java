@@ -177,5 +177,28 @@ public class Student extends Entity {
         }
     }
 
+    void selectedSlot(int index) {
+        if (isValidSlot(index)) {
+            selectedSlot = index;
+        }
+    }
+
+    int getSelectedSlot() {
+        return selectedSlot;
+    }
+
+    Item getSelectedItem() {
+        return getItem(selectedSlot);
+    }
+
+    int getItemsUsed() {
+        return itemsUsed;
+    }
+
+
+    
+
+
+
 
 }
