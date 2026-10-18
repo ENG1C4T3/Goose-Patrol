@@ -42,7 +42,7 @@ public class Student extends Entity {
 
     private static final float HITBOX_SCALE = 0.35f;
 
-    private final Array <Item> items = new Array<>();
+    private final Array<Item> items = new Array<>();
     private int selectedSlot = 0;
     private int itemUsed = 0;
 
@@ -63,6 +63,44 @@ public class Student extends Entity {
         for (ItemType type : STARTING_ITEMS) {
             addItem(new Item(type));
         }
+    }
+
+
+    void setMoveDirection(float x, float y) {
+        moveDirection.set(x, y);
+
+        if (!moveDirection.isZero()) {
+            moveDirection.nor();
+        }
+    }
+
+    Vector2 getMoveDirection() {
+        return moveDirection;
+    }
+
+    void aimAt(float worldX, float worldY) {
+        float dx = worldX - getCentre().x;
+        float dy = worldY - getCentre().y;
+
+        if (MathUtils.isZero(dx) && MathUtils.isZero(dy)) {
+            return ;
+        }
+
+        setRotation(MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);
+        facingLeft = dx < 0.0f;
+    }
+
+    boolean isFacingLeft() {
+        return facingLeft;
+    }
+
+    void setMovementBounds(Rectangle bounds) {
+        movementBounds = (bounds == null) ? null : new Rectangle(bounds);
+    }
+
+    float getCurrentSpeed() {
+        float sanityRatio = sanity / MAX_SANITY;
+        return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
     }
 
 
