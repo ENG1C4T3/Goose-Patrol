@@ -1,24 +1,29 @@
 @startuml entities
+
+class GameManager {
+}
+
 class Entity {
    - sprite: Sprite
    - collision: Circle
-   - position: Vector2 
-   - rotation: float 
+   - centre: Vector2
+   - rotation: float
 
-   + Entity(postition: Vector2, radius:float, texture: Texture)
+   + Entity(postition: Vector2, rotation: float, radius:float, texture: Texture)
 
    + getSprite(): Sprite
    + getCollision(): Circle
-   + getPosition(): Vector2
+   + getCentre(): Vector2
    + getRotation(): float
-   + setPosition(position: Vector2): void
+   + setCentre(position: Vector2): void
    + setRotation(rotation: float): void
 
    + isColldingWith(Entity entity): boolean
    + moveFacing(distance: float): void
    + setTexture(texture: Texture): void
-  
-   + //tick(dt: float): void//
+   + draw(batch: SpriteBatch): void
+
+   + tick(dt: float): void
 
 }
 
@@ -41,14 +46,15 @@ class Student{
    - sanity: float
    - sanityMax: float
    - items: Array<Item>
-   
-   + Player()
+
+   + Student(initSanityMax: float)
 
    + getSanity(): float
    + setSanity(newSanity: float): void
    + changeSanity(deltaSanity: float): void
    + addItem(item: Item): void
-   + getItem(index: int): void
+   + getItem(index: int): Item
+   + getItems(): Array<Items>
    + removeItem(index: int): void
 
    + tick(dt: float): void
@@ -64,7 +70,7 @@ class Item{
    + active: false
 
    + Item(type: ItemType)
-   
+
    + tick(dt: float): void
    + toProjectile(): Projectile
 }
@@ -73,16 +79,36 @@ class Projectile{
    + itemType: ItemType
    + isGooseAttracting: boolean
    + isGooseScaring: boolean
-   
+   + velocity: Vector2
+
    + Projectile(type: ItemType)
 
    + tick(dt: float): void
+   + collidesWith(entity: Entity): void
    + land(): void
+}
+
+class Event {
+   - eventType: EventType
+   - isTriggered: boolean
+
+   + Event(type: EventType)
+   + getEventType(): EventType
+   + isTriggered(): boolean
+
+   + interact(student: Student): void
+   + tick(dt: float): void
 }
 
 enum ItemType {
    item1,
    item2,
+   etc.
+}
+
+enum EventType {
+   event1
+   event2
    etc.
 }
 
