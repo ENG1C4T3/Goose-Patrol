@@ -1,7 +1,37 @@
 @startuml entities
 
 class GameManager {
+   - student: Student
+   - gameMap: GameMap
+   - hiddenEventManager: HiddenEventManager
+   - geese: Array<Goose>
+
+   - elapsedTime: float
+   - timeLimit: float
+   - itemsUsed: int
+   - isPaused: boolean
+   - gameOver: boolean
+
+   + GameManager()
+
+   + startGame(): void
+   + pauseGame(): void
+   + resumeGame(): void
+   + useItem(item: Item): void
+
+   + getElapsedTime(): float
+   + getTimeLimit(): float
+   + getItemsUsed(): int
+   + isPaused(): boolean
+   + gameOver(): boolean
+
+   + tick(dt: float): void
 }
+
+GameManager --> Student
+GameManager --> GameMap
+GameManager --> HiddenEventManager
+GameManager --> Goose
 
 class Entity {
    - sprite: Sprite
@@ -88,29 +118,12 @@ class Projectile{
    + land(): void
 }
 
-class Event {
-   - eventType: EventType
-   - isTriggered: boolean
-
-   + Event(type: EventType)
-   + getEventType(): EventType
-   + isTriggered(): boolean
-
-   + interact(student: Student): void
-   + tick(dt: float): void
-}
-
 enum ItemType {
    item1,
    item2,
    etc.
 }
 
-enum EventType {
-   event1
-   event2
-   etc.
-}
 
 Entity <|-- Goose
 Entity <|-- Item
@@ -194,4 +207,3 @@ HiddenEvent --> EventType
 
 
 @enduml
-
