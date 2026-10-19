@@ -1,0 +1,354 @@
+package io.mapjhak.goosepatrol;
+
+// Student Class, implements the controllable protagonist of the game.
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+
+// The student class is the player character. 
+// It stores the inventory, the sanity bar, handles movement, aiming and item use.
+// It does not read the keyboard or mouse itself,
+// StudentController does that, so this class sttays easy to test and reuse.
+
+// Movement
+
+public class Student extends Entity { 
+
+    // pixels per second at full sanity
+    static final float BASE_SPEED = 150.0f;
+
+    // speed multiplayer at zero sanity
+    static final float MIN_SPEED_FACTOR = 0.6f;
+
+    // sanity(no health bar)
+    static final float MAX_SANITY = 100.0f;
+
+    // below this the student is "flustered"
+    static final float FLUSTERED_THRESHOLD = 30.0f;
+    
+    // short safe windows afrer a goose bumps into the student
+    static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
+
+    // seconds
+    static final float STARTLED_DURATION = 1.0f;
+
+    // sprite flickers oer second while startled
+    static final float FLICKER_RATE = 10.0f;
+
+    // items
+    static final int MAX_INVENTORY_SIZE = 10;
+
+    // pixels per second
+    static final float THROW_SPEED = 320.0f;
+
+    static final ItemType[] STARTING_ITEMS =  { ItemType.ITEM_1, ItemType.ITEM_2};
+
+    // visuals
+    private static final String TEXTURE_PATH = "student.png";
+
+    // hitbox radius relative to sprite size
+    private static final float HITBOX_SCALE = 0.35f;
+
+    private final Array<Item> items = new Array<>();
+    private int selectedSlot = 0;
+    private int itemsUsed = 0;
+
+    private float sanity = MAX_SANITY;
+    private float startledTimer = 0.0f;
+
+    private final Vector2 moveDirection = new Vector2();
+    private Rectangle movementBounds = null;
+    private boolean facingLeft = false;
+
+
+    Student(Vector2 spawnPoint) {
+        this(loadTexture(), spawnPoint);
+    }
+
+    private Student(Texture texture, Vector2 spawnPoint) {
+        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
+
+        for (ItemType type : STARTING_ITEMS) {
+            addItem(new Item(type));
+        }
+    }
+
+    // Movement and Aiming
+
+    // sets the direction the student wants to walk in(0. 0) means stand still.
+    void setMoveDirection(float x, float y) {
+        moveDirection.set(x, y);
+
+        // normalise so walking diagonally is not faster than walking straight.
+        if (!moveDirection.isZero()) {
+            moveDirection.nor();
+        }
+    }
+
+    Vector2 getMoveDirection() {
+        return moveDirection;
+    }
+
+
+    // turns the student towards a point in world corrdinates.
+    // rotation is in degrees, 0 = right, counter-clockwise like libGDX.
+    void aimAt(float worldX, float worldY) {
+        float dx = worldX - getCentre().x;
+        float dy = worldY - getCentre().y;
+
+        // the cursor is exactly on the student so keep the old aim.
+        if (MathUtils.isZero(dx) && MathUtils.isZero(dy)) {
+            return ;
+        }
+
+        setRotation(MathUtils.atan2(dy, dx));
+        facingLeft = dx < 0.0f;
+    }
+
+    boolean isFacingLeft() {
+        return facingLeft;
+    }
+
+    // the student cannot leave this area. pass null to remove the limit.
+    void setMovementBounds(Rectangle bounds) {
+        movementBounds = (bounds == null) ? null : new Rectangle(bounds);
+    }
+
+    // the speed drops as sanity drops so getting mobbed has a cost without a "game over" health bar.
+    float getCurrentSpeed() {
+        float sanityRatio = sanity / MAX_SANITY;
+        return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
+    }
+
+    // Entity.setCentre only changes the stored vector.
+    // this version also moves the sprite and the hitbox so all three always match.
+    @Override 
+    void setCentre(Vector2 newCentre) {
+        super.setCentre(newCentre.cpy());
+        placeAt(newCentre.x, newCentre.y);
+
+    }
+
+    // Sanity
+
+    float getSanity() {
+        return sanity;
+    }
+
+    float getMaxSanity() {
+        return MAX_SANITY;
+
+    }
+
+
+    // keeps sanity between 0 and MAX_SANITY
+    void setSanity(float newSanity) {
+        sanity = MathUtils.clamp(newSanity, 0.0f, MAX_SANITY);
+    }
+
+    void changeSanity(float deltaSanity) {
+        setSanity(sanity + deltaSanity);
+    }
+
+    boolean isFlustered() {
+        return sanity < FLUSTERED_THRESHOLD;
+    }
+
+    boolean isStartled() {
+        return startledTimer > 0.0f;
+    }
+
+    // call this when a goose touches the student.
+    // returns true if sanity was lost so the caller can play a sound.
+    // while startled more contact is ignored. this stops a crowd of geese from draining all sanity in a single frame.
+    boolean onGooseContact() {
+        if (isStartled()) {
+            return false;
+        }
+        changeSanity(-GOOSE_CONTACT_SANITY_LOSS);
+        startledTimer = STARTLED_DURATION;
+        return true;
+    }
+
+    // Item Methods
+
+    // returns false if the inventory is full or the item is null.
+    boolean addItem(Item item) {
+        if (item == null || items.size >= MAX_INVENTORY_SIZE) {
+            return false;
+        }
+        items.add(item);
+        return true;
+    }
+
+    // returns null if there is no item at that index.
+    Item getItem(int index) {
+        if (!isValidSlot(index)) {
+            return null;
+        }
+        return items.get(index);
+    }
+
+    Array<Item> getItems() {
+        return items;
+    }
+
+    void removeItem(int index) {
+        if (!isValidSlot(index)) {
+            return ;
+        }
+        items.removeIndex(index);
+        
+        // keep the selection on a real item after the list gets shorter.
+        if (selectedSlot >= items.size) {
+            selectedSlot = Math.max(0, items.size - 1);
+        }
+    }
+
+
+    // selects an inventory slot, ignores slots that hold no item.
+    void selectedSlot(int index) {
+        if (isValidSlot(index)) {
+            selectedSlot = index;
+        }
+    }
+
+    int getSelectedSlot() {
+        return selectedSlot;
+    }
+
+    //number of items thrown or consumed. used for the item counter.
+    Item getSelectedItem() {
+        return getItem(selectedSlot);
+    }
+
+    int getItemsUsed() {
+        return itemsUsed;
+    }
+
+    // throws the selected item ib the aim direction.
+    // returns the new Projectile or null if the item cannot be thrown.
+    Projectile throwSelectedItem() {
+        Item item = getSelectedItem();
+        if (item == null || !item.data.isProjectile) {
+            return null;
+        }
+
+        // invenroty items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
+        // cpy() makes sure the projectile never moves the student.
+        item.setCentre(getCentre().cpy());
+        item.setRotation(getRotation());
+
+        Projectile projectile = item.toProjectile(this, THROW_SPEED);
+        removeItem(selectedSlot);
+        itemsUsed++;
+        return projectile; 
+    }
+
+
+    // eats or uses the selected item for its sanity gain.
+    // returns true if an item was consumed.
+    boolean consumeSelectedItem() {
+        Item item = getSelectedItem();
+        if (item == null || !item.data.isConsumable) {
+            return false;
+        }
+
+        changeSanity(item.data.sanityGain);
+        removeItem(selectedSlot);
+        itemsUsed++;
+        return true;
+    }
+
+
+    // tick for the Student class. moves the student and updates to look.
+    @Override 
+    void tick(float dt) {
+        if (startledTimer > 0.0f) {
+            startledTimer = Math.max(0.0f, startledTimer - dt);
+        }
+
+        float step = getCurrentSpeed() * dt;
+        float newX = getCentre().x + moveDirection.x * step;
+        float newY = getCentre().y + moveDirection.y * step;
+
+        if (movementBounds != null) {
+            // clamp with the radius so the whole hitbox stats inside.
+            float radius = getCollision().radius;
+            newX = MathUtils.clamp(newX, movementBounds.x + radius, movementBounds.x + movementBounds.width - radius);
+            newY = MathUtils.clamp(newY, movementBounds.y + radius, movementBounds.y + movementBounds.height - radius);
+        }
+
+        placeAt(newX, newY);
+        updateAppearance();
+    }
+
+    // private helpers.
+    private boolean isValidSlot(int index) {
+        return index >= 0 && index < items.size;
+    }
+
+    // moves the centre, sprite and hitbox together.
+    private void placeAt(float x, float y) {
+        getCentre().set(x,y);
+        getSprite().setCenter(x, y);
+        getCollision().setPosition(x, y);
+    }
+
+    // gives visual feedback for the student's state. the customer asked for,
+    // every event to use more than one medium so this pairs with,
+    // the sound that the caller plays when onGooseContact returns true.
+    private void updateAppearance() {
+        float green = 1.0f;
+        float blue = 1.0f;
+        float alpha = 1.0f;
+
+        if (isFlustered()) {
+            // red tint when sanity is low.
+            green = 0.55f;
+            blue = 0.55f;
+        }
+        if (isStartled()) {
+            // flicker on ad off while the safe window lasts.
+            boolean faded = ((int) (startledTimer * FLICKER_RATE)) % 2 == 0;
+            alpha = faded ? 0.35f : 1.0f;
+        }
+
+        getSprite().setColor(1.0f, green, blue, alpha);
+        getSprite().setFlip(facingLeft, false);
+    }
+
+    // loads student.png. if the file is missing, it draws a simple placeholder so the game still runs before the art is ready.
+
+    private static Texture loadTexture() {
+        FileHandle file = Gdx.files.internal(TEXTURE_PATH);
+        if (file.exists()) {
+            return new Texture(file);
+        }
+
+        Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.ROYAL);
+        pixmap.fillCircle(16, 16, 14);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fillCircle(21,12,3);
+
+        // eye, so the facing is visible.
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
+        return texture;
+
+    }
+
+    // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
+    private  static float hitboxRadius(Texture texture) {
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+    }
+
+}

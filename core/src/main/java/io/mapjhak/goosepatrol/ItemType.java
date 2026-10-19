@@ -1,0 +1,10 @@
+package io.mapjhak.goosepatrol;
+
+// Java is quite strict about "one public class/enum per file".
+// So I have to put the ItemType enum into its own file.
+
+public enum ItemType {
+    MISSING_ITEM,
+    ITEM_1,
+    ITEM_2;
+}
