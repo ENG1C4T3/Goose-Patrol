@@ -3,12 +3,10 @@ package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Circle;
-
 
 public class HiddenEvent {
 
-    
+    // TODO : see if we really need eventID.
     private int eventID;
     private Rectangle triggerArea;
     private boolean triggered;
@@ -25,7 +23,10 @@ public class HiddenEvent {
     // Checks if the student can trigger an event.
     public boolean canTrigger(Student student) {
         // is player in the hidden event area? and has he never used that event before?
-        return (Intersector.overlaps(student.getCollision(), triggerArea) && !isTriggered());
+        return (
+            Intersector.overlaps(student.getCollision(), triggerArea) &&
+            !isTriggered()
+        );
     }
 
     // triggers the event.
