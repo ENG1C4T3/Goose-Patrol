@@ -7,20 +7,25 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.MathUtils;
 
-// The Entity class combines a Sprite with a collision Circle. It also stores
-// information about position and rotation.
+// Entity Class
+    // Entity stores a sprite, a collision Shape2D (canonically a circle), and
+    // its position and rotation.
+    // It is a generic class for any kind of object that requires a texture and
+    // collision detection.
+    // The other classes (Goose, Item, Projectile, and Student) extend Entity to
+    // implement their features.
+
 public class Entity {
 
-    // private fields the entity class stores
     private Sprite sprite;
     private Circle collision;
     private Vector2 centre;
     private float rotation;
 
-    // Java sadly doesn't support default parameters, so I have to resort to
-    // a polymorphic solution
+    // Java doesn't support default values for parameters
+    // Thus, a polymorphic solution is used instead
 
-    // all parameters case
+    // All parameters available
     Entity(
         Texture texture,
         Vector2 centre,
@@ -28,7 +33,10 @@ public class Entity {
         float radius
     ) {
         sprite = new Sprite(texture);
-        // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
+        
+        // Note for future editors. If you need to edit a sprite,
+        // It may make more sense for you to set its centre
+        // The Sprite.setPosition method bases itself off of the lower right corner.
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, radius);
 
@@ -36,13 +44,14 @@ public class Entity {
         this.rotation = rotation;
     }
 
-    // texture and position only case
+    // Entity with texture and centre only.
+    // Rotation is set to 0.0f, and the collision body is generated from
+    // the sprite.
     Entity(
         Texture texture,
         Vector2 centre
     ) {
         sprite = new Sprite(texture);
-        // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, 1.0f);
 
@@ -50,16 +59,17 @@ public class Entity {
         rotation = 0.0f;
 
         collision.setRadius(
-            Math.min(this.sprite.getHeight(), this.sprite.getWidth())
+            Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f
         );
     }
 
-    // texture only case
+    // Texture only.
+    // Rotation is set to 0.0f, and the collision body is generated from
+    // the sprite. The position is set to (0, 0).
     Entity(
         Texture texture
     ) {
         sprite = new Sprite(texture);
-        // ! setCenter ALIGNS WITH CIRCLE'S CENTRE. USE IT INSTEAD OF setPosition
         centre = new Vector2(0.0f, 0.0f);
 
         sprite.setCenter(centre.x, centre.y);
@@ -72,13 +82,13 @@ public class Entity {
         );
     }
 
-    // getters and setters. boring, but necessary.
-    // if the need comes, checks can be added to them later.
-    Sprite getSprite() { return sprite; }
+    // Getters
+    Sprite getSprite()    { return sprite; }
     Circle getCollision() { return collision; }
-    Vector2 getCentre() { return centre; }
-    float getRotation() { return rotation; }
+    Vector2 getCentre()   { return centre; }
+    float getRotation()   { return rotation; }
 
+    // Setters
     void setCentre(Vector2 newCentre) {
         centre = newCentre;
         sprite.setCenter(newCentre.x, newCentre.y);
@@ -92,11 +102,10 @@ public class Entity {
         sprite.setTexture(newTexture);
     }
 
-    // other Entity methods
+    // Entity Methods
 
-    // checks if entity collides with another Entity
+    // Check if Entity collides with another given Entity
     boolean collidesWith(Entity otherEntity) {
-        // TODO: check if both checks are really necessary
         return
         collision.overlaps(
             otherEntity.collision
@@ -106,12 +115,12 @@ public class Entity {
         );
     }
 
-    // draws the Entity's corresponding Sprite to a SpriteBatch.
+    // Draw the Entity's corresponding Sprite to a SpriteBatch.
     void draw(SpriteBatch batch) {
         sprite.draw(batch);
     }
 
-    // moves in the current rotation by a given amount
+    // Moves in the current rotation by a given amount
     void moveFacing(float distance) {
         centre.add(
             distance * MathUtils.cos(this.rotation),
@@ -119,14 +128,15 @@ public class Entity {
         );
     }
 
-    // moves the centre by a given Vector2
+    // Moves the centre by a given Vector2
     void moveCentre(Vector2 dv) {
         setCentre(
             centre.add(dv)
         );
     }
 
-    // tick class. does nothing for the entity class.
-    // inheriting classes override tick to do their own stuff.
+    // Tick class. does nothing for the entity class.
+    // inheriting classes @Override tick to do their own actions.
+    // Takes in a parameter dt, describing time since last frame (in seconds)
     void tick(float dt) {};
 }
