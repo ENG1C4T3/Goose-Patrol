@@ -63,7 +63,7 @@ public class StudentController {
 
         // pressing opposite keys calcels out to (0, 0) so the student stops
 
-        student.setMoveDirection(x, y);
+        student.setMoveDirection(new Vector2(x, y));
 
     }
 
@@ -73,7 +73,7 @@ public class StudentController {
     private void readAim() {
         mouseWorld.set(Gdx.input.getX(), Gdx.input.getY());
         viewport.unproject(mouseWorld);
-        student.aimAt(mouseWorld.x,mouseWorld.y);
+        student.aimAt(mouseWorld);
     }
 
     private void readSlotKeys() {
