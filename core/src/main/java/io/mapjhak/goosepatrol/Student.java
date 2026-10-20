@@ -2,6 +2,11 @@ package io.mapjhak.goosepatrol;
 
 // Student Class, implements the controllable protagonist of the game.
 
+// The student class is the player character. 
+// It stores the inventory, the sanity bar, handles movement, aiming and item use.
+// It does not read the keyboard or mouse itself,
+// StudentController does it, so this class stays easy to test and reuse.
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
@@ -12,43 +17,41 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
-// The student class is the player character. 
-// It stores the inventory, the sanity bar, handles movement, aiming and item use.
-// It does not read the keyboard or mouse itself,
-// StudentController does that, so this class sttays easy to test and reuse.
-
 // Movement
 
 public class Student extends Entity { 
 
     // pixels per second at full sanity
-    static final float BASE_SPEED = 150.0f;
+    private static final float BASE_SPEED = 150.0f;
 
     // speed multiplayer at zero sanity
-    static final float MIN_SPEED_FACTOR = 0.6f;
+    private static final float MIN_SPEED_FACTOR = 0.6f;
 
     // sanity(no health bar)
-    static final float MAX_SANITY = 100.0f;
+    private static final float MAX_SANITY = 100.0f;
 
     // below this the student is "flustered"
-    static final float FLUSTERED_THRESHOLD = 30.0f;
+    private static final float FLUSTERED_THRESHOLD = 30.0f;
     
     // short safe windows afrer a goose bumps into the student
-    static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
+    private static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
 
     // seconds
-    static final float STARTLED_DURATION = 1.0f;
+    private static final float STARTLED_DURATION = 1.0f;
 
     // sprite flickers oer second while startled
-    static final float FLICKER_RATE = 10.0f;
+    private static final float FLICKER_RATE = 10.0f;
 
     // items
-    static final int MAX_INVENTORY_SIZE = 10;
+    private static final int MAX_INVENTORY_SIZE = 10;
 
     // pixels per second
-    static final float THROW_SPEED = 320.0f;
+    private static final float THROW_SPEED = 320.0f;
 
-    static final ItemType[] STARTING_ITEMS =  { ItemType.ITEM_1, ItemType.ITEM_2};
+    private static final ItemType[] STARTING_ITEMS = {
+        ItemType.ITEM_1,
+        ItemType.ITEM_2
+    };
 
     // visuals
     private static final String TEXTURE_PATH = "student.png";
@@ -65,15 +68,14 @@ public class Student extends Entity {
 
     private final Vector2 moveDirection = new Vector2();
     private Rectangle movementBounds = null;
-    private boolean facingLeft = false;
-
 
     Student(Vector2 spawnPoint) {
-        this(loadTexture(), spawnPoint);
-    }
-
-    private Student(Texture texture, Vector2 spawnPoint) {
-        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
+        super(
+            loadTexture(),
+            spawnPoint.cpy(),
+            0.0f,
+            hitboxRadius(loadTexture())
+        );
 
         for (ItemType type : STARTING_ITEMS) {
             addItem(new Item(type));
@@ -83,11 +85,11 @@ public class Student extends Entity {
     // Movement and Aiming
 
     // sets the direction the student wants to walk in(0. 0) means stand still.
-    void setMoveDirection(float x, float y) {
-        moveDirection.set(x, y);
+    void setMoveDirection(Vector2 pos) {
+        moveDirection.set(pos);
 
         // normalise so walking diagonally is not faster than walking straight.
-        if (!moveDirection.isZero()) {
+        if (moveDirection.len2() < 0.02f) {
             moveDirection.nor();
         }
     }
@@ -97,26 +99,20 @@ public class Student extends Entity {
     }
 
 
-    // turns the student towards a point in world corrdinates.
-    // rotation is in degrees, 0 = right, counter-clockwise like libGDX.
-    void aimAt(float worldX, float worldY) {
-        float dx = worldX - getCentre().x;
-        float dy = worldY - getCentre().y;
-
+    // turnsthe student towards a point in world corrdinates.
+    // rotation is in radians, 0 = right, counter-clockwise like libGDX.
+    void aimAt(Vector2 worldCoordinates) {
         // the cursor is exactly on the student so keep the old aim.
-        if (MathUtils.isZero(dx) && MathUtils.isZero(dy)) {
-            return ;
+        if (worldCoordinates.epsilonEquals(getCentre(), 0.02f)) {
+            return;
         }
 
-        setRotation(MathUtils.atan2(dy, dx));
-        facingLeft = dx < 0.0f;
+        setRotation(
+            worldCoordinates.angleRad(getCentre())
+        );
     }
 
-    boolean isFacingLeft() {
-        return facingLeft;
-    }
-
-    // the student cannot leave this area. pass null to remove the limit.
+    // Set the student's movement bounds. pass null to remove bound.
     void setMovementBounds(Rectangle bounds) {
         movementBounds = (bounds == null) ? null : new Rectangle(bounds);
     }
@@ -125,15 +121,6 @@ public class Student extends Entity {
     float getCurrentSpeed() {
         float sanityRatio = sanity / MAX_SANITY;
         return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
-    }
-
-    // Entity.setCentre only changes the stored vector.
-    // this version also moves the sprite and the hitbox so all three always match.
-    @Override 
-    void setCentre(Vector2 newCentre) {
-        super.setCentre(newCentre.cpy());
-        placeAt(newCentre.x, newCentre.y);
-
     }
 
     // Sanity
@@ -146,7 +133,6 @@ public class Student extends Entity {
         return MAX_SANITY;
 
     }
-
 
     // keeps sanity between 0 and MAX_SANITY
     void setSanity(float newSanity) {
@@ -212,7 +198,6 @@ public class Student extends Entity {
         }
     }
 
-
     // selects an inventory slot, ignores slots that hold no item.
     void selectedSlot(int index) {
         if (isValidSlot(index)) {
@@ -224,7 +209,7 @@ public class Student extends Entity {
         return selectedSlot;
     }
 
-    //number of items thrown or consumed. used for the item counter.
+    // gets the item selected by the player.
     Item getSelectedItem() {
         return getItem(selectedSlot);
     }
@@ -233,7 +218,7 @@ public class Student extends Entity {
         return itemsUsed;
     }
 
-    // throws the selected item ib the aim direction.
+    // throws the selected item in the aim direction.
     // returns the new Projectile or null if the item cannot be thrown.
     Projectile throwSelectedItem() {
         Item item = getSelectedItem();
@@ -241,7 +226,7 @@ public class Student extends Entity {
             return null;
         }
 
-        // invenroty items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
+        // inventory items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
         // cpy() makes sure the projectile never moves the student.
         item.setCentre(getCentre().cpy());
         item.setRotation(getRotation());
@@ -276,6 +261,9 @@ public class Student extends Entity {
         }
 
         float step = getCurrentSpeed() * dt;
+
+        // usually the convention is to use Vector2 for positions
+        // But in this case the code is much cleaner by just using two floats.
         float newX = getCentre().x + moveDirection.x * step;
         float newY = getCentre().y + moveDirection.y * step;
 
@@ -286,20 +274,14 @@ public class Student extends Entity {
             newY = MathUtils.clamp(newY, movementBounds.y + radius, movementBounds.y + movementBounds.height - radius);
         }
 
-        placeAt(newX, newY);
+        setCentre(new Vector2(newX, newY));
+
         updateAppearance();
     }
 
     // private helpers.
     private boolean isValidSlot(int index) {
         return index >= 0 && index < items.size;
-    }
-
-    // moves the centre, sprite and hitbox together.
-    private void placeAt(float x, float y) {
-        getCentre().set(x,y);
-        getSprite().setCenter(x, y);
-        getCollision().setPosition(x, y);
     }
 
     // gives visual feedback for the student's state. the customer asked for,
@@ -322,7 +304,6 @@ public class Student extends Entity {
         }
 
         getSprite().setColor(1.0f, green, blue, alpha);
-        getSprite().setFlip(facingLeft, false);
     }
 
     // loads student.png. if the file is missing, it draws a simple placeholder so the game still runs before the art is ready.
@@ -347,7 +328,7 @@ public class Student extends Entity {
     }
 
     // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
-    private  static float hitboxRadius(Texture texture) {
+    private static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
     }
 
