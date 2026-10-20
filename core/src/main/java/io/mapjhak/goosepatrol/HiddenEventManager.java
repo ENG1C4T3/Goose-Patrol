@@ -1,7 +1,6 @@
 
 package io.mapjhak.goosepatrol;
 
-import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.utils.Array;
 
 public class HiddenEventManager {
@@ -21,9 +20,9 @@ public class HiddenEventManager {
     }
 
     // check if the player can trigger an event then ++ count
-    public void checkEvents(Circle playerCollision) {
+    public void checkEvents(Student student) {
         for (HiddenEvent event : events) {
-            if (event.canTrigger(playerCollision)) {
+            if (event.canTrigger(student)) {
                 event.trigger();
                 triggeredCount++;
             }
