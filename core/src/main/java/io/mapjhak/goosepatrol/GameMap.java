@@ -36,8 +36,8 @@ public class GameMap {
         return bounds.contains(hitbox);
     }
 
-    // Check if a given Rectangle is within the
-    public boolean isWalkable(Circle hitbox) {
+    // Check if a given Circle collides with anything in the map
+    public boolean collidesWith(Circle hitbox) {
 
         // is the hitbox outside the map?
         if (!isWithinBounds(hitbox)) {
