@@ -2,6 +2,8 @@
 package io.mapjhak.goosepatrol;
 
 
+import com.badlogic.gdx.math.Circle;
+import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -9,8 +11,9 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 
 
 
-// GameMap class. implements the Map of the game.
-// Note that many other fields could eventually be introduced.
+// GameMap manages information about the map. This includes the tiledMap that
+// is displayed, the bounds of the map, the location where the player spawns,
+// and an array of collision rectangles as obstacles.
 
 public class GameMap {
     private TiledMap tiledMap;
@@ -25,35 +28,29 @@ public class GameMap {
 
     //getterr
     public Vector2 getPlayerSpawn() {
-
         return playerSpawn;
     }
 
     // if anything is in bounds?
-    public boolean isWithinBounds(Rectangle hitbox){
-        if (bounds.contains(hitbox)) {
-            return true;
-        } else {
-            return false;
-        }
+    public boolean isWithinBounds(Circle hitbox){
+        return bounds.contains(hitbox);
     }
 
-    // is hitbox inside map? does hitbox avoid walls n stuff?
-    public boolean isWalkable(Rectangle hitbox) {
+    // Check if a given Circle collides with anything in the map
+    public boolean collidesWith(Circle hitbox) {
 
         // is the hitbox outside the map?
         if (!isWithinBounds(hitbox)) {
             return false;
         }
 
-        // is the hitbox overlapping an obstacle or wall?
+        // check if any obstacle intersects the hitbox?
         for (Rectangle obstacle : obstacles) {
-            if (hitbox.overlaps(obstacle)) {
+            if (Intersector.overlaps(hitbox, obstacle)) {
                 return false;
             }
         }
 
-        // if its true it means that the position is walkable 
         return true;
     } 
 

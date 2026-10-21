@@ -3,12 +3,10 @@ package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Circle;
-
 
 public class HiddenEvent {
 
-    
+    // TODO : see if we really need eventID.
     private int eventID;
     private Rectangle triggerArea;
     private boolean triggered;
@@ -22,40 +20,33 @@ public class HiddenEvent {
         triggered = false;
     }
 
-    // is player in the hidden event area? + has he never used that event before?
-    public boolean canTrigger(Circle playerCollision) {
-        if (Intersector.overlaps(playerCollision, triggerArea) && !isTriggered()) {
-            return true;
-        } else {
-            return false;
-        }
+    // Checks if the student can trigger an event.
+    public boolean canTrigger(Student student) {
+        // is player in the hidden event area? and has he never used that event before?
+        return (
+            Intersector.overlaps(student.getCollision(), triggerArea) &&
+            !isTriggered()
+        );
     }
 
-    // mark the event as used before
+    // triggers the event.
     public void trigger() {
-        if (!isTriggered()) {
-            triggered = true;
-        }
+        triggered = true;
     }
 
+    // resets the event.
     public void reset() {
         triggered = false;
     }   
 
-
-    // has the event happend before?
+    // returns true if the event is triggered.
     public boolean isTriggered() {
-        if (triggered) {
-            return true;
-        }
-        else{ 
-            return false;
-        }
+        return triggered;
     }
 
-    //event type added
+    // EventType enum stores the possible types of events.
     public enum EventType {
-    POSITIVE,
-    NEGATIVE
-}
+        TEST_POSITIVE,
+        TEST_NEGATIVE
+    }
 }

@@ -8,9 +8,12 @@ import com.badlogic.gdx.graphics.Texture;
 // transfer from items to projectiles
 
 public class ItemData {
-    // all members are public as this is a data class
+    // all members are public as this is a data storage class
+    // and not an actual object with internal state.
 
-    // basic informations
+    // getters and setters here wouldn't be sensible to implement.
+
+    // basic information
     public Texture texture;
     public String name;
     public ItemType type;
