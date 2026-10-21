@@ -1,9 +1,17 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.Screen;
+import io.mapjhak.goosepatrol.Main;
 
-/** First screen of the application. Displayed after the application is created. */
-public class FirstScreen implements Screen {
+/** Top Level Screen class. Used so we don't need to implement the empty functions in all other screens
+ * Extend this class for new game screens*/
+public class ScreenAdapter implements Screen {
+    final Main game;
+
+    public ScreenAdapter(Main game) {
+        this.game = game;
+    }
+
     @Override
     public void show() {
         // Prepare your screen here.
