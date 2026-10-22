@@ -31,12 +31,12 @@ public class TitleScreen extends ScreenAdapter{
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
 
         playButton.setPosition(
-            Gdx.graphics.getWidth() / 2f - 100,
-            Gdx.graphics.getHeight() / 2f + 30
+            (Gdx.graphics.getWidth() - BUTTON_WIDTH)/ 2f,
+            (Gdx.graphics.getHeight() - BUTTON_HEIGHT)/ 2f + BUTTON_HEIGHT + 20
         );
         settingsButton.setPosition(
-            Gdx.graphics.getWidth() / 2f - 100,
-            Gdx.graphics.getHeight() / 2f - 30
+            (Gdx.graphics.getWidth() - BUTTON_WIDTH) / 2f,
+            (Gdx.graphics.getHeight() - BUTTON_HEIGHT) / 2f
         );
 
         playButton.addListener(new ClickListener() {

@@ -16,8 +16,8 @@ import io.mapjhak.goosepatrol.Main;
  * Extend this class for new game screens*/
 public class ScreenAdapter implements Screen {
     final Main game;
-    int BUTTON_WIDTH = 200;
-    int BUTTON_HEIGHT = 60;
+    int BUTTON_WIDTH = 150;
+    int BUTTON_HEIGHT = 50;
 
     Stage stage;
     Skin skin;

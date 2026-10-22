@@ -1,7 +1,6 @@
 package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -17,8 +16,8 @@ public class SettingsScreen extends ScreenAdapter{
         TextButton backButton = new TextButton("Back", skin);
         backButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         backButton.setPosition(
-            Gdx.graphics.getWidth() / 2f - 100,
-            Gdx.graphics.getHeight() / 2f - 90
+            (Gdx.graphics.getWidth() - BUTTON_WIDTH) / 2f ,
+            (Gdx.graphics.getHeight() - BUTTON_HEIGHT) / 2f
         );
         backButton.addListener(new ClickListener() {
             @Override
