@@ -1,12 +1,26 @@
 package io.mapjhak.goosepatrol.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.mapjhak.goosepatrol.Main;
 
 /** Top Level Screen class. Used so we don't need to implement the empty functions in all other screens
  * Extend this class for new game screens*/
 public class ScreenAdapter implements Screen {
     final Main game;
+    int BUTTON_WIDTH = 200;
+    int BUTTON_HEIGHT = 60;
+
+    Stage stage;
+    Skin skin;
 
     public ScreenAdapter(Main game) {
         this.game = game;
@@ -15,11 +29,21 @@ public class ScreenAdapter implements Screen {
     @Override
     public void show() {
         // Prepare your screen here.
+        stage = new Stage(new ScreenViewport());
+        Gdx.input.setInputProcessor(stage);
+        skin = new Skin(Gdx.files.internal("default_ui/uiskin.json"));
     }
 
     @Override
     public void render(float delta) {
         // Draw your screen here. "delta" is the time since last render in seconds.
+        Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        // with a big lag spike, a delta time of say 1s would break animations, set the max delta to 1/30s
+        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
+
+        stage.draw();
     }
 
     @Override
@@ -44,10 +68,13 @@ public class ScreenAdapter implements Screen {
     @Override
     public void hide() {
         // This method is called when another screen replaces this one.
+        Gdx.input.setInputProcessor(null);
     }
 
     @Override
     public void dispose() {
         // Destroy screen's assets here.
+        stage.dispose();
+        skin.dispose();
     }
 }
