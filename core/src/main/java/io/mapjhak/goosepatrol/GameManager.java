@@ -1,5 +1,6 @@
 package io.mapjhak.goosepatrol;
 
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 public class GameManager {
@@ -10,7 +11,10 @@ public class GameManager {
 
     private float elapsedTime = 0f;
     private final float timeLimit = 300f;
+
     private int itemsUsed = 0;
+    private Array<Item> groundItems = new Array<>();
+    private Array<Projectile> flyingProjectiles = new Array<>();
 
     private boolean isPaused = true;
     private boolean gameOver = false;
@@ -37,9 +41,25 @@ public class GameManager {
         isPaused = false;
     }
 
+    public void createGroundItem(ItemType type, Vector2 position) {
+        Item item = new Item(type);
+        item.setCentre(position);
+
+        groundItems.add(item);
+    }
 
     public void useItem() {
-        itemsUsed = itemsUsed+1;
+        itemsUsed = itemsUsed + 1;
+
+        Item item = student.getSelectedItem();
+
+        if (item.data.isConsumable) {
+            student.consumeSelectedItem();
+        }
+
+        else if (item.data.isProjectile) {
+            flyingProjectiles.add(student.throwSelectedItem());
+        }
     }
 
 
@@ -97,7 +117,27 @@ public class GameManager {
             goose.tick(dt);
         }
 
-        hiddenEventManager.checkEvents(student.getCollision());
+        // for an array, removing elements explicitly in reverse order is safer.
+        for (int idx = groundItems.size - 1; idx <= 0; --idx) {
+            if (groundItems
+                .get(idx)
+                .getCentre()
+                .dst(student.getCentre())
+                <
+                groundItems
+                .get(idx)
+                .data.pickUpRadius) {
+                    student.addItem(groundItems.get(idx));
+                    groundItems.removeIndex(idx);
+            }
+        }
+
+        // move each projectile
+        for (Projectile projectile : flyingProjectiles) {
+            projectile.tick(dt);
+        }
+
+        hiddenEventManager.checkEvents(student);
     }  
 
 }
