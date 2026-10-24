@@ -22,7 +22,7 @@ public class ItemData {
     // information about how the item is used
     public boolean isProjectile; // if true, item is throwable (can turn to projectile)
     public boolean isConsumable; // if true, item can be consumed (for some sanity gain)
-    public float projectileLandTime; // how long it takes for the projectile to land back as an (active) item. !! set to a negative value to never land.
+    public float projectileLifetime; // how long it takes for the projectile to land back as an (active) item. !! set to a negative value to never land.
     public float pickUpRadius; // sets the radius at which item will get "picked up" by student
     public float itemLifetime; // the lifetime of the item after its activated (throwable + landing items only)
     public float sanityGain; // if consumed, how much does this item increase your sanity?
@@ -51,7 +51,7 @@ public class ItemData {
         this.type = type;
         this.isProjectile = isProjectile;
         this.isConsumable = isConsumable;
-        this.projectileLandTime = projectileLandTime;
+        this.projectileLifetime = projectileLandTime;
         this.pickUpRadius = pickUpRadius;
         this.itemLifetime = itemLifetime;
         this.sanityGain = sanityGain;

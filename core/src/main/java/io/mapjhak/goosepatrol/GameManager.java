@@ -137,6 +137,18 @@ public class GameManager {
             projectile.tick(dt);
         }
 
+        // check if any projectiles are past their lifetime. if they are
+        // turn them into active items.
+
+        for (int idx = flyingProjectiles.size - 1; idx <= 0; --idx) {
+            if (flyingProjectiles.get(idx).lifetime < 0.0f) {
+                groundItems.add(new Item(flyingProjectiles.get(idx)));
+                flyingProjectiles.removeIndex(idx);
+            }
+        }
+
+        
+
         hiddenEventManager.checkEvents(student);
     }  
 

@@ -7,6 +7,7 @@ package io.mapjhak.goosepatrol;
 
 public class Projectile extends Entity {
     ItemData data;
+    float lifetime;
     float speed;
 
     Projectile(
@@ -19,6 +20,7 @@ public class Projectile extends Entity {
         );
         speed = moveSpeed;
         data = ItemData.getFromType(type);
+        lifetime = ItemData.getFromType(type).projectileLifetime;
 
         setRotation(student.getRotation());
     }
@@ -45,5 +47,7 @@ public class Projectile extends Entity {
     @Override
     void tick(float dt) {
         moveFacing(dt * speed);
+        lifetime -= dt;
+        if (lifetime < 0.0f) lifetime = 0.0f;
     }
 }
