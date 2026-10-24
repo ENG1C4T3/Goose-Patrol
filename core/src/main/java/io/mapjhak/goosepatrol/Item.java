@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Item extends Entity {
     ItemData data;
     boolean active = false;
+    float lifetime;
 
     Item(ItemType type) {
         super(
@@ -20,6 +21,7 @@ public class Item extends Entity {
         );
         
         data = ItemData.getFromType(type);
+        lifetime = ItemData.getFromType(type).itemLifetime;
     }
 
     // creates item from projectile
@@ -32,7 +34,8 @@ public class Item extends Entity {
         );
 
         active = true;
-        data = projectile.data;  
+        data = projectile.data;
+        lifetime = projectile.data.itemLifetime;
     }
 
     // sets item to a certain colour
@@ -54,6 +57,9 @@ public class Item extends Entity {
     }
 
     @Override 
-    void tick(float dt) {}
+    void tick(float dt) {
+        if (active) lifetime -= dt;
+        
+    }
 
 }

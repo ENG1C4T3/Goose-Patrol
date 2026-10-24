@@ -48,6 +48,5 @@ public class Projectile extends Entity {
     void tick(float dt) {
         moveFacing(dt * speed);
         lifetime -= dt;
-        if (lifetime < 0.0f) lifetime = 0.0f;
     }
 }

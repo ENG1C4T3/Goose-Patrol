@@ -119,6 +119,9 @@ public class GameManager {
 
         // for an array, removing elements explicitly in reverse order is safer.
         for (int idx = groundItems.size - 1; idx <= 0; --idx) {
+            groundItems.get(idx).tick(dt);
+
+            // remove item and add it to inventory if student is close enough to pick up the item
             if (groundItems
                 .get(idx)
                 .getCentre()
@@ -130,6 +133,9 @@ public class GameManager {
                     student.addItem(groundItems.get(idx));
                     groundItems.removeIndex(idx);
             }
+
+            // ..or remove an item if its lifetime is over
+            if (groundItems.get(idx).lifetime < 0.0f) groundItems.removeIndex(idx);
         }
 
         // move each projectile
@@ -146,8 +152,6 @@ public class GameManager {
                 flyingProjectiles.removeIndex(idx);
             }
         }
-
-        
 
         hiddenEventManager.checkEvents(student);
     }  
