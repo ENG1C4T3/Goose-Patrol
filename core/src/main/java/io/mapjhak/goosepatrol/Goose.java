@@ -191,25 +191,36 @@ public class Goose extends Entity {
 
     // Private Helpers
 
+
+    // walks straight towards a point, returns true once it gets there
     private boolean moveTowards(Vector2 point, float speed, float dt) {
         float step = speed *dt;
         movement.set(point).sub(getCentre());
         boolean arrives = movement.len() <= step;
 
+        // limit() means it stops on the point instead of walking past it
         movement.limit(step);
         applyMovement();
         return arrives;
     }
 
+
+    // walks straight away from a point
     private void moveAwayFrom(Vector2 point, float speed,float dt) {
         movement.set(getCentre()).sub(point);
         if (movement.isZero()) {
+            // standing right on the point so any direction will do
             movement.setToRandomDirection();
         }
         movement.setLength(speed * dt);
         applyMovement();
     }
 
+
+    // moves by the movemnt vector and turns the sprite to face the way it walks
+    // moveCentre keeps the sprite and hitbox in the same place
+    // the sprite is flipped, not rotated so the goose never turns upside down
+    // goose.png should face right
     private void applyMovement() {
         moveCentre(movement);
         if (movement.x != 0.0f) {
@@ -217,6 +228,8 @@ public class Goose extends Entity {
         }
     }
 
+
+    // a hitbox a bit smaller than the sprite feels fair
     private static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
     }
