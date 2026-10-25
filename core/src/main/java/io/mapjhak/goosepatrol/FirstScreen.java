@@ -1,17 +1,43 @@
 package io.mapjhak.goosepatrol;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 /** First screen of the application. Displayed after the application is created. */
 public class FirstScreen implements Screen {
+    GameManager gameManager;
+    SpriteBatch batch;
+    FitViewport viewport;
     @Override
     public void show() {
-        // Prepare your screen here.
+        batch = new SpriteBatch();
+        viewport = new FitViewport(400, 300);
+
+        gameManager = new GameManager(
+            new Student(new Vector2(0.0f, 0.0f)),
+            new Array<>(),
+            new HiddenEventManager(),
+            viewport
+        );
     }
 
     @Override
     public void render(float delta) {
-        // Draw your screen here. "delta" is the time since last render in seconds.
+        gameManager.tick(delta);
+        gameManager.render(batch);
+
+        // DEBUG CODE REMOVE LATER
+
+        System.out.println("STUDENT COORDINATES: " + gameManager.getStudent().getCentre());
+        System.out.println("MOUSE COORDINATES: " + Gdx.input.getX() + ", " + Gdx.input.getY());
+        System.out.println("PROJECTED COORDINATES: " + viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY())));
+        System.out.println();
+
+        // DEBUG CODE END
     }
 
     @Override
@@ -21,6 +47,8 @@ public class FirstScreen implements Screen {
         if(width <= 0 || height <= 0) return;
 
         // Resize your screen here. The parameters represent the new window size.
+        viewport.update(width, height, true);
+        gameManager.setViewport(viewport);
     }
 
     @Override

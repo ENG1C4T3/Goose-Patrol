@@ -5,13 +5,16 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class GameManager {
 
     private final Student student;
+    private final StudentController studentController;
     private final Array<Goose> geese;
     private final HiddenEventManager hiddenEventManager;
     private final GameMap gameMap;
+    private Viewport viewport;
 
     // Tracks gameplay time
     private float elapsedTime = 0f;
@@ -26,13 +29,16 @@ public class GameManager {
 
 
     public GameManager(Student student, Array<Goose> geese,
-                       HiddenEventManager hiddenEventManager) {
+                       HiddenEventManager hiddenEventManager,
+                       Viewport viewport) {
         this.student = student;
         this.geese = geese;
         this.hiddenEventManager = hiddenEventManager;
 
         // TODO: properly integrate map into game
         this.gameMap = new GameMap(300, 400);
+        this.viewport = viewport;
+        this.studentController = new StudentController(student, viewport);
     }
 
     // start/pause/game functionality may be moved
@@ -48,6 +54,8 @@ public class GameManager {
     public void resumeGame() {
         isPaused = false;
     }
+
+    public void setViewport(Viewport viewport) { this.viewport = viewport; }
 
     public void createGroundItem(ItemType type, Vector2 position) {
         Item item = new Item(type);
@@ -120,7 +128,14 @@ public class GameManager {
             }
         }
 
+        Projectile possibleProjectile = studentController.update();
         student.tick(dt);
+
+        // if there WAS a projectile generated, add it to the list of active projectiles
+
+        if (possibleProjectile != null) {
+            flyingProjectiles.add(possibleProjectile);
+        }
 
         for (Goose goose : geese) {
             goose.tick(dt);
@@ -128,6 +143,9 @@ public class GameManager {
 
         // for an array, removing elements explicitly in reverse order is safer.
         for (int idx = groundItems.size - 1; idx <= 0; --idx) {
+            // if there are no items, break out of this loop
+            if (groundItems.size == 0) break;
+
             groundItems.get(idx).tick(dt);
 
             // remove item and add it to inventory if student is close enough to pick up the item
@@ -156,6 +174,8 @@ public class GameManager {
         // turn them into active items.
 
         for (int idx = flyingProjectiles.size - 1; idx <= 0; --idx) {
+            if (flyingProjectiles.size == 0) break;
+
             if (flyingProjectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(flyingProjectiles.get(idx)));
                 flyingProjectiles.removeIndex(idx);
@@ -173,6 +193,7 @@ public class GameManager {
         // TODO: draw map, for now we're drawing a plain grey field
         ScreenUtils.clear(Color.DARK_GRAY);
 
+        batch.begin();
         // 3. draw all items and projectiles
         for (Item item : groundItems) item.draw(batch);
         for (Projectile projectile : flyingProjectiles) projectile.draw(batch);
@@ -184,5 +205,7 @@ public class GameManager {
         student.draw(batch);
 
         // TODO: draw inventory
+
+        batch.end();
     }
 }

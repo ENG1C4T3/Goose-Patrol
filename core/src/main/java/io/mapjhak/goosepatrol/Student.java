@@ -268,7 +268,7 @@ public class Student extends Entity {
         float newY = getCentre().y + moveDirection.y * step;
 
         if (movementBounds != null) {
-            // clamp with the radius so the whole hitbox stats inside.
+            // clamp with the radius so the whole hitbox stays inside.
             float radius = getCollision().radius;
             newX = MathUtils.clamp(newX, movementBounds.x + radius, movementBounds.x + movementBounds.width - radius);
             newY = MathUtils.clamp(newY, movementBounds.y + radius, movementBounds.y + movementBounds.height - radius);
