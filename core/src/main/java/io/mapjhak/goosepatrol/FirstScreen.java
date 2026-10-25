@@ -31,18 +31,6 @@ public class FirstScreen implements Screen {
     public void render(float delta) {
         gameManager.tick(delta);
         gameManager.render(batch);
-
-        // DEBUG CODE REMOVE LATER
-
-        for (Item item : gameManager.getStudent().getItems()) {
-            if (item != null) {
-                System.out.println(item.data.name);
-            }
-        }
-
-        System.out.println("---------");
-
-        // DEBUG CODE END
     }
 
     @Override
