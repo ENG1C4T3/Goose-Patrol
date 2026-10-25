@@ -204,7 +204,16 @@ public class GameManager {
         // 5. draw student
         student.draw(batch);
 
-        // TODO: draw inventory
+        // TODO: draw inventory in a nicer way
+        for (int itemIndex = 0; itemIndex < Student.MAX_INVENTORY_SIZE; itemIndex++) {
+            Item item = student.getItem(itemIndex);
+            
+            if (item != null) {
+                item.setCentre(new Vector2(10 + itemIndex * 20, 10));
+                item.draw(batch);
+            }
+        }
+
 
         batch.end();
     }

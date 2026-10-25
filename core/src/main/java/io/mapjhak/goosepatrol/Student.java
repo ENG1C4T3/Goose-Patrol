@@ -42,7 +42,7 @@ public class Student extends Entity {
     private static final float FLICKER_RATE = 10.0f;
 
     // items
-    private static final int MAX_INVENTORY_SIZE = 10;
+    public static final int MAX_INVENTORY_SIZE = 10;
 
     // pixels per second
     private static final float THROW_SPEED = 320.0f;
