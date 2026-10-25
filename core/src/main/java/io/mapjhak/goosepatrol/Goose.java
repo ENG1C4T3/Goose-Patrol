@@ -11,7 +11,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Goose extends Entity {
 
     // what the goose doing rn
-    enum State{
+    enum State {
         CHASING, // walking towards the student 
         DISTRACTED, // walking towards food on the ground
         FLEEING, // running awat from something scary
@@ -52,5 +52,58 @@ public class Goose extends Entity {
 
     // reused every frame for the movemnt step so no noew objects each tick
     private final Vector2 movement = new Vector2();
+
+
+    Goose(Texture texture, Vector2 spawnPoint, Student target) {
+        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
+        this.target = target;
+    }
+
+    void distractTo(vector2 food) {
+        if (state != State.CHASING || isDigesting()) {
+            return;
+        }
+        foodPosition.set(food);
+        state = State.DISTRACTED;
+    }
+
+    void forgetFood() {
+        if (state == State.DISTRACTED) {
+            state == State.CHASING;
+        }
+    }
+
+    boolean feed() {
+        boolean wantsFood = (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
+
+        if (!wantsFood) {
+            return false;
+        }
+
+        satiety = Math.min(satiety + FOOD_SATIETY, MAX_SATIETY);
+
+        if (satiety >= MAX_SATIETY) {
+            state = State.LEAVING;
+            stateTimer = LEAVE_DURATION;
+        } else {
+            state = State.CHASING;
+            digestTimer = DIGEST_DURATION;
+        }
+        return true;
+
+    }
+
+    void scareFrom(Vector2 point) {
+        if (state == State.LEAVING) {
+            return;
+        }
+        scarePosition.set(point);
+        state = State.FLEEING;
+        stateTimer = FLEE_DURATION;
+    }
+
+
+
+
 
 }
