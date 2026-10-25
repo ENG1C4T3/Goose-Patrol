@@ -35,6 +35,7 @@ public class Projectile extends Entity {
         );
 
         data = item.data;
+        lifetime = item.data.projectileLifetime;
 
         speed = moveSpeed;
         setRotation(student.getRotation());

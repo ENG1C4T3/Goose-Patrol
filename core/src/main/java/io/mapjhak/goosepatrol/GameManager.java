@@ -22,7 +22,7 @@ public class GameManager {
 
     private int itemsUsed = 0;
     private Array<Item> groundItems = new Array<>();
-    private Array<Projectile> flyingProjectiles = new Array<>();
+    private Array<Projectile> projectiles = new Array<>();
 
     private boolean isPaused = true;
     private boolean gameOver = false;
@@ -74,7 +74,7 @@ public class GameManager {
         }
 
         else if (item.data.isProjectile) {
-            flyingProjectiles.add(student.throwSelectedItem());
+            projectiles.add(student.throwSelectedItem());
         }
     }
 
@@ -134,7 +134,7 @@ public class GameManager {
         // if there WAS a projectile generated, add it to the list of active projectiles
 
         if (possibleProjectile != null) {
-            flyingProjectiles.add(possibleProjectile);
+            projectiles.add(possibleProjectile);
         }
 
         for (Goose goose : geese) {
@@ -142,7 +142,7 @@ public class GameManager {
         }
 
         // for an array, removing elements explicitly in reverse order is safer.
-        for (int idx = groundItems.size - 1; idx <= 0; --idx) {
+        for (int idx = groundItems.size - 1; idx >= 0; --idx) {
             // if there are no items, break out of this loop
             if (groundItems.size == 0) break;
 
@@ -166,19 +166,19 @@ public class GameManager {
         }
 
         // move each projectile
-        for (Projectile projectile : flyingProjectiles) {
+        for (Projectile projectile : projectiles) {
             projectile.tick(dt);
         }
 
         // check if any projectiles are past their lifetime. if they are
         // turn them into active items.
 
-        for (int idx = flyingProjectiles.size - 1; idx <= 0; --idx) {
-            if (flyingProjectiles.size == 0) break;
+        for (int idx = projectiles.size - 1; idx >= 0; --idx) {
+            if (projectiles.size == 0) break;
 
-            if (flyingProjectiles.get(idx).lifetime < 0.0f) {
-                groundItems.add(new Item(flyingProjectiles.get(idx)));
-                flyingProjectiles.removeIndex(idx);
+            if (projectiles.get(idx).lifetime < 0.0f) {
+                groundItems.add(new Item(projectiles.get(idx)));
+                projectiles.removeIndex(idx);
             }
         }
 
@@ -196,7 +196,7 @@ public class GameManager {
         batch.begin();
         // 3. draw all items and projectiles
         for (Item item : groundItems) item.draw(batch);
-        for (Projectile projectile : flyingProjectiles) projectile.draw(batch);
+        for (Projectile projectile : projectiles) projectile.draw(batch);
         
         // 4. draw all geese
         for (Goose goose : geese) goose.draw(batch);
