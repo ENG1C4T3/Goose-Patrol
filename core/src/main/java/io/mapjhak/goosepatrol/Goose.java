@@ -120,6 +120,70 @@ public class Goose extends Entity {
         stateTimer = FLEE_DURATION;
     }
 
+    // Getters
+
+    State getState() {
+        return state;
+    }
+
+    float getSatiety() {
+        return satiety;
+    }
+
+    float getMaxSatiety() {
+        return MAX_SATIETY;
+    }
+
+    boolean isDigesting() {
+        return digestTimer > 0.0f;
+    }
+
+    boolean isHarmless() {
+        return state == State.LEAVING;
+    }
+
+    boolean isDispersed() {
+        return state == State.LEAVING && stateTimer <= 0.0f;
+    }
+
+    @Override 
+    void tick(float dt) {
+        if (isDispersed()) {
+            return;
+        }
+
+        if (digestTimer > 0.0f) {
+            digestTimer = Math.max(0.0f, digestTimer - dt);
+        }
+
+        switch (state) {
+            case CHASING:
+                moveTowards(target.getCentre(), CHASE_SPEED, dt);                
+                break;
+        
+            case DISTRACTED:
+                if (moveTowards(foodPosition, CHASE_SPEED, dt)) {
+                    state = State.CHASING;
+                }
+                break;
+
+            case FLEEING:
+                moveAwayFrom(scarePosition, FLEE_SPEED, dt);
+                stateTimer -= dt;
+                if (stateTimer <= 0.0f) {
+                    state = State.CHASING;
+                }
+                break;
+
+            case LEAVING:
+                moveAwayFrom(target.getCentre(), LEAVE_SPEED, dt);
+                stateTimer -= dt;
+                break;
+
+        }
+    }
+
+
 
 
 
