@@ -1,7 +1,6 @@
 package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
 // Goose class. one hungry goose, the main "enemy" of the game.
@@ -67,7 +66,7 @@ public class Goose extends Entity {
 
     // tell the goose there is food at this point
     // it only cares if it is chasing and not still digesting
-    void distractTo(vector2 food) {
+    void distractTo(Vector2 food) {
         if (state != State.CHASING || isDigesting()) {
             return;
         }
@@ -190,6 +189,36 @@ public class Goose extends Entity {
         }
     }
 
-    
+    // Private Helpers
+
+    private boolean moveTowards(Vector2 point, float speed, float dt) {
+        float step = speed *dt;
+        movement.set(point).sub(getCentre());
+        boolean arrives = movement.len() <= step;
+
+        movement.limit(step);
+        applyMovement();
+        return arrives;
+    }
+
+    private void moveAwayFrom(Vector2 point, float speed,float dt) {
+        movement.set(getCentre()).sub(point);
+        if (movement.isZero()) {
+            movement.setToRandomDirection();
+        }
+        movement.setLength(speed * dt);
+        applyMovement();
+    }
+
+    private void applyMovement() {
+        moveCentre(movement);
+        if (movement.x != 0.0f) {
+            getSprite().setFlip(movement.x < 0.0f, false);
+        }
+    }
+
+    private static float hitboxRadius(Texture texture) {
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+    }
 
 }
