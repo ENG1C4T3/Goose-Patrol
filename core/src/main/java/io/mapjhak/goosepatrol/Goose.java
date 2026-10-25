@@ -19,4 +19,23 @@ public class Goose extends Entity {
 
     }
 
+    private static final float MAX_SATIETY = 100.0f;
+    private static final float FOOD_SATIETY = 40.0f;
+
+    private static final float CHASE_SPEED = 110.0f;
+    private static final float FLEE_SPEED = 160.0f;
+    private static final float LEAVE_SPEED = 80.0f;
+
+    private static final float DIGEST_DURATION = 4.0f;
+    private static final float FLEE_DURATION = 2.0f;
+    private static final float HITBOX_SCALE = 0.35f;
+
+
+    private final Student target;
+    private State state = State.CHASING;
+    private float satiety = 0.0f;
+
+    private float digestTimer = 0.0f;
+    private float stateTimer = 0.0f;
+
 }
