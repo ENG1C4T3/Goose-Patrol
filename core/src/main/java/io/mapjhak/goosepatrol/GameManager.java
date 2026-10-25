@@ -1,13 +1,17 @@
 package io.mapjhak.goosepatrol;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 public class GameManager {
 
     private final Student student;
     private final Array<Goose> geese;
     private final HiddenEventManager hiddenEventManager;
+    private final GameMap gameMap;
 
     // Tracks gameplay time
     private float elapsedTime = 0f;
@@ -26,6 +30,9 @@ public class GameManager {
         this.student = student;
         this.geese = geese;
         this.hiddenEventManager = hiddenEventManager;
+
+        // TODO: properly integrate map into game
+        this.gameMap = new GameMap(300, 400);
     }
 
     // start/pause/game functionality may be moved
@@ -158,4 +165,24 @@ public class GameManager {
         hiddenEventManager.checkEvents(student);
     }  
 
+    public void render(SpriteBatch batch) {
+        // 1. set everything to black
+        ScreenUtils.clear(Color.BLACK);
+
+        // 2. draw map
+        // TODO: draw map, for now we're drawing a plain grey field
+        ScreenUtils.clear(Color.DARK_GRAY);
+
+        // 3. draw all items and projectiles
+        for (Item item : groundItems) item.draw(batch);
+        for (Projectile projectile : flyingProjectiles) projectile.draw(batch);
+        
+        // 4. draw all geese
+        for (Goose goose : geese) goose.draw(batch);
+
+        // 5. draw student
+        student.draw(batch);
+
+        // TODO: draw inventory
+    }
 }
