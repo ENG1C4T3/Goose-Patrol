@@ -3,6 +3,7 @@ package io.mapjhak.goosepatrol;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -18,7 +19,7 @@ public class FirstScreen implements Screen {
         viewport = new FitViewport(400, 300);
 
         gameManager = new GameManager(
-            new Student(new Vector2(0.0f, 0.0f)),
+            new Student(new Vector2(200.0f, 150.0f)),
             new Array<>(),
             new HiddenEventManager(),
             viewport

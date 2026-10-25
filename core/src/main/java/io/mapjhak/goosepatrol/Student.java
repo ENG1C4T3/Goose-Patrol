@@ -101,15 +101,17 @@ public class Student extends Entity {
 
     // turnsthe student towards a point in world corrdinates.
     // rotation is in radians, 0 = right, counter-clockwise like libGDX.
-    void aimAt(Vector2 worldCoordinates) {
+    void aimAt(Vector2 aim) {
         // the cursor is exactly on the student so keep the old aim.
-        if (worldCoordinates.epsilonEquals(getCentre(), 0.02f)) {
+        if (aim.epsilonEquals(getCentre(), 2.0f)) {
             return;
         }
 
         setRotation(
-            worldCoordinates.angleRad(getCentre())
+            aim.sub(getCentre()).angleRad()
         );
+
+        System.out.println(getCentre());
     }
 
     // Set the student's movement bounds. pass null to remove bound.
