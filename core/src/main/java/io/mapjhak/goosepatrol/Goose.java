@@ -54,11 +54,19 @@ public class Goose extends Entity {
     private final Vector2 movement = new Vector2();
 
 
+
+    // the texture comes from GooseManager so all geese can share one
+    // geese keep spawning during the game and loading a new texture for every goose would waste memory
     Goose(Texture texture, Vector2 spawnPoint, Student target) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
         this.target = target;
     }
 
+
+    // Reactions
+
+    // tell the goose there is food at this point
+    // it only cares if it is chasing and not still digesting
     void distractTo(vector2 food) {
         if (state != State.CHASING || isDigesting()) {
             return;
@@ -67,12 +75,17 @@ public class Goose extends Entity {
         state = State.DISTRACTED;
     }
 
+
+    // the food it was walking to is gone(e.g. another goose at it)
     void forgetFood() {
         if (state == State.DISTRACTED) {
-            state == State.CHASING;
+            state = State.CHASING;
         }
     }
 
+
+    // call this when the goose touches food. returns true if ate it,
+    // so the caller knows the food should be removed
     boolean feed() {
         boolean wantsFood = (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
 
@@ -86,6 +99,8 @@ public class Goose extends Entity {
             state = State.LEAVING;
             stateTimer = LEAVE_DURATION;
         } else {
+            // not full yet, so it goes back to the student for a while
+            // this stops the player from just spamming food
             state = State.CHASING;
             digestTimer = DIGEST_DURATION;
         }
@@ -93,6 +108,9 @@ public class Goose extends Entity {
 
     }
 
+
+    // something scary happened at this point, a full goose doesn't care
+    // getting scared again while fleeing starts the timer again
     void scareFrom(Vector2 point) {
         if (state == State.LEAVING) {
             return;
