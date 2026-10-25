@@ -22,6 +22,9 @@ public class FirstScreen implements Screen {
             new HiddenEventManager(),
             viewport
         );
+
+        // item spawn test
+        gameManager.createGroundItem(ItemType.ITEM_1,new Vector2(100.0f, 100.0f));
     }
 
     @Override
@@ -36,6 +39,8 @@ public class FirstScreen implements Screen {
                 System.out.println(item.data.name);
             }
         }
+
+        System.out.println("---------");
 
         // DEBUG CODE END
     }

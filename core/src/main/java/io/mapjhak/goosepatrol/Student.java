@@ -206,8 +206,8 @@ public class Student extends Entity {
 
         items[MAX_INVENTORY_SIZE - 1] = null;
 
-        // move slot back to first slot with an item
-        while (getSelectedItem() == null) selectedSlot--;
+        // move slot back to first slot with an item (or the first slot if there's none)
+        while (getSelectedItem() == null && selectedSlot > 0) selectedSlot--;
     }
 
     // selects an inventory slot, ignores slots that hold no item.
