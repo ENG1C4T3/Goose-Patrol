@@ -15,7 +15,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.Array;
 
 // Movement
 
@@ -59,7 +58,9 @@ public class Student extends Entity {
     // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
 
-    private final Array<Item> items = new Array<>();
+    // regular arrays suffice as student has fixed inventory.
+    private final Item[] items = new Item[MAX_INVENTORY_SIZE];
+
     private int selectedSlot = 0;
     private int itemsUsed = 0;
 
@@ -76,6 +77,9 @@ public class Student extends Entity {
             0.0f,
             hitboxRadius(loadTexture())
         );
+
+        // does anyone know why it says item is unused when it clearly is?
+        for (@SuppressWarnings("unused") Item item : items) item = null;
 
         for (ItemType type : STARTING_ITEMS) {
             addItem(new Item(type));
@@ -169,10 +173,15 @@ public class Student extends Entity {
 
     // returns false if the inventory is full or the item is null.
     boolean addItem(Item item) {
-        if (item == null || items.size >= MAX_INVENTORY_SIZE) {
+        if (item == null) {
             return false;
         }
-        items.add(item);
+        for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {
+            if (items[idx] == null) {
+                items[idx] = item;
+                return true;
+            }
+        }
         return true;
     }
 
@@ -181,10 +190,10 @@ public class Student extends Entity {
         if (!isValidSlot(index)) {
             return null;
         }
-        return items.get(index);
+        return items[index];
     }
 
-    Array<Item> getItems() {
+    Item[] getItems() {
         return items;
     }
 
@@ -192,12 +201,15 @@ public class Student extends Entity {
         if (!isValidSlot(index)) {
             return ;
         }
-        items.removeIndex(index);
-        
-        // keep the selection on a real item after the list gets shorter.
-        if (selectedSlot >= items.size) {
-            selectedSlot = Math.max(0, items.size - 1);
+
+        for (int i = index; i < MAX_INVENTORY_SIZE - 1; ++i) {
+            items[i] = items[i + 1];
         }
+
+        items[MAX_INVENTORY_SIZE - 1] = null;
+
+        // move slot back to first slot with an item
+        while (getSelectedItem() == null) selectedSlot--;
     }
 
     // selects an inventory slot, ignores slots that hold no item.
@@ -283,7 +295,7 @@ public class Student extends Entity {
 
     // private helpers.
     private boolean isValidSlot(int index) {
-        return index >= 0 && index < items.size;
+        return index >= 0 && index < MAX_INVENTORY_SIZE;
     }
 
     // gives visual feedback for the student's state. the customer asked for,

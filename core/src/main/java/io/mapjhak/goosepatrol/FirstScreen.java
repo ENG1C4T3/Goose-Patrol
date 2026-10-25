@@ -1,9 +1,7 @@
 package io.mapjhak.goosepatrol;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -33,10 +31,11 @@ public class FirstScreen implements Screen {
 
         // DEBUG CODE REMOVE LATER
 
-        System.out.println("STUDENT COORDINATES: " + gameManager.getStudent().getCentre());
-        System.out.println("MOUSE COORDINATES: " + Gdx.input.getX() + ", " + Gdx.input.getY());
-        System.out.println("PROJECTED COORDINATES: " + viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY())));
-        System.out.println();
+        for (Item item : gameManager.getStudent().getItems()) {
+            if (item != null) {
+                System.out.println(item.data.name);
+            }
+        }
 
         // DEBUG CODE END
     }

@@ -162,7 +162,7 @@ public class GameManager {
             }
 
             // ..or remove an item if its lifetime is over
-            if (groundItems.get(idx).lifetime < 0.0f) groundItems.removeIndex(idx);
+            else if (groundItems.get(idx).lifetime < 0.0f) groundItems.removeIndex(idx);
         }
 
         // move each projectile
