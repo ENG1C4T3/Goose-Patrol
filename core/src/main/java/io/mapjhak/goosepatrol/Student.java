@@ -114,8 +114,6 @@ public class Student extends Entity {
         setRotation(
             aim.sub(getCentre()).angleRad()
         );
-
-        System.out.println(getCentre());
     }
 
     // Set the student's movement bounds. pass null to remove bound.
