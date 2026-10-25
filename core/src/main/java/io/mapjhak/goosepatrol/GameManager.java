@@ -5,10 +5,11 @@ import com.badlogic.gdx.utils.Array;
 
 public class GameManager {
 
-    private Student student;
-    private Array<Goose> geese;
-    private HiddenEventManager hiddenEventManager;
+    private final Student student;
+    private final Array<Goose> geese;
+    private final HiddenEventManager hiddenEventManager;
 
+    // Tracks gameplay time
     private float elapsedTime = 0f;
     private final float timeLimit = 300f;
 
@@ -27,7 +28,7 @@ public class GameManager {
         this.hiddenEventManager = hiddenEventManager;
     }
 
-
+    // start/pause/game functionality may be moved
     public void startGame() {
         elapsedTime = 0f;
         itemsUsed = 0;
@@ -92,11 +93,12 @@ public class GameManager {
         return geese;
     }
 
+    // retrieves event count from HiddenEventManager
     public int getEventsTriggered() {
         return hiddenEventManager.getTriggeredCount();
     }
 
-
+    // may be moved
     public boolean gameOver() {
         return gameOver;
     }
