@@ -1,5 +1,6 @@
 package io.mapjhak.goosepatrol.screens;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -7,8 +8,10 @@ import io.mapjhak.goosepatrol.Main;
 
 
 public class GameScreen extends ScreenAdapter{
+    Group pauseMenu;
     public GameScreen(Main game){
         super(game);
+        pauseMenu = new Group();
     }
     @Override
     public void show() {
@@ -23,10 +26,10 @@ public class GameScreen extends ScreenAdapter{
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game));
+                game.setScreen(new SettingsScreen(game, "game"));
             }
         });
-        stage.addActor(settingsButton);
+        pauseMenu.addActor(settingsButton);
 
         TextButton restartButton = new TextButton("Restart", skin);
         restartButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -40,7 +43,7 @@ public class GameScreen extends ScreenAdapter{
                 game.setScreen(new GameScreen(game));
             }
         });
-        stage.addActor(restartButton);
+        pauseMenu.addActor(restartButton);
 
         TextButton quitButton = new TextButton("Quit", skin);
         quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -54,6 +57,20 @@ public class GameScreen extends ScreenAdapter{
                 game.setScreen(new TitleScreen(game));
             }
         });
-        stage.addActor(quitButton);
+        pauseMenu.addActor(quitButton);
+        pauseMenu.setVisible(false);
+        stage.addActor(pauseMenu);
+    }
+
+    @Override
+    public void pause() {
+        super.pause();
+        pauseMenu.setVisible(true);
+    }
+
+    @Override
+    public void resume() {
+        super.resume();
+        pauseMenu.setVisible(false);
     }
 }

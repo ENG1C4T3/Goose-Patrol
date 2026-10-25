@@ -2,6 +2,7 @@ package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -9,8 +10,12 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
 
 public class SetupScreen extends ScreenAdapter{
+    Group difficultyMenu;
 
-    public SetupScreen(final Main game) {super(game);}
+    public SetupScreen(final Main game) {
+        super(game);
+        difficultyMenu = new Group();
+    }
 
     @Override
     public void show() {
@@ -29,5 +34,44 @@ public class SetupScreen extends ScreenAdapter{
             }
         });
         stage.addActor(playButton);
+
+        TextButton beginnerButton = new TextButton("Beginner", skin);
+        beginnerButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        beginnerButton.setPosition(0, 0);
+        beginnerButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("Set difficulty to Beginner");
+            }
+        });
+        difficultyMenu.addActor(beginnerButton);
+
+        TextButton normalButton = new TextButton("Normal", skin);
+        normalButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        normalButton.setPosition(BUTTON_WIDTH + 20, 0);
+        normalButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("Set difficulty to Normal");
+            }
+        });
+        difficultyMenu.addActor(normalButton);
+
+        TextButton ExpertButton = new TextButton("Expert", skin);
+        ExpertButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        ExpertButton.setPosition(2*BUTTON_WIDTH+40, 0);
+        ExpertButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("Set difficulty to Expert");
+            }
+        });
+        difficultyMenu.addActor(ExpertButton);
+
+        difficultyMenu.setPosition(
+            Gdx.graphics.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
+            Gdx.graphics.getHeight()/2f
+        );
+        stage.addActor(difficultyMenu);
     }
 }
