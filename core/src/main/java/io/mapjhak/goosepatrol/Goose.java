@@ -138,18 +138,23 @@ public class Goose extends Entity {
         return digestTimer > 0.0f;
     }
 
+    // a leaving goose is calm so touching it cost no sanity
     boolean isHarmless() {
         return state == State.LEAVING;
     }
 
+
+    // true once a leaving foose has walked away, GooseManager then removes it
     boolean isDispersed() {
         return state == State.LEAVING && stateTimer <= 0.0f;
     }
 
+
+    // tick for the Goose class, moves the goose based on its state
     @Override 
     void tick(float dt) {
         if (isDispersed()) {
-            return;
+            return; // already gone, waiting to be removed
         }
 
         if (digestTimer > 0.0f) {
@@ -162,6 +167,8 @@ public class Goose extends Entity {
                 break;
         
             case DISTRACTED:
+                // it touches the food (and eats it) before reaching the middle, 
+                // so getting to the middle while still distracted means the food is gone
                 if (moveTowards(foodPosition, CHASE_SPEED, dt)) {
                     state = State.CHASING;
                 }
@@ -183,9 +190,6 @@ public class Goose extends Entity {
         }
     }
 
-
-
-
-
+    
 
 }
