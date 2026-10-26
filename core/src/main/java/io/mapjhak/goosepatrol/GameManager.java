@@ -2,19 +2,34 @@ package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class GameManager {
 
-    private final Student student;
-    private final StudentController studentController;
-    private final Array<Goose> geese;
-    private final HiddenEventManager hiddenEventManager;
-    private final GameMap gameMap;
-    private Viewport viewport;
+    private final Viewport viewport = new FitViewport(400.0f, 300.0f);
+    private final SpriteBatch spriteBatch = new SpriteBatch();
+
+    private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);
+
+    private final Student student = new Student(new Vector2());
+    private final StudentController studentController = new StudentController(student, viewport);
+
+    private final GooseManager gooseManager = new GooseManager(
+        student,
+    new Rectangle(
+        0.0f,
+        0.0f,
+        gameMap.getWidth(),
+        gameMap.getHeight()
+    )
+    );
+
+    private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
 
     // Tracks gameplay time
     private float elapsedTime = 0f;
@@ -26,20 +41,6 @@ public class GameManager {
 
     private boolean isPaused = true;
     private boolean gameOver = false;
-
-
-    public GameManager(Student student, Array<Goose> geese,
-                       HiddenEventManager hiddenEventManager,
-                       Viewport viewport) {
-        this.student = student;
-        this.geese = geese;
-        this.hiddenEventManager = hiddenEventManager;
-
-        // TODO: properly integrate map into game
-        this.gameMap = new GameMap(300, 400);
-        this.viewport = viewport;
-        this.studentController = new StudentController(student, viewport);
-    }
 
     // start/pause/game functionality may be moved
     public void startGame() {
@@ -54,8 +55,6 @@ public class GameManager {
     public void resumeGame() {
         isPaused = false;
     }
-
-    public void setViewport(Viewport viewport) { this.viewport = viewport; }
 
     public void createGroundItem(ItemType type, Vector2 position) {
         Item item = new Item(type);
@@ -105,7 +104,7 @@ public class GameManager {
     }
 
     public Array<Goose> getGeese() {
-        return geese;
+        return gooseManager.getGeese();
     }
 
     // retrieves event count from HiddenEventManager
@@ -137,9 +136,7 @@ public class GameManager {
             projectiles.add(possibleProjectile);
         }
 
-        for (Goose goose : geese) {
-            goose.tick(dt);
-        }
+        gooseManager.update(dt, groundItems);
 
         // for an array, removing elements explicitly in reverse order is safer.
         for (int idx = groundItems.size - 1; idx >= 0; --idx) {
@@ -199,7 +196,7 @@ public class GameManager {
         for (Projectile projectile : projectiles) projectile.draw(batch);
         
         // 4. draw all geese
-        for (Goose goose : geese) goose.draw(batch);
+        for (Goose goose : gooseManager.getGeese()) goose.draw(batch);
 
         // 5. draw student
         student.draw(batch);
