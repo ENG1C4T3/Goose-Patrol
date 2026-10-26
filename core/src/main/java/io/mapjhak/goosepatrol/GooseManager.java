@@ -117,6 +117,8 @@ public class GooseManager {
 
     // Private Helpers
 
+    // one goose checks the items on the ground, in this order:
+    // scary items first then food nearby then eating
     private void reactToItems(Goose goose, Array<Item> groundItems) {
         Item scary = findNearestInRange(goose, groundItems, true);
         if (scary != null) {
@@ -131,6 +133,7 @@ public class GooseManager {
         tryToEat(goose, groundItems);
     }
 
+    // finds the nearest active item that has the goose inside its scare radius or its attraction radius returns null if there is none
     private Item findNearestInRange(Goose goose, Array<Item> items, boolean scary) {
         Item nearest = null;
         float nearestDist2 = Float.MAX_VALUE;
@@ -138,7 +141,7 @@ public class GooseManager {
         for (int i = 0; i < items.size; i++) {
             Item item = items.get(i);
             if (!item.active) {
-                continue;
+                continue; // this item doesn't affect geese in this way
             }
 
             float radius = scary ? item.data.gooseScareRadius : item.data.gooseAttractionRadius;
@@ -146,6 +149,7 @@ public class GooseManager {
                 continue;
             }
 
+            // squared distances avoid a square root for every check
             float dist2 = goose.getCentre().dst2(item.getCentre());
             if (dist2 <= radius * radius && dist2 < nearestDist2) {
                 nearest = item;
@@ -155,6 +159,8 @@ public class GooseManager {
         return nearest;
     }
 
+    // if the goose touches food and wants it, the food is eaten and removed
+    // a goose eats at most one piece of food per frame
     private void tryToEat(Goose goose, Array<Item> groundItems) {
         for (int i = 0; i < groundItems.size; i++) {
             Item item = groundItems.get(i);
@@ -162,14 +168,16 @@ public class GooseManager {
                 continue;
             }
 
+            // feed() says no if the goose is digesting, fleeing or leaving
             if (goose.feed()) {
-                groundItems.removeIndex(i);
+                groundItems.removeIndex(i); // geese walking to food may have lsot their target. they forgot it and pick the nearest food again next time they're checked
                 forgetFoodForAll();
             }
             return;
         }
     }
 
+    // only active items count, not pickups lying on the map
     private boolean isFood(Item item) {
         return item.active && item.data.gooseAttractionRadius > 0.0f;
     }
@@ -180,6 +188,8 @@ public class GooseManager {
         }
     }
 
+    // spawns a goose at a random point on the edge of the map, at least MIN_SPAWN_DISTANCE away from the student
+    // on a very small map that may not be possible so it uses the furthest point it found
     private void spawnGoose() {
         float bestDist2 = -1.0f;
         float minDist2 = MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE;
@@ -196,9 +206,11 @@ public class GooseManager {
             }
         }
 
+        // goose copies the spawn point so passing bestSpawn is safe
         geese.add(new Goose(gooseTexture, bestSpawn, student));
     }
 
+    // puts a random point on one of the four edges of the map into out
      private void randomEdgePoint(Vector2 out) {
             float left = bounds.x;
             float right = bounds.x + bounds.width;
