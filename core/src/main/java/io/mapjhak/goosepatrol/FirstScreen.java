@@ -13,52 +13,17 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 
 /** First screen of the application. Displayed after the application is created. */
 public class FirstScreen implements Screen {
-    private SpriteBatch spriteBatch;
-    private FitViewport viewport;
-    private GameMap campusMap;
-    private Student studentEntity;
-    private StudentController studentController;
-    private Array<Projectile> projectiles = new Array<>();
+    GameManager gameManager = new GameManager();
 
     @Override
     public void show() {
-        // Prepare your screen here.
-        spriteBatch = new SpriteBatch();
-        viewport = new FitViewport(256, 160);
-        campusMap = new GameMap("un3-2.tmx", spriteBatch);
-        studentEntity = new Student(campusMap.getPlayerSpawn());
-        studentEntity.setMovementBounds(new Rectangle(0, 0, campusMap.getWidth(), campusMap.getHeight()));
-        studentController = new StudentController(studentEntity, viewport);
+        
     }
 
     @Override
     public void render(float delta) {
         // Draw your screen here. "delta" is the time since last render in seconds.
         delta = Math.min(delta, 1f / 30f);
-        Projectile projectile = studentController.update();
-        if (projectile != null) projectiles.add(projectile);
-
-        float oldX = studentEntity.getCentre().x;
-        float oldY = studentEntity.getCentre().y;
-        studentEntity.tick(delta);
-        if (!campusMap.collidesWith(studentEntity.getCollision())) {
-            float newX = studentEntity.getCentre().x;
-            float newY = studentEntity.getCentre().y;
-            studentEntity.setCentre(new Vector2(newX, oldY));
-            if (!campusMap.collidesWith(studentEntity.getCollision())) {
-                studentEntity.setCentre(new Vector2(oldX, newY));
-                if (!campusMap.collidesWith(studentEntity.getCollision())) {
-                    studentEntity.setCentre(new Vector2(oldX, oldY));
-                }
-            }
-        }
-
-        for (int i = projectiles.size - 1; i >= 0; i--) {
-            Projectile activeProjectile = projectiles.get(i);
-            activeProjectile.tick(delta);
-            activeProjectile.setCentre(activeProjectile.getCentre());
-            if (!campusMap.collidesWith(activeProjectile.getCollision())) projectiles.removeIndex(i);
-        }
 
         ScreenUtils.clear(Color.ORANGE);
         viewport.apply();

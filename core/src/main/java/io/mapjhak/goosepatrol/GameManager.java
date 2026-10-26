@@ -128,7 +128,23 @@ public class GameManager {
         }
 
         Projectile possibleProjectile = studentController.update();
+
+        // student movement with bounds checking
+        float oldX = student.getCentre().x;
+        float oldY = student.getCentre().y;
         student.tick(dt);
+        
+        if (!gameMap.collidesWith(student.getCollision())) {
+            float newX = student.getCentre().x;
+            float newY = student.getCentre().y;
+            student.setCentre(new Vector2(newX, oldY));
+            if (!gameMap.collidesWith(student.getCollision())) {
+                student.setCentre(new Vector2(oldX, newY));
+                if (!gameMap.collidesWith(student.getCollision())) {
+                    student.setCentre(new Vector2(oldX, oldY));
+                }
+            }
+        }
 
         // if there WAS a projectile generated, add it to the list of active projectiles
 
@@ -176,6 +192,10 @@ public class GameManager {
             if (projectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(projectiles.get(idx)));
                 projectiles.removeIndex(idx);
+            }
+
+            if (gameMap.collidesWith(projectiles.get(idx).getCollision())) {
+                groundItems.add(new Item(projectiles.removeIndex(idx)));
             }
         }
 
