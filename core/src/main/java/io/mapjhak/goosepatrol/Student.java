@@ -70,13 +70,12 @@ public class Student extends Entity {
     private final Vector2 moveDirection = new Vector2();
     private Rectangle movementBounds = null;
 
-    Student(Vector2 spawnPoint) {
-        super(
-            loadTexture(),
-            spawnPoint.cpy(),
-            0.0f,
-            hitboxRadius(loadTexture())
-        );
+     Student(Vector2 spawnPoint) {
+        this(loadTexture(), spawnPoint);
+    }
+
+    private Student(Texture texture, Vector2 spawnPoint) {
+        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
         // does anyone know why it says item is unused when it clearly is?
         for (@SuppressWarnings("unused") Item item : items) item = null;
@@ -93,7 +92,7 @@ public class Student extends Entity {
         moveDirection.set(pos);
 
         // normalise so walking diagonally is not faster than walking straight.
-        if (moveDirection.len2() < 0.02f) {
+        if (moveDirection.isZero()) {
             moveDirection.nor();
         }
     }
