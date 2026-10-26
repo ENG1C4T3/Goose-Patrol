@@ -211,8 +211,8 @@ public class GooseManager {
     }
 
     // puts a random point on one of the four edges of the map into out
-     private void randomEdgePoint(Vector2 out) {
-            float left = bounds.x;
+    private void randomEdgePoint(Vector2 out) {
+        float left = bounds.x;
             float right = bounds.x + bounds.width;
             float bottom = bounds.y;
             float top = bounds.y + bounds.height;
@@ -230,11 +230,6 @@ public class GooseManager {
                 default:
                     out.set(right, MathUtils.random(bottom, top));
                     break;
-            }
         }
-
-
-
-    
-
+    }
 }
