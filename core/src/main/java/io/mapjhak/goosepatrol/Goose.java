@@ -25,13 +25,13 @@ public class Goose extends Entity {
 
     // speed is pixels per second. the student walks at 90 to 150,
     // so a calm student can get away but a flustered one gets caught.
-    private static final float CHASE_SPEED = 110.0f; // also used for walking to food
+    private static final float CHASE_SPEED = 100.0f; // also used for walking to food
     private static final float FLEE_SPEED = 160.0f;
     private static final float LEAVE_SPEED = 80.0f;
 
     // timers in seconds
     private static final float DIGEST_DURATION = 4.0f; // ignores food for this long after eating
-    private static final float FLEE_DURATION = 2.0f;
+    private static final float FLEE_DURATION = 3.0f;
     private static final float LEAVE_DURATION = 3.0f;
     // hitbox radius compared to the sprite size, same as the student
     private static final float HITBOX_SCALE = 0.35f;

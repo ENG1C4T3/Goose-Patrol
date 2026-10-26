@@ -199,7 +199,7 @@ public class GameManager {
                 projectiles.removeIndex(idx);
             }
 
-            if (gameMap.collidesWith(projectiles.get(idx).getCollision())) {
+            if (!gameMap.collidesWith(projectiles.get(idx).getCollision())) {
                 groundItems.add(new Item(projectiles.removeIndex(idx)));
             }
         }
@@ -238,6 +238,7 @@ public class GameManager {
 
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
+                System.out.println(projectile.data.name);
                 projectile.draw(spriteBatch);
             }
 
