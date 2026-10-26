@@ -18,7 +18,18 @@ public class GooseManager {
     private static final float MIN_SPAWN_DISTANCE = 200.0f;
     private static final int SPAWN_ATTEMPTS = 10;
     private static final String TEXTURE_PATH = "goose.png";
-    
+
+    private final Array<Goose> geese = new Array<>();
+    private final Texture goosTexture;
+    private final Student student;
+    private final Rectangle bounds;
+
+    private float spawnTimer = 0.0f;
+    private int dispersedCount = 0;
+
+    private final Vector2 candidate = new Vector2();
+    private final Vector2 bestSpawn = new Vector2();
+
 
 
     
