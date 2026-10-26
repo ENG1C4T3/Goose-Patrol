@@ -79,6 +79,33 @@ public class GooseManager {
         return  studentHit;
     }
 
+    void scareAt(Vector2 point, float radius) {
+        for (int i = 0; i < geese.size; i++) {
+            Goose goose = geese.get(i);
+            if (goose.getCentre().dst2(point) <= radius * radius) {
+                goose.scareFrom(point);
+            }
+        }
+    }
+
+    void draw(SpriteBatch batch) {
+        for (int i = 0; i < geese.size; i++){
+            geese.get(i).draw(batch);
+        }
+    }
+
+    Array<Goose> getGeese() {
+        return geese;
+    }
+
+    int getDispersedCount() {
+        return dispersedCount;
+    }
+
+    void dispose() {
+        gooseTexture.dispose();
+    }
+
 
 
     
