@@ -33,7 +33,7 @@ public class Student extends Entity {
     private static final float FLUSTERED_THRESHOLD = 30.0f;
     
     // short safe windows afrer a goose bumps into the student
-    private static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
+    private static final float GOOSE_CONTACT_SANITY_LOSS = 5.0f;
 
     // seconds
     private static final float STARTLED_DURATION = 1.0f;
