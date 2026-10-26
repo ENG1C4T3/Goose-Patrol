@@ -1,7 +1,9 @@
 package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -11,7 +13,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class GameManager {
 
-    private final Viewport viewport = new FitViewport(400.0f, 300.0f);
+    public final Viewport viewport = new FitViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
     private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);
@@ -202,36 +204,50 @@ public class GameManager {
         hiddenEventManager.checkEvents(student);
     }  
 
-    public void render(SpriteBatch batch) {
-        // 1. set everything to black
-        ScreenUtils.clear(Color.BLACK);
+    public void render() {
+        ScreenUtils.clear(Color.ORANGE);
+        viewport.apply();
+        OrthographicCamera camera =
+        (OrthographicCamera) viewport.getCamera();
 
-        // 2. draw map
-        // TODO: draw map, for now we're drawing a plain grey field
-        ScreenUtils.clear(Color.DARK_GRAY);
+        float halfW = viewport.getWorldWidth() / 2;
+        float halfH = viewport.getWorldHeight() / 2;
+        float camX = student.getCentre().x;
+        float camY = student.getCentre().y;
 
-        batch.begin();
-        // 3. draw all items and projectiles
-        for (Item item : groundItems) item.draw(batch);
-        for (Projectile projectile : projectiles) projectile.draw(batch);
-        
-        // 4. draw all geese
-        for (Goose goose : gooseManager.getGeese()) goose.draw(batch);
+        camera.position.set(
+            MathUtils.clamp(camX, halfW, gameMap.getWidth() - halfW),
+            MathUtils.clamp(camY, halfH, gameMap.getHeight() - halfH),
+            0
+        );
 
-        // 5. draw student
-        student.draw(batch);
+        camera.update();
+        gameMap.render(camera);
 
-        // TODO: draw inventory in a nicer way
-        for (int itemIndex = 0; itemIndex < Student.MAX_INVENTORY_SIZE; itemIndex++) {
-            Item item = student.getItem(itemIndex);
-            
-            if (item != null) {
-                item.setCentre(new Vector2(10 + itemIndex * 20, 10));
-                item.draw(batch);
+        spriteBatch.setProjectionMatrix(camera.combined);
+        spriteBatch.begin();
+
+            // 1. draw student
+            student.draw(spriteBatch);
+
+            // 2. draw geese
+            gooseManager.draw(spriteBatch);
+
+            // 3. draw projectiles
+            for (Projectile projectile : projectiles) {
+                projectile.draw(spriteBatch);
             }
-        }
 
+            // 4. draw student inventory
+            for (int i = 0; i < Student.MAX_INVENTORY_SIZE; i++) {
+                if (student.getItem(i) == null) continue;
 
-        batch.end();
+                student.getItem(i).getSprite().setCenter(
+                    10.0f + i * 15.0f,
+                    20.0f
+                );
+            }
+
+        spriteBatch.end();
     }
 }
