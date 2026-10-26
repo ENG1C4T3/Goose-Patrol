@@ -1,9 +1,5 @@
 package io.mapjhak.goosepatrol;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -23,6 +19,7 @@ public class GooseManager {
     private static final float SPAWN_INTERVAL = 6.0f; // seconds between new geese
     private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
+    // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
     private static final String TEXTURE_PATH = "goose.png";
 
     private final Array<Goose> geese = new Array<>();
@@ -37,12 +34,13 @@ public class GooseManager {
     private final Vector2 candidate = new Vector2();
     private final Vector2 bestSpawn = new Vector2();
 
+    // mapBounds is the area geese spawn around. it is copied so later changes to the caller's rectangle don't move the spawn area.
     GooseManager(Student student, Rectangle mapbounds) {
         this.student = student;
         this.bounds = new Rectangle(mapbounds);
-        goosTexture = loadTexture();
+        goosTexture = new Texture(TEXTURE_PATH);
 
-        for (int i = 0; i < START_GEESE, i++) {
+        for (int i = 0; i < START_GEESE; i++) {
             spawnGoose();
         }
     }
@@ -137,9 +135,14 @@ public class GooseManager {
         Item nearest = null;
         float nearestDist2 = Float.MAX_VALUE;
 
-        for (int i = 0; < items.size; i++) {
+        for (int i = 0; i < items.size; i++) {
             Item item = items.get(i);
             if (!item.active) {
+                continue;
+            }
+
+            float radius = scary ? item.data.gooseScareRadius : item.data.gooseAttractionRadius;
+            if (radius <= 0.0f) {
                 continue;
             }
 
@@ -195,7 +198,7 @@ public class GooseManager {
 
         geese.add(new Goose(goosTexture, bestSpawn, student));
     }
-    
+
      private void randomEdgePoint(Vector2 out) {
             float left = bounds.x;
             float right = bounds.x + bounds.width;
