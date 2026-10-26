@@ -47,7 +47,12 @@ public class GooseManager {
         }
     }
 
+
+    // call once per frame while the game is not paused
+    // groundItems are the items lying on the map, eaten food is removed from array. it can be null if there are no items yet
+    // returns true if the student lost sanity this frame so the caller can play a sound
     boolean update(float dt, Array<Item> groundItems) {
+        // the timer keeps counting while there are 8 geese so new one comes in as soon as there is space again
         spawnTimer += dt;
         if (spawnTimer >= SPAWN_INTERVAL && geese.size < MAX_GEESE) {
             spawnTimer = 0.0f;
@@ -56,6 +61,8 @@ public class GooseManager {
 
         boolean studentHit = false;
 
+        // going backwards means removing a goose doesn't skip the next one
+        // index loops are used on prupose: libGDX Arrays reuse their interator so nested for each loops over them can break
         for (int i = geese.size - 1; i >= 0; i--) {
             Goose goose = geese.get(i);
 
@@ -79,6 +86,7 @@ public class GooseManager {
         return  studentHit;
     }
 
+    // scares every goose within the radius of a point, when the student uses an item that scares geese around them
     void scareAt(Vector2 point, float radius) {
         for (int i = 0; i < geese.size; i++) {
             Goose goose = geese.get(i);
@@ -88,6 +96,7 @@ public class GooseManager {
         }
     }
 
+    // draws all geese, call between batch.begin() and batch.end()
     void draw(SpriteBatch batch) {
         for (int i = 0; i < geese.size; i++){
             geese.get(i).draw(batch);
@@ -98,10 +107,12 @@ public class GooseManager {
         return geese;
     }
 
+    // how many geese were fud until full and walked away
     int getDispersedCount() {
         return dispersedCount;
     }
 
+    // frees the shared goose texture, call this when the game screen is disposed
     void dispose() {
         gooseTexture.dispose();
     }
