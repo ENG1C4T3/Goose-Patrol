@@ -18,7 +18,10 @@ public class GameManager {
 
     private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);
 
-    private final Student student = new Student(new Vector2());
+    private final Student student = new Student(new Vector2(
+        150.0f,
+        200.0f
+    ));
     private final StudentController studentController = new StudentController(student, viewport);
 
     private final GooseManager gooseManager = new GooseManager(
