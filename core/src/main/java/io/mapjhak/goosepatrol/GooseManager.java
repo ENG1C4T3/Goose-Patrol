@@ -167,6 +167,57 @@ public class GooseManager {
         }
     }
 
+    private boolean isFood(Item item) {
+        return item.active && item.data.gooseAttractionRadius > 0.0f;
+    }
+
+    private void forgetFoodForAll() {
+        for (int i = 0; i < geese.size; i++) {
+            geese.get(i).forgetFood();
+        }
+    }
+
+    private void spawnGoose() {
+        float bestDist2 = -1.0f;
+        float minDist2 = MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE;
+
+        for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
+            randomEdgePoint(candidate);
+            float dist2 = candidate.dst2(student.getCentre());
+            if (dist2 > bestDist2) {
+                bestSpawn.set(candidate);
+                bestDist2 = dist2;
+            }
+            if (dist2 >= minDist2) {
+                break;
+            }
+        }
+
+        geese.add(new Goose(goosTexture, bestSpawn, student));
+    }
+    
+     private void randomEdgePoint(Vector2 out) {
+            float left = bounds.x;
+            float right = bounds.x + bounds.width;
+            float bottom = bounds.y;
+            float top = bounds.y + bounds.height;
+
+            switch (MathUtils.random(3)) {
+                case 0:
+                    out.set(MathUtils.random(left, right), bottom);
+                    break;
+                case 1:
+                    out.set(MathUtils.random(left, right), top);
+                    break;
+                case 2:
+                    out.set(left, MathUtils.random(bottom, top));
+                    break;
+                default:
+                    out.set(right, MathUtils.random(bottom, top));
+                    break;
+            }
+        }
+
 
 
     
