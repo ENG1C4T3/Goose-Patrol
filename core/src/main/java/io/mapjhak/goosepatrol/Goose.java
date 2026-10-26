@@ -15,7 +15,6 @@ public class Goose extends Entity {
         DISTRACTED, // walking towards food on the ground
         FLEEING, // running awat from something scary
         LEAVING, // full and calm, walking away before it disappears
-
     }
 
 
@@ -48,11 +47,8 @@ public class Goose extends Entity {
     private final Vector2 foodPosition = new Vector2();
     private final Vector2 scarePosition = new Vector2();
 
-
     // reused every frame for the movemnt step so no noew objects each tick
     private final Vector2 movement = new Vector2();
-
-
 
     // the texture comes from GooseManager so all geese can share one
     // geese keep spawning during the game and loading a new texture for every goose would waste memory
@@ -60,7 +56,6 @@ public class Goose extends Entity {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
         this.target = target;
     }
-
 
     // Reactions
 
@@ -106,7 +101,6 @@ public class Goose extends Entity {
         return true;
 
     }
-
 
     // something scary happened at this point, a full goose doesn't care
     // getting scared again while fleeing starts the timer again
@@ -224,7 +218,7 @@ public class Goose extends Entity {
     private void applyMovement() {
         moveCentre(movement);
         if (movement.x != 0.0f) {
-            getSprite().setFlip(movement.x < 0.0f, false);
+            getSprite().setRotation(movement.angleDeg());
         }
     }
 
