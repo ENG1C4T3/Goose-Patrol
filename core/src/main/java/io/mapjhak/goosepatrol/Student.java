@@ -89,7 +89,7 @@ public class Student extends Entity {
         moveDirection.set(pos);
 
         // normalise so walking diagonally is not faster than walking straight.
-        if (moveDirection.len2() < 0.02f) {
+        if (moveDirection.isZero()) {
             moveDirection.nor();
         }
     }
@@ -107,9 +107,7 @@ public class Student extends Entity {
             return;
         }
 
-        setRotation(
-            worldCoordinates.angleRad(getCentre())
-        );
+        setRotation(new Vector2(worldCoordinates).sub(getCentre()).angleRad());
     }
 
     // Set the student's movement bounds. pass null to remove bound.
