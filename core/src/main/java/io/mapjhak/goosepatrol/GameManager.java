@@ -238,7 +238,12 @@ public class GameManager {
 
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
+                float t = projectile.lifetime / projectile.data.projectileLifetime;
                 System.out.println(projectile.data.name);
+                projectile.getSprite().setAlpha(0.8f);
+                projectile.getSprite().setScale(
+                    1.0f - 3.0f * (t) * (1.0f - t)
+                );
                 projectile.draw(spriteBatch);
             }
 
