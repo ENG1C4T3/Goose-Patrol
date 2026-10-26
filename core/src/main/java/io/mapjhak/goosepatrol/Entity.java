@@ -98,6 +98,7 @@ public class Entity {
         rotation = newRotation;
         sprite.setRotation(newRotation * MathUtils.radiansToDegrees);
     }
+    
     void setTexture(Texture newTexture) {
         sprite.setTexture(newTexture);
     }
@@ -122,10 +123,10 @@ public class Entity {
 
     // Moves in the current rotation by a given amount
     void moveFacing(float distance) {
-        centre.add(
+        setCentre(centre.add(
             distance * MathUtils.cos(this.rotation),
             distance * MathUtils.sin(this.rotation)
-        );
+        ));
     }
 
     // Moves the centre by a given Vector2
