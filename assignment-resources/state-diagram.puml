@@ -15,6 +15,8 @@ Title_Screen --> Initial_Settings
 Title_Screen --> Setup_Menu
 
 Pause_Screen --> Pause_Settings
+Pause_Screen --> Title_Screen : Quit
+Pause_Screen --> First_Wave : Restart
 
 
 Setup_Menu : Set difficulty
@@ -38,7 +40,7 @@ Third_Wave --> Forth_Wave : Complete
 Forth_Wave --> Fifth_Wave : Complete
 
 Fifth_Wave --> End_Screen : Complete
-Fifth_Wave --> Loose_Screen : 5 Minutes Up
+Fifth_Wave --> Lose_Screen : 5 Minutes Up
 
 End_Screen --> Title_Screen : Play again
 End_Screen : Show Score
