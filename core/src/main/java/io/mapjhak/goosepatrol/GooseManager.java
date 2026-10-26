@@ -117,6 +117,22 @@ public class GooseManager {
         gooseTexture.dispose();
     }
 
+    // Private Helpers
+
+    private void reactToItems(Goose goose, Array<Item> groundItems) {
+        Item scary = findNearestInRange(goose, groundItems, true);
+        if (scary != null) {
+            goose.scareFrom(scary.getCentre());
+        } else {
+            Item food = findNearestInRange(goose, groundItems, false);
+            if (food != null) {
+                goose.distractTo(food.getCentre());
+            }
+        }
+
+        tryToEat(goose, groundItems);
+    }
+
 
 
     
