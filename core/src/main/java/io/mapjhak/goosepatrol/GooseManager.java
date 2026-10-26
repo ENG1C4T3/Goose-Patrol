@@ -11,12 +11,18 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+
+
+// GooseManager looks after every goose in the game
+// it spawns them, tells them about food and scary items, checks if they touch the student and removes the ones that have walked away
+// the game screen only needs to call update(), draw() and dispose()
 public class GooseManager {
+    // spawning
     private static final int START_GEESE = 3;
     private static final int MAX_GEESE = 8;
-    private static final float SPAWN_INTERVAL = 6.0f;
-    private static final float MIN_SPAWN_DISTANCE = 200.0f;
-    private static final int SPAWN_ATTEMPTS = 10;
+    private static final float SPAWN_INTERVAL = 6.0f; // seconds between new geese
+    private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
+    private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
     private static final String TEXTURE_PATH = "goose.png";
 
     private final Array<Goose> geese = new Array<>();
@@ -27,6 +33,7 @@ public class GooseManager {
     private float spawnTimer = 0.0f;
     private int dispersedCount = 0;
 
+    // reused when picking a spawn point so no new objects each time
     private final Vector2 candidate = new Vector2();
     private final Vector2 bestSpawn = new Vector2();
 
