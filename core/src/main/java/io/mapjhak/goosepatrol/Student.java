@@ -69,13 +69,12 @@ public class Student extends Entity {
     private final Vector2 moveDirection = new Vector2();
     private Rectangle movementBounds = null;
 
-    Student(Vector2 spawnPoint) {
-        super(
-            loadTexture(),
-            spawnPoint.cpy(),
-            0.0f,
-            hitboxRadius(loadTexture())
-        );
+     Student(Vector2 spawnPoint) {
+        this(loadTexture(), spawnPoint);
+    }
+
+    private Student(Texture texture, Vector2 spawnPoint) {
+        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
         for (ItemType type : STARTING_ITEMS) {
             addItem(new Item(type));
