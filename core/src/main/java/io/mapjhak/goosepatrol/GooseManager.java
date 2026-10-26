@@ -37,6 +37,48 @@ public class GooseManager {
     private final Vector2 candidate = new Vector2();
     private final Vector2 bestSpawn = new Vector2();
 
+    GooseManager(Student student, Rectangle mapbounds) {
+        this.student = student;
+        this.bounds = new Rectangle(mapbounds);
+        goosTexture = loadTexture();
+
+        for (int i = 0; i < START_GEESE, i++) {
+            spawnGoose();
+        }
+    }
+
+    boolean update(float dt, Array<Item> groundItems) {
+        spawnTimer += dt;
+        if (spawnTimer >= SPAWN_INTERVAL && geese.size < MAX_GEESE) {
+            spawnTimer = 0.0f;
+            spawnGoose();
+        }
+
+        boolean studentHit = false;
+
+        for (int i = geese.size - 1; i >= 0; i--) {
+            Goose goose = geese.get(i);
+
+            if (groundItems != null) {
+                reactToItems(goose, groundItems);
+            }
+
+            goose.tick(dt);
+
+            if (!goose.isHarmless() && goose.collidesWith(student)) {
+                if (student.onGooseContact()) {
+                    studentHit = true;
+                }
+            }
+
+            if (goose.isDispersed()) {
+                geese.removeIndex(i);
+                dispersedCount++;
+            }
+        }
+        return  studentHit;
+    }
+
 
 
     
