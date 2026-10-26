@@ -23,7 +23,7 @@ public class GooseManager {
     private static final String TEXTURE_PATH = "goose.png";
 
     private final Array<Goose> geese = new Array<>();
-    private final Texture goosTexture;
+    private final Texture gooseTexture;
     private final Student student;
     private final Rectangle bounds;
 
@@ -38,7 +38,7 @@ public class GooseManager {
     GooseManager(Student student, Rectangle mapbounds) {
         this.student = student;
         this.bounds = new Rectangle(mapbounds);
-        goosTexture = new Texture(TEXTURE_PATH);
+        gooseTexture = new Texture(TEXTURE_PATH);
 
         for (int i = 0; i < START_GEESE; i++) {
             spawnGoose();
@@ -158,7 +158,7 @@ public class GooseManager {
     private void tryToEat(Goose goose, Array<Item> groundItems) {
         for (int i = 0; i < groundItems.size; i++) {
             Item item = groundItems.get(i);
-            if (!isFood(item)) || !goose.collidesWith(item) {
+            if (!isFood(item) || !goose.collidesWith(item)) {
                 continue;
             }
 
@@ -196,7 +196,7 @@ public class GooseManager {
             }
         }
 
-        geese.add(new Goose(goosTexture, bestSpawn, student));
+        geese.add(new Goose(gooseTexture, bestSpawn, student));
     }
 
      private void randomEdgePoint(Vector2 out) {
