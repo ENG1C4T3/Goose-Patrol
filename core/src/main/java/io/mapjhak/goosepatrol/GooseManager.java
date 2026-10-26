@@ -12,5 +12,15 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 public class GooseManager {
+    private static final int START_GEESE = 3;
+    private static final int MAX_GEESE = 8;
+    private static final float SPAWN_INTERVAL = 6.0f;
+    private static final float MIN_SPAWN_DISTANCE = 200.0f;
+    private static final int SPAWN_ATTEMPTS = 10;
+    private static final String TEXTURE_PATH = "goose.png";
+    
+
+
+    
 
 }
