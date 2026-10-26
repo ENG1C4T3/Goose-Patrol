@@ -60,7 +60,7 @@ public class StudentController {
         if (isEitherPressed(Keys.S, Keys.DOWN)) y-= 1.0f;
         if (isEitherPressed(Keys.D, Keys.RIGHT)) x += 1.0f;
         if (isEitherPressed(Keys.A, Keys.LEFT)) x -= 1.0f;
-
+        
         // pressing opposite keys calcels out to (0, 0) so the student stops
 
         student.setMoveDirection(new Vector2(x, y));

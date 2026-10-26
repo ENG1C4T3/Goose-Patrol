@@ -11,9 +11,9 @@ public class Main extends Game {
         setScreen(new TitleScreen(this));
     }
 
-    public void render() {
-        super.render();
+    @Override
+    public void dispose() {
+        super.dispose();
+        getScreen().dispose();
     }
-
-    public void dispose() {}
 }

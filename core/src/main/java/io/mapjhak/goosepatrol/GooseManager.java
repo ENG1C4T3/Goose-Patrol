@@ -1,0 +1,235 @@
+package io.mapjhak.goosepatrol;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+
+
+
+// GooseManager looks after every goose in the game
+// it spawns them, tells them about food and scary items, checks if they touch the student and removes the ones that have walked away
+// the game screen only needs to call update(), draw() and dispose()
+public class GooseManager {
+    // spawning
+    private static final int START_GEESE = 3;
+    private static final int MAX_GEESE = 8;
+    private static final float SPAWN_INTERVAL = 6.0f; // seconds between new geese
+    private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
+    private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
+    // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
+    private static final String TEXTURE_PATH = "goose.png";
+
+    private final Array<Goose> geese = new Array<>();
+    private final Texture gooseTexture;
+    private final Student student;
+    private final Rectangle bounds;
+
+    private float spawnTimer = 0.0f;
+    private int dispersedCount = 0;
+
+    // reused when picking a spawn point so no new objects each time
+    private final Vector2 candidate = new Vector2();
+    private final Vector2 bestSpawn = new Vector2();
+
+    // mapBounds is the area geese spawn around. it is copied so later changes to the caller's rectangle don't move the spawn area.
+    GooseManager(Student student, Rectangle mapbounds) {
+        this.student = student;
+        this.bounds = new Rectangle(mapbounds);
+        gooseTexture = new Texture(TEXTURE_PATH);
+
+        for (int i = 0; i < START_GEESE; i++) {
+            spawnGoose();
+        }
+    }
+
+
+    // call once per frame while the game is not paused
+    // groundItems are the items lying on the map, eaten food is removed from array. it can be null if there are no items yet
+    // returns true if the student lost sanity this frame so the caller can play a sound
+    boolean update(float dt, Array<Item> groundItems) {
+        // the timer keeps counting while there are 8 geese so new one comes in as soon as there is space again
+        spawnTimer += dt;
+        if (spawnTimer >= SPAWN_INTERVAL && geese.size < MAX_GEESE) {
+            spawnTimer = 0.0f;
+            spawnGoose();
+        }
+
+        boolean studentHit = false;
+
+        // going backwards means removing a goose doesn't skip the next one
+        // index loops are used on prupose: libGDX Arrays reuse their interator so nested for each loops over them can break
+        for (int i = geese.size - 1; i >= 0; i--) {
+            Goose goose = geese.get(i);
+
+            if (groundItems != null) {
+                reactToItems(goose, groundItems);
+            }
+
+            goose.tick(dt);
+
+            if (!goose.isHarmless() && goose.collidesWith(student)) {
+                if (student.onGooseContact()) {
+                    studentHit = true;
+                }
+            }
+
+            if (goose.isDispersed()) {
+                geese.removeIndex(i);
+                dispersedCount++;
+            }
+        }
+        return  studentHit;
+    }
+
+    // scares every goose within the radius of a point, when the student uses an item that scares geese around them
+    void scareAt(Vector2 point, float radius) {
+        for (int i = 0; i < geese.size; i++) {
+            Goose goose = geese.get(i);
+            if (goose.getCentre().dst2(point) <= radius * radius) {
+                goose.scareFrom(point);
+            }
+        }
+    }
+
+    // draws all geese, call between batch.begin() and batch.end()
+    void draw(SpriteBatch batch) {
+        for (int i = 0; i < geese.size; i++){
+            geese.get(i).draw(batch);
+        }
+    }
+
+    Array<Goose> getGeese() {
+        return geese;
+    }
+
+    // how many geese were fud until full and walked away
+    int getDispersedCount() {
+        return dispersedCount;
+    }
+
+    // frees the shared goose texture, call this when the game screen is disposed
+    void dispose() {
+        gooseTexture.dispose();
+    }
+
+    // Private Helpers
+
+    // one goose checks the items on the ground, in this order:
+    // scary items first then food nearby then eating
+    private void reactToItems(Goose goose, Array<Item> groundItems) {
+        Item scary = findNearestInRange(goose, groundItems, true);
+        if (scary != null) {
+            goose.scareFrom(scary.getCentre());
+        } else {
+            Item food = findNearestInRange(goose, groundItems, false);
+            if (food != null) {
+                goose.distractTo(food.getCentre());
+            }
+        }
+
+        tryToEat(goose, groundItems);
+    }
+
+    // finds the nearest active item that has the goose inside its scare radius or its attraction radius returns null if there is none
+    private Item findNearestInRange(Goose goose, Array<Item> items, boolean scary) {
+        Item nearest = null;
+        float nearestDist2 = Float.MAX_VALUE;
+
+        for (int i = 0; i < items.size; i++) {
+            Item item = items.get(i);
+            if (!item.active) {
+                continue; // this item doesn't affect geese in this way
+            }
+
+            float radius = scary ? item.data.gooseScareRadius : item.data.gooseAttractionRadius;
+            if (radius <= 0.0f) {
+                continue;
+            }
+
+            // squared distances avoid a square root for every check
+            float dist2 = goose.getCentre().dst2(item.getCentre());
+            if (dist2 <= radius * radius && dist2 < nearestDist2) {
+                nearest = item;
+                nearestDist2 = dist2;
+            }
+        }
+        return nearest;
+    }
+
+    // if the goose touches food and wants it, the food is eaten and removed
+    // a goose eats at most one piece of food per frame
+    private void tryToEat(Goose goose, Array<Item> groundItems) {
+        for (int i = 0; i < groundItems.size; i++) {
+            Item item = groundItems.get(i);
+            if (!isFood(item) || !goose.collidesWith(item)) {
+                continue;
+            }
+
+            // feed() says no if the goose is digesting, fleeing or leaving
+            if (goose.feed()) {
+                groundItems.removeIndex(i); // geese walking to food may have lsot their target. they forgot it and pick the nearest food again next time they're checked
+                forgetFoodForAll();
+            }
+            return;
+        }
+    }
+
+    // only active items count, not pickups lying on the map
+    private boolean isFood(Item item) {
+        return item.active && item.data.gooseAttractionRadius > 0.0f;
+    }
+
+    private void forgetFoodForAll() {
+        for (int i = 0; i < geese.size; i++) {
+            geese.get(i).forgetFood();
+        }
+    }
+
+    // spawns a goose at a random point on the edge of the map, at least MIN_SPAWN_DISTANCE away from the student
+    // on a very small map that may not be possible so it uses the furthest point it found
+    private void spawnGoose() {
+        float bestDist2 = -1.0f;
+        float minDist2 = MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE;
+
+        for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
+            randomEdgePoint(candidate);
+            float dist2 = candidate.dst2(student.getCentre());
+            if (dist2 > bestDist2) {
+                bestSpawn.set(candidate);
+                bestDist2 = dist2;
+            }
+            if (dist2 >= minDist2) {
+                break;
+            }
+        }
+
+        // goose copies the spawn point so passing bestSpawn is safe
+        geese.add(new Goose(gooseTexture, bestSpawn, student));
+    }
+
+    // puts a random point on one of the four edges of the map into out
+    private void randomEdgePoint(Vector2 out) {
+        float left = bounds.x;
+            float right = bounds.x + bounds.width;
+            float bottom = bounds.y;
+            float top = bounds.y + bounds.height;
+
+            switch (MathUtils.random(3)) {
+                case 0:
+                    out.set(MathUtils.random(left, right), bottom);
+                    break;
+                case 1:
+                    out.set(MathUtils.random(left, right), top);
+                    break;
+                case 2:
+                    out.set(left, MathUtils.random(bottom, top));
+                    break;
+                default:
+                    out.set(right, MathUtils.random(bottom, top));
+                    break;
+        }
+    }
+}

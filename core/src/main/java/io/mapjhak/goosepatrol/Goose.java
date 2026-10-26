@@ -1,50 +1,231 @@
 package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
-// Goose class manages a single goose, the titular enemy of the game.
+// Goose class. one hungry goose, the main "enemy" of the game.
+// Geese never get hurt. they get fed instead and a full goose calms down and walk away.
+// GooseManager creates the geese and tells them about food and scares so this class only decides how goose reacts.
 
 public class Goose extends Entity {
-    private float energy;
-    private float energyMax;
-    private boolean isFlying;
 
-    private static final String GOOSE_IMAGE_PATH = "goose.png";
-
-    Goose(float maxHealth) {
-        super(
-            new Texture(GOOSE_IMAGE_PATH),
-            new Vector2(0.0f, 0.0f)
-        );
+    // what the goose doing rn
+    enum State {
+        CHASING, // walking towards the student 
+        DISTRACTED, // walking towards food on the ground
+        FLEEING, // running awat from something scary
+        LEAVING, // full and calm, walking away before it disappears
     }
 
-    // Gets the energy of the goose.
-    float getEnergy() {
-        return energy;
+
+    // how full the goose is. every goose starts hungry at 0
+    private static final float MAX_SATIETY = 100.0f;
+    private static final float FOOD_SATIETY = 40.0f; // 3 pieces of food fill a goose
+
+
+    // speed is pixels per second. the student walks at 90 to 150,
+    // so a calm student can get away but a flustered one gets caught.
+    private static final float CHASE_SPEED = 100.0f; // also used for walking to food
+    private static final float FLEE_SPEED = 160.0f;
+    private static final float LEAVE_SPEED = 80.0f;
+
+    // timers in seconds
+    private static final float DIGEST_DURATION = 4.0f; // ignores food for this long after eating
+    private static final float FLEE_DURATION = 3.0f;
+    private static final float LEAVE_DURATION = 3.0f;
+    // hitbox radius compared to the sprite size, same as the student
+    private static final float HITBOX_SCALE = 0.35f;
+
+
+    private final Student target;
+    private State state = State.CHASING;
+    private float satiety = 0.0f;
+
+    private float digestTimer = 0.0f;
+    private float stateTimer = 0.0f; // counts down while FLEEING or LEAVING
+
+    private final Vector2 foodPosition = new Vector2();
+    private final Vector2 scarePosition = new Vector2();
+
+    // reused every frame for the movemnt step so no noew objects each tick
+    private final Vector2 movement = new Vector2();
+
+    // the texture comes from GooseManager so all geese can share one
+    // geese keep spawning during the game and loading a new texture for every goose would waste memory
+    Goose(Texture texture, Vector2 spawnPoint, Student target) {
+        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
+        this.target = target;
     }
 
-    // sets the value of energy. ensures that this stays between
-    // 0.0f and energyMax.
-    void setEnergy(float newEnergy) {
-        energy = MathUtils.clamp(
-            newEnergy,
-            0.0f,
-            energyMax
-        );
+    // Reactions
+
+    // tell the goose there is food at this point
+    // it only cares if it is chasing and not still digesting
+    void distractTo(Vector2 food) {
+        if (state != State.CHASING || isDigesting()) {
+            return;
+        }
+        foodPosition.set(food);
+        state = State.DISTRACTED;
     }
 
-    boolean getFlying() { return isFlying; }
-    void setFlying(boolean newStatus) { isFlying = newStatus; }
 
-    // changes not health.
-    void changeEnergy(float deltaEnergy) {
-        this.setEnergy(energy + deltaEnergy);
+    // the food it was walking to is gone(e.g. another goose at it)
+    void forgetFood() {
+        if (state == State.DISTRACTED) {
+            state = State.CHASING;
+        }
     }
 
-    // tick for the Goose class. does nothing so far.
-    @Override
-    void tick(float dt) {};
+
+    // call this when the goose touches food. returns true if ate it,
+    // so the caller knows the food should be removed
+    boolean feed() {
+        boolean wantsFood = (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
+
+        if (!wantsFood) {
+            return false;
+        }
+
+        satiety = Math.min(satiety + FOOD_SATIETY, MAX_SATIETY);
+
+        if (satiety >= MAX_SATIETY) {
+            state = State.LEAVING;
+            stateTimer = LEAVE_DURATION;
+        } else {
+            // not full yet, so it goes back to the student for a while
+            // this stops the player from just spamming food
+            state = State.CHASING;
+            digestTimer = DIGEST_DURATION;
+        }
+        return true;
+
+    }
+
+    // something scary happened at this point, a full goose doesn't care
+    // getting scared again while fleeing starts the timer again
+    void scareFrom(Vector2 point) {
+        if (state == State.LEAVING) {
+            return;
+        }
+        scarePosition.set(point);
+        state = State.FLEEING;
+        stateTimer = FLEE_DURATION;
+    }
+
+    // Getters
+
+    State getState() {
+        return state;
+    }
+
+    float getSatiety() {
+        return satiety;
+    }
+
+    float getMaxSatiety() {
+        return MAX_SATIETY;
+    }
+
+    boolean isDigesting() {
+        return digestTimer > 0.0f;
+    }
+
+    // a leaving goose is calm so touching it cost no sanity
+    boolean isHarmless() {
+        return state == State.LEAVING;
+    }
+
+
+    // true once a leaving foose has walked away, GooseManager then removes it
+    boolean isDispersed() {
+        return state == State.LEAVING && stateTimer <= 0.0f;
+    }
+
+
+    // tick for the Goose class, moves the goose based on its state
+    @Override 
+    void tick(float dt) {
+        if (isDispersed()) {
+            return; // already gone, waiting to be removed
+        }
+
+        if (digestTimer > 0.0f) {
+            digestTimer = Math.max(0.0f, digestTimer - dt);
+        }
+
+        switch (state) {
+            case CHASING:
+                moveTowards(target.getCentre(), CHASE_SPEED, dt);                
+                break;
+        
+            case DISTRACTED:
+                // it touches the food (and eats it) before reaching the middle, 
+                // so getting to the middle while still distracted means the food is gone
+                if (moveTowards(foodPosition, CHASE_SPEED, dt)) {
+                    state = State.CHASING;
+                }
+                break;
+
+            case FLEEING:
+                moveAwayFrom(scarePosition, FLEE_SPEED, dt);
+                stateTimer -= dt;
+                if (stateTimer <= 0.0f) {
+                    state = State.CHASING;
+                }
+                break;
+
+            case LEAVING:
+                moveAwayFrom(target.getCentre(), LEAVE_SPEED, dt);
+                stateTimer -= dt;
+                break;
+
+        }
+    }
+
+    // Private Helpers
+
+
+    // walks straight towards a point, returns true once it gets there
+    private boolean moveTowards(Vector2 point, float speed, float dt) {
+        float step = speed *dt;
+        movement.set(point).sub(getCentre());
+        boolean arrives = movement.len() <= step;
+
+        // limit() means it stops on the point instead of walking past it
+        movement.limit(step);
+        applyMovement();
+        return arrives;
+    }
+
+
+    // walks straight away from a point
+    private void moveAwayFrom(Vector2 point, float speed,float dt) {
+        movement.set(getCentre()).sub(point);
+        if (movement.isZero()) {
+            // standing right on the point so any direction will do
+            movement.setToRandomDirection();
+        }
+        movement.setLength(speed * dt);
+        applyMovement();
+    }
+
+
+    // moves by the movemnt vector and turns the sprite to face the way it walks
+    // moveCentre keeps the sprite and hitbox in the same place
+    // the sprite is flipped, not rotated so the goose never turns upside down
+    // goose.png should face right
+    private void applyMovement() {
+        moveCentre(movement);
+        if (movement.x != 0.0f) {
+            getSprite().setRotation(movement.angleDeg());
+        }
+    }
+
+
+    // a hitbox a bit smaller than the sprite feels fair
+    private static float hitboxRadius(Texture texture) {
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+    }
+
 }
-
