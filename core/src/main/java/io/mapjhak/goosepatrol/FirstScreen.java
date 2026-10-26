@@ -9,8 +9,8 @@ public class FirstScreen implements Screen {
 
     @Override
     public void show() {
-        
-    }
+        gameManager.startGame(); //hak - remove
+    }    
 
     @Override
     public void render(float delta) {

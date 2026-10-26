@@ -8,7 +8,8 @@ import io.mapjhak.goosepatrol.screens.TitleScreen;
 public class Main extends Game {
     @Override
     public void create() {
-        setScreen(new TitleScreen(this));
+        //setScreen(new TitleScreen(this));
+        setScreen(new FirstScreen()); //hak - remove
     }
 
     @Override
