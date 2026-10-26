@@ -133,6 +133,40 @@ public class GooseManager {
         tryToEat(goose, groundItems);
     }
 
+    private Item findNearestInRange(Goose goose, Array<Item> items, boolean scary) {
+        Item nearest = null;
+        float nearestDist2 = Float.MAX_VALUE;
+
+        for (int i = 0; < items.size; i++) {
+            Item item = items.get(i);
+            if (!item.active) {
+                continue;
+            }
+
+            float dist2 = goose.getCentre().dst2(item.getCentre());
+            if (dist2 <= radius * radius && dist2 < nearestDist2) {
+                nearest = item;
+                nearestDist2 = dist2;
+            }
+        }
+        return nearest;
+    }
+
+    private void tryToEat(Goose goose, Array<Item> groundItems) {
+        for (int i = 0; i < groundItems.size; i++) {
+            Item item = groundItems.get(i);
+            if (!isFood(item)) || !goose.collidesWith(item) {
+                continue;
+            }
+
+            if (goose.feed()) {
+                groundItems.removeIndex(i);
+                forgetFoodForAll();
+            }
+            return;
+        }
+    }
+
 
 
     
