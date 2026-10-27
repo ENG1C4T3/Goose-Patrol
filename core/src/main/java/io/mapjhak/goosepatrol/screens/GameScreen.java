@@ -4,11 +4,13 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import io.mapjhak.goosepatrol.GameManager;
 import io.mapjhak.goosepatrol.Main;
 
 
 public class GameScreen extends ScreenAdapter{
     Group pauseMenu;
+    GameManager gameManager = new GameManager();
     public GameScreen(Main game){
         super(game);
         pauseMenu = new Group();
@@ -60,6 +62,20 @@ public class GameScreen extends ScreenAdapter{
         pauseMenu.addActor(quitButton);
         pauseMenu.setVisible(false);
         stage.addActor(pauseMenu);
+    }
+
+    @Override
+    public void render(float delta) {
+        delta = Math.min(delta, 1f / 30f);
+        gameManager.tick(delta);
+        gameManager.render();
+
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        gameManager.viewport.update(width, height, true);
     }
 
     @Override
