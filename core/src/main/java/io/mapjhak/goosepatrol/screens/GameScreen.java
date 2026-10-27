@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+
 import io.mapjhak.goosepatrol.GameManager;
 import io.mapjhak.goosepatrol.Main;
 
@@ -18,6 +19,7 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void show() {
         super.show();
+        gameManager.startGame();
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
