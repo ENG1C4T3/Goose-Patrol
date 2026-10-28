@@ -66,9 +66,9 @@ public class ItemData {
         0.0f,
         true,
         false,
-        10.0f,
+        0.8f,
         5.0f,
-        5.0f,
+        20.0f,
         0.0f,
         10.0f,
         0.0f

@@ -174,7 +174,10 @@ public class GameManager {
                 <
                 groundItems
                 .get(idx)
-                .data.pickUpRadius) {
+                .data.pickUpRadius
+                &&
+                !groundItems.get(idx).active
+            ) {
                     student.addItem(groundItems.get(idx));
                     groundItems.removeIndex(idx);
             }
@@ -191,16 +194,12 @@ public class GameManager {
         // check if any projectiles are past their lifetime. if they are
         // turn them into active items.
 
-        for (int idx = projectiles.size - 1; idx >= 0; --idx) {
+        for (int idx = projectiles.size - 1; idx >= 0; idx--) {
             if (projectiles.size == 0) break;
 
             if (projectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(projectiles.get(idx)));
                 projectiles.removeIndex(idx);
-            }
-
-            if (!gameMap.collidesWith(projectiles.get(idx).getCollision())) {
-                groundItems.add(new Item(projectiles.removeIndex(idx)));
             }
         }
 
@@ -239,10 +238,8 @@ public class GameManager {
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
                 float t = projectile.lifetime / projectile.data.projectileLifetime;
-                System.out.println(projectile.data.name);
-                projectile.getSprite().setAlpha(0.8f);
                 projectile.getSprite().setScale(
-                    1.0f - 3.0f * (t) * (1.0f - t)
+                    0.5f + 1.1f * (t) * (1.0f - t)
                 );
                 projectile.draw(spriteBatch);
             }
@@ -255,6 +252,10 @@ public class GameManager {
                     10.0f + i * 15.0f,
                     20.0f
                 );
+            }
+
+            for (Item groundItem : groundItems) {
+                groundItem.draw(spriteBatch);
             }
 
         spriteBatch.end();
