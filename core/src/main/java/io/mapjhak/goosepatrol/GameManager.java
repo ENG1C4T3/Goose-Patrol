@@ -1,5 +1,7 @@
 package io.mapjhak.goosepatrol;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -34,6 +36,9 @@ public class GameManager {
     )
     );
 
+    // geese wave manager
+    private final WaveManager waveManager = new WaveManager(gooseManager);
+
     private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
 
     // Tracks gameplay time
@@ -47,6 +52,8 @@ public class GameManager {
     public void startGame() {
         elapsedTime = 0f;
         itemsUsed = 0;
+
+        waveManager.start();
     }
 
     public void createGroundItem(ItemType type, Vector2 position) {
@@ -81,6 +88,16 @@ public class GameManager {
 
     public float getRemainingTime() {
         return timeLimit - elapsedTime;
+    }
+
+    //h: wave logic
+    public int getWaveNumber() {
+        return waveManager.getWaveNumber();
+    }
+
+    //h: wave logic 
+    public float getWaveRemainingTime() {
+        return waveManager.getRemainingTime();
     }
 
 
@@ -162,7 +179,10 @@ public class GameManager {
                 <
                 groundItems
                 .get(idx)
-                .data.pickUpRadius) {
+                .data.pickUpRadius
+                &&
+                !groundItems.get(idx).active
+            ) {
                     student.addItem(groundItems.get(idx));
                     groundItems.removeIndex(idx);
             }
@@ -179,20 +199,28 @@ public class GameManager {
         // check if any projectiles are past their lifetime. if they are
         // turn them into active items.
 
-        for (int idx = projectiles.size - 1; idx >= 0; --idx) {
+        for (int idx = projectiles.size - 1; idx >= 0; idx--) {
             if (projectiles.size == 0) break;
 
             if (projectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(projectiles.get(idx)));
                 projectiles.removeIndex(idx);
             }
-
-            if (!gameMap.collidesWith(projectiles.get(idx).getCollision())) {
-                groundItems.add(new Item(projectiles.removeIndex(idx)));
-            }
         }
 
         hiddenEventManager.checkEvents(student);
+
+        //debug stuff
+        // cheetos code to skip waves
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+            gooseManager.getGeese().clear();
+        }
+
+        waveManager.update(dt);
+
+        if (waveManager.isFinished()) {
+            gameOver = true;
+        }
     }  
 
     public void render() {
@@ -227,10 +255,8 @@ public class GameManager {
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
                 float t = projectile.lifetime / projectile.data.projectileLifetime;
-                System.out.println(projectile.data.name);
-                projectile.getSprite().setAlpha(0.8f);
                 projectile.getSprite().setScale(
-                    1.0f - 3.0f * (t) * (1.0f - t)
+                    0.5f + 1.1f * (t) * (1.0f - t)
                 );
                 projectile.draw(spriteBatch);
             }
@@ -243,6 +269,10 @@ public class GameManager {
                     10.0f + i * 15.0f,
                     20.0f
                 );
+            }
+
+            for (Item groundItem : groundItems) {
+                groundItem.draw(spriteBatch);
             }
 
         spriteBatch.end();

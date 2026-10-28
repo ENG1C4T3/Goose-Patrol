@@ -45,11 +45,12 @@ public class Student extends Entity {
     public static final int MAX_INVENTORY_SIZE = 10;
 
     // pixels per second
-    private static final float THROW_SPEED = 320.0f;
+    private static final float THROW_SPEED = 100.0f;
 
     private static final ItemType[] STARTING_ITEMS = {
         ItemType.ITEM_1,
-        ItemType.ITEM_2
+        ItemType.ITEM_1,
+        ItemType.ITEM_1
     };
 
     // visuals

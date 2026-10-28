@@ -109,6 +109,18 @@ public class GooseManager {
     int getDispersedCount() {
         return dispersedCount;
     }
+    
+    // spawn goose in, keep goose if they didnt get "notKilled"
+    void spawnWave(Wave wave) {
+        for (int i = 0; i < wave.gooseCount; i++) {
+            spawnGoose();
+        }
+    }
+
+    // using this for now, could maybe work it into isDispersed() but im too lazy
+    boolean isClear() {
+        return geese.size == 0;
+    }
 
     // frees the shared goose texture, call this when the game screen is disposed
     void dispose() {
