@@ -49,6 +49,8 @@ public class GameManager {
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
 
+    private boolean gameOver = false;
+
     public void startGame() {
         elapsedTime = 0f;
         itemsUsed = 0;
@@ -105,9 +107,6 @@ public class GameManager {
         return itemsUsed;
     }
 
-    public boolean isPaused() {
-        return isPaused;
-    }
 
     public Student getStudent() {
         return student;
