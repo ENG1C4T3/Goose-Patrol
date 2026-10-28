@@ -1,5 +1,7 @@
 package io.mapjhak.goosepatrol;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -34,6 +36,9 @@ public class GameManager {
     )
     );
 
+    // geese wave manager
+    private final WaveManager waveManager = new WaveManager(gooseManager);
+
     private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
 
     // Tracks gameplay time
@@ -51,6 +56,8 @@ public class GameManager {
     public void startGame() {
         elapsedTime = 0f;
         itemsUsed = 0;
+
+        waveManager.start();
     }
 
     public void pauseGame() {
@@ -93,6 +100,16 @@ public class GameManager {
 
     public float getRemainingTime() {
         return timeLimit - elapsedTime;
+    }
+
+    //h: wave logic
+    public int getWaveNumber() {
+        return waveManager.getWaveNumber();
+    }
+
+    //h: wave logic 
+    public float getWaveRemainingTime() {
+        return waveManager.getRemainingTime();
     }
 
 
@@ -204,6 +221,18 @@ public class GameManager {
         }
 
         hiddenEventManager.checkEvents(student);
+
+        //debug stuff
+        // cheetos code to skip waves
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+            gooseManager.getGeese().clear();
+        }
+
+        waveManager.update(dt);
+
+        if (waveManager.isFinished()) {
+            gameOver = true;
+        }
     }  
 
     public void render() {
