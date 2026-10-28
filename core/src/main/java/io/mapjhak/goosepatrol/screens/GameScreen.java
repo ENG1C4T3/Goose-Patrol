@@ -10,14 +10,39 @@ import io.mapjhak.goosepatrol.Main;
 
 public class GameScreen extends ScreenAdapter{
     Group pauseMenu;
-    GameManager gameManager = new GameManager();
+    GameManager gameManager;
+
+    static final boolean RUNNING = true;
+    static final boolean PAUSED = false;
+    boolean state = RUNNING;
+
     public GameScreen(Main game){
         super(game);
         pauseMenu = new Group();
+        gameManager = new GameManager();
     }
+
+    public GameScreen(Main game, GameManager gameManager){
+        super(game);
+        pauseMenu = new Group();
+        this.gameManager = gameManager;
+    }
+
     @Override
     public void show() {
         super.show();
+
+        TextButton pauseButton = new TextButton("||", skin);
+        pauseButton.setSize(25, 25);
+        pauseButton.setPosition(Gdx.graphics.getWidth()-50, Gdx.graphics.getHeight()-50);
+        pauseButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y){
+                if (state) state = PAUSED;
+                else state = RUNNING;
+            }
+        });
+        stage.addActor(pauseButton);
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -28,7 +53,7 @@ public class GameScreen extends ScreenAdapter{
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, "game"));
+                game.setScreen(new SettingsScreen(game, gameManager));
             }
         });
         pauseMenu.addActor(settingsButton);
@@ -67,8 +92,12 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void render(float delta) {
         delta = Math.min(delta, 1f / 30f);
-        gameManager.tick(delta);
+        if (state) {
+            gameManager.tick(delta);
+        };
+        pauseMenu.setVisible(!state);
         gameManager.render();
+        super.render(delta);
 
     }
 
@@ -81,12 +110,12 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void pause() {
         super.pause();
-        pauseMenu.setVisible(true);
     }
 
     @Override
     public void resume() {
         super.resume();
+        state = RUNNING;
         pauseMenu.setVisible(false);
     }
 }

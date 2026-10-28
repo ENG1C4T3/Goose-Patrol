@@ -56,13 +56,17 @@ public class TitleScreen extends ScreenAdapter{
         settingsButton.addListener(new ClickListener() {
             @Override
             public  void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, "title"));
+                game.setScreen(new SettingsScreen(game));
             }
         });
         stage.addActor(settingsButton);
 
     }
 
-
-
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        super.render(delta);
+    }
 }
