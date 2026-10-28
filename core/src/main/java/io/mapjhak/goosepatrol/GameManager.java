@@ -44,21 +44,9 @@ public class GameManager {
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
 
-    private boolean isPaused = true;
-    private boolean gameOver = false;
-
-    // start/pause/game functionality may be moved
     public void startGame() {
         elapsedTime = 0f;
         itemsUsed = 0;
-    }
-
-    public void pauseGame() {
-        isPaused = true;
-    }
-
-    public void resumeGame() {
-        isPaused = false;
     }
 
     public void createGroundItem(ItemType type, Vector2 position) {
