@@ -14,7 +14,7 @@ public class HiddenEvent {
     private static final int BOSS_HEALTH = 5;
     private static final float BOSS_TIME_LIMIT = 30.0f;
     private static final int BOSS_BREAD_GIVEN = BOSS_HEALTH + 1;
-    private static final float BOSS_SCALE = 1.5f; // make goose bigggg
+    private static final float BOSS_SCALE = 5.0f; // make goose bigggg
 
     private Rectangle triggerArea;
     private EventType eventType;

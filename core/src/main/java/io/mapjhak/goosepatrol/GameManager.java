@@ -210,7 +210,9 @@ public class GameManager {
                 <
                 groundItems
                 .get(idx)
-                .data.pickUpRadius) {
+                .data.pickUpRadius
+                &&
+                !groundItems.get(idx).active) {
                     student.addItem(groundItems.get(idx));
                     groundItems.removeIndex(idx);
             }
