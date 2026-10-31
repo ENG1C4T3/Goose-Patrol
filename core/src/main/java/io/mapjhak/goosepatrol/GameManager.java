@@ -13,12 +13,17 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 public class GameManager {
 
-    public final Viewport viewport = new FitViewport(400.0f, 300.0f);
+    //this removes those nasty oragne bars 
+    public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
+    //old viewport code incase u wanna keep those bars
+    //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
     private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);

@@ -27,13 +27,13 @@ public class TitleScreen extends ScreenAdapter{
     public void show() {
         super.show();
 
-        // logo at the top of the screen. true = mipmaps so it stays smooth when shrunk
+        // epic goose logo drawn here
         logoTexture = new Texture(Gdx.files.internal("logo.png"), true);
         logoTexture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
         Image logo = new Image(logoTexture);
         float logoWidth = 560f;
-        // keep the logo's shape when resizing it
+        // keep the fixed size even when resizing the screen
         float logoHeight = logoWidth * logoTexture.getHeight() / logoTexture.getWidth();
         logo.setSize(logoWidth, logoHeight);
         logo.setPosition(
