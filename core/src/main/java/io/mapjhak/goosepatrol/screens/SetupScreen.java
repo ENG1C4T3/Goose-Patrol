@@ -24,8 +24,8 @@ public class SetupScreen extends ScreenAdapter{
         TextButton playButton = new TextButton("Play", skin);
         playButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         playButton.setPosition(
-            (Gdx.graphics.getWidth() - BUTTON_WIDTH) / 2f,
-            (Gdx.graphics.getHeight() - BUTTON_HEIGHT)/ 2f - 100
+            (stage.getWidth() - BUTTON_WIDTH) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT)/ 2f - 100
         );
         playButton.addListener(new ClickListener() {
             @Override
@@ -69,8 +69,8 @@ public class SetupScreen extends ScreenAdapter{
         difficultyMenu.addActor(ExpertButton);
 
         difficultyMenu.setPosition(
-            Gdx.graphics.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
-            Gdx.graphics.getHeight()/2f
+            stage.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
+            stage.getHeight()/2f
         );
         stage.addActor(difficultyMenu);
     }
