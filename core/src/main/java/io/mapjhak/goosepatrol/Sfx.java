@@ -1,0 +1,13 @@
+package io.mapjhak.goosepatrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
+
+public class Sfx {
+    public static final Sound honk = Gdx.audio.newSound(Gdx.files.internal("sfx/honk.wav"));
+    public static final Sound itemLand = Gdx.audio.newSound(Gdx.files.internal("sfx/item-land.wav"));
+    public static final Sound itemThrow = Gdx.audio.newSound(Gdx.files.internal("sfx/item-throw.wav"));
+    public static final Sound studentFluster = Gdx.audio.newSound(Gdx.files.internal("sfx/student-fluster.wav"));
+    public static final Sound studentHit = Gdx.audio.newSound(Gdx.files.internal("sfx/student-hit.wav"));
+    public static final Sound studentConsume = Gdx.audio.newSound(Gdx.files.internal("sfx/student-consume.wav"));
+}

@@ -48,6 +48,7 @@ public class Student extends Entity {
     private static final float THROW_SPEED = 100.0f;
 
     private static final ItemType[] STARTING_ITEMS = {
+        ItemType.ITEM_2,
         ItemType.ITEM_1,
         ItemType.ITEM_1,
         ItemType.ITEM_1
@@ -70,6 +71,8 @@ public class Student extends Entity {
 
     private final Vector2 moveDirection = new Vector2();
     private Rectangle movementBounds = null;
+
+    private boolean flusteredCheck = false;
 
      Student(Vector2 spawnPoint) {
         this(loadTexture(), spawnPoint);
@@ -246,6 +249,7 @@ public class Student extends Entity {
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
         removeItem(selectedSlot);
         itemsUsed++;
+        Sfx.itemThrow.play(0.3f);
         return projectile; 
     }
 
@@ -261,6 +265,7 @@ public class Student extends Entity {
         changeSanity(item.data.sanityGain);
         removeItem(selectedSlot);
         itemsUsed++;
+        Sfx.studentConsume.play(0.5f);
         return true;
     }
 
@@ -289,6 +294,11 @@ public class Student extends Entity {
         setCentre(new Vector2(newX, newY));
 
         updateAppearance();
+
+        if (!flusteredCheck && isFlustered()) {
+            flusteredCheck = isFlustered();
+            Sfx.studentFluster.play(0.5f);
+        }
     }
 
     // private helpers.
