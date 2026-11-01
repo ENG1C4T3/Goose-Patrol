@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 import io.mapjhak.goosepatrol.GameManager;
 import io.mapjhak.goosepatrol.Main;
+import io.mapjhak.goosepatrol.SfxMusic;
 
 
 public class GameScreen extends ScreenAdapter{
@@ -20,6 +21,9 @@ public class GameScreen extends ScreenAdapter{
     public void show() {
         super.show();
         gameManager.startGame();
+        SfxMusic.gameMusic.play();
+        SfxMusic.gameMusic.setVolume(0.3f);
+        SfxMusic.gameMusic.setLooping(true);
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -45,6 +49,8 @@ public class GameScreen extends ScreenAdapter{
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new GameScreen(game));
+                SfxMusic.gameMusic.stop();
+                SfxMusic.gameMusic.play();
             }
         });
         pauseMenu.addActor(restartButton);
@@ -58,6 +64,7 @@ public class GameScreen extends ScreenAdapter{
         quitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                SfxMusic.gameMusic.stop();
                 game.setScreen(new TitleScreen(game));
             }
         });
@@ -83,12 +90,14 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void pause() {
         super.pause();
+        SfxMusic.gameMusic.pause();
         pauseMenu.setVisible(true);
     }
 
     @Override
     public void resume() {
         super.resume();
+        SfxMusic.gameMusic.play();
         pauseMenu.setVisible(false);
     }
 }

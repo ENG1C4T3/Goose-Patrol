@@ -72,7 +72,7 @@ public class GooseManager {
 
             if (!goose.isHarmless() && goose.collidesWith(student)) {
                 if (student.onGooseContact()) {
-                    Sfx.studentHit.play(0.5f);
+                    SfxMusic.studentHit.play(0.5f);
                     studentHit = true;
                 }
             }

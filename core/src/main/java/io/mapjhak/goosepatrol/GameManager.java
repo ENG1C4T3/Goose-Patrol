@@ -204,7 +204,7 @@ public class GameManager {
             if (projectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(projectiles.get(idx)));
                 projectiles.removeIndex(idx);
-                Sfx.itemLand.play(0.5f);
+                SfxMusic.itemLand.play(0.5f);
             }
         }
 

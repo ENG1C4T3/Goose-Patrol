@@ -60,8 +60,8 @@ public class Goose extends Entity {
     Goose(Texture texture, Vector2 spawnPoint, Student target) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
         this.target = target;
-        instance = Sfx.honk.play(0.2f);
-        Sfx.honk.setPitch(instance, pitch);
+        instance = SfxMusic.honk.play(0.2f);
+        SfxMusic.honk.setPitch(instance, pitch);
     }
 
     // Reactions
@@ -189,7 +189,7 @@ public class Goose extends Entity {
 
         }
 
-        Sfx.honk.setVolume(
+        SfxMusic.honk.setVolume(
             instance,
             MathUtils.clamp(
                 200.0f / (target.getCentre().dst(getCentre()) * target.getCentre().dst(getCentre())),
@@ -199,10 +199,10 @@ public class Goose extends Entity {
         );
 
         if (state == State.CHASING) {
-            Sfx.honk.setLooping(instance, true);
+            SfxMusic.honk.setLooping(instance, true);
         }
         else {
-            Sfx.honk.setLooping(instance, false);
+            SfxMusic.honk.setLooping(instance, false);
         }
     }
 

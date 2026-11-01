@@ -249,7 +249,7 @@ public class Student extends Entity {
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
         removeItem(selectedSlot);
         itemsUsed++;
-        Sfx.itemThrow.play(0.3f);
+        SfxMusic.itemThrow.play(0.3f);
         return projectile; 
     }
 
@@ -265,7 +265,7 @@ public class Student extends Entity {
         changeSanity(item.data.sanityGain);
         removeItem(selectedSlot);
         itemsUsed++;
-        Sfx.studentConsume.play(0.5f);
+        SfxMusic.studentConsume.play(0.5f);
         return true;
     }
 
@@ -297,7 +297,7 @@ public class Student extends Entity {
 
         if (!flusteredCheck && isFlustered()) {
             flusteredCheck = isFlustered();
-            Sfx.studentFluster.play(0.5f);
+            SfxMusic.studentFluster.play(0.5f);
         }
     }
 
