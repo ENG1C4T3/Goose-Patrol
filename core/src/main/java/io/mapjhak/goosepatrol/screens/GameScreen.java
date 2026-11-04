@@ -1,25 +1,48 @@
 package io.mapjhak.goosepatrol.screens;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-
 import io.mapjhak.goosepatrol.GameManager;
 import io.mapjhak.goosepatrol.Main;
 
 
 public class GameScreen extends ScreenAdapter{
     Group pauseMenu;
-    GameManager gameManager = new GameManager();
+    GameManager gameManager;
+
+    boolean state = true;
+
     public GameScreen(Main game){
         super(game);
         pauseMenu = new Group();
+        gameManager = new GameManager();
     }
+
+    public GameScreen(Main game, GameManager gameManager){
+        super(game);
+        pauseMenu = new Group();
+        this.gameManager = gameManager;
+    }
+
     @Override
     public void show() {
         super.show();
         gameManager.startGame();
+
+        TextButton pauseButton = new TextButton("||", skin);
+        pauseButton.setSize(25, 25);
+        pauseButton.setPosition(Gdx.graphics.getWidth()-50, Gdx.graphics.getHeight()-50);
+        pauseButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y){
+                state = !state;
+            }
+        });
+        stage.addActor(pauseButton);
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -30,7 +53,7 @@ public class GameScreen extends ScreenAdapter{
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, "game"));
+                game.setScreen(new SettingsScreen(game, gameManager));
             }
         });
         pauseMenu.addActor(settingsButton);
@@ -62,15 +85,32 @@ public class GameScreen extends ScreenAdapter{
             }
         });
         pauseMenu.addActor(quitButton);
+
         pauseMenu.setVisible(false);
         stage.addActor(pauseMenu);
+
+        stage.addListener(new InputListener() {
+            @Override
+            public boolean keyDown(InputEvent event, int keycode) {
+                if (keycode == Input.Keys.ESCAPE) {
+                    state = !state;
+                }
+                return false;
+            }
+        });
+
+        Gdx.input.setInputProcessor(stage);
     }
 
     @Override
     public void render(float delta) {
         delta = Math.min(delta, 1f / 30f);
-        gameManager.tick(delta);
+        if (state) {
+            gameManager.tick(delta);
+        }
+        pauseMenu.setVisible(!state);
         gameManager.render();
+        super.render(delta);
 
     }
 
@@ -83,12 +123,10 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void pause() {
         super.pause();
-        pauseMenu.setVisible(true);
     }
 
     @Override
     public void resume() {
         super.resume();
-        pauseMenu.setVisible(false);
     }
 }
