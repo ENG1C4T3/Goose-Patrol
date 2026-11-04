@@ -217,7 +217,8 @@ public class GameManager {
 
         waveManager.update(dt);
 
-        if (waveManager.isFinished()) {
+        
+        if (elapsedTime >= timeLimit || waveManager.isFinished()) {
             gameOver = true;
         }
     }  
