@@ -1,9 +1,11 @@
 package io.mapjhak.goosepatrol.screens;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import io.mapjhak.goosepatrol.GameManager;
 import io.mapjhak.goosepatrol.Main;
 
@@ -12,9 +14,7 @@ public class GameScreen extends ScreenAdapter{
     Group pauseMenu;
     GameManager gameManager;
 
-    static final boolean RUNNING = true;
-    static final boolean PAUSED = false;
-    boolean state = RUNNING;
+    boolean state = true;
 
     public GameScreen(Main game){
         super(game);
@@ -38,8 +38,7 @@ public class GameScreen extends ScreenAdapter{
         pauseButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                if (state) state = PAUSED;
-                else state = RUNNING;
+                state = !state;
             }
         });
         stage.addActor(pauseButton);
@@ -85,8 +84,21 @@ public class GameScreen extends ScreenAdapter{
             }
         });
         pauseMenu.addActor(quitButton);
+
         pauseMenu.setVisible(false);
         stage.addActor(pauseMenu);
+
+        stage.addListener(new InputListener() {
+            @Override
+            public boolean keyDown(InputEvent event, int keycode) {
+                if (keycode == Input.Keys.ESCAPE) {
+                    state = !state;
+                }
+                return false;
+            }
+        });
+
+        Gdx.input.setInputProcessor(stage);
     }
 
     @Override
@@ -94,7 +106,7 @@ public class GameScreen extends ScreenAdapter{
         delta = Math.min(delta, 1f / 30f);
         if (state) {
             gameManager.tick(delta);
-        };
+        }
         pauseMenu.setVisible(!state);
         gameManager.render();
         super.render(delta);
@@ -115,7 +127,5 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void resume() {
         super.resume();
-        state = RUNNING;
-        pauseMenu.setVisible(false);
     }
 }
