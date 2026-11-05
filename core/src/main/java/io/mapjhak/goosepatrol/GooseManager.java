@@ -20,6 +20,7 @@ public class GooseManager {
     private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
+    private static final float MIN_GOOSE_GAP = 32.0f; // geese keep at least this much space between each other so they dont all come onto the same space
     private static final String TEXTURE_PATH = "goose.png";
 
     private final Array<Goose> geese = new Array<>();
@@ -82,6 +83,9 @@ public class GooseManager {
                 dispersedCount++;
             }
         }
+
+        maintainGooseGap();
+
         return  studentHit;
     }
 
@@ -129,7 +133,34 @@ public class GooseManager {
     }
 
     // Private Helpers
+    
+// did this cuz alll the geese just walk to the student and accumulate in one particualr spot 
+// as the game progresses and makes it seems like theres one goose only 
+// this just checks every pair and if they are to close  and pushes them apart a bit
 
+    private void maintainGooseGap () { 
+        for (int i= 0; i< geese.size; i++) {
+            for (int j = i+1; j< geese.size; j++) {
+                Goose goose =geese.get(i);
+                Goose other = geese.get(j);
+
+                Vector2 push = goose.getCentre().cpy().sub(other.getCentre());
+                float dist = push.len();
+
+                if (dist >= MIN_GOOSE_GAP || dist == 0.0f) {
+                    continue; 
+                }
+
+            push.setLength((MIN_GOOSE_GAP - dist) * 0.5f);
+            goose.moveCentre(push);
+            other.moveCentre(push.scl(-1.0f));
+            }
+
+           
+
+        }
+
+    }
     // one goose checks the items on the ground, in this order:
     // scary items first then food nearby then eating
     private void reactToItems(Goose goose, Array<Item> groundItems) {
