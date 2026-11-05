@@ -15,7 +15,7 @@ public class GameScreen extends ScreenAdapter{
     Group pauseMenu;
     GameManager gameManager;
 
-    boolean state = true;
+    boolean isRunning = true;
 
     public GameScreen(Main game){
         super(game);
@@ -43,7 +43,9 @@ public class GameScreen extends ScreenAdapter{
         pauseButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                state = !state;
+                isRunning = !isRunning;
+                if (isRunning) SfxMusic.gameMusic.play();
+                else SfxMusic.gameMusic.pause();
             }
         });
         stage.addActor(pauseButton);
@@ -100,7 +102,7 @@ public class GameScreen extends ScreenAdapter{
             @Override
             public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.ESCAPE) {
-                    state = !state;
+                    isRunning = !isRunning;
                 }
                 return false;
             }
@@ -112,10 +114,10 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void render(float delta) {
         delta = Math.min(delta, 1f / 30f);
-        if (state) {
+        if (isRunning) {
             gameManager.tick(delta);
         }
-        pauseMenu.setVisible(!state);
+        pauseMenu.setVisible(!isRunning);
         gameManager.render();
         super.render(delta);
 
