@@ -67,7 +67,7 @@ public class TitleScreen extends ScreenAdapter{
         settingsButton.addListener(new ClickListener() {
             @Override
             public  void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, "title"));
+                game.setScreen(new SettingsScreen(game));
             }
         });
         stage.addActor(settingsButton);

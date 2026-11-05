@@ -42,9 +42,6 @@ public class ScreenAdapter implements Screen {
     @Override
     public void render(float delta) {
         // Draw your screen here. "delta" is the time since last render in seconds.
-        Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
         // with a big lag spike, a delta time of say 1s would break animations, set the max delta to 1/30s
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
 
