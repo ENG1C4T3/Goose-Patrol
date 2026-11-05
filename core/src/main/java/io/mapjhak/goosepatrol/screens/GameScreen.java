@@ -106,6 +106,8 @@ public class GameScreen extends ScreenAdapter{
                 if (keycode == Input.Keys.ESCAPE) {
                     isRunning = !isRunning;
                 }
+                if (isRunning) SfxMusic.gameMusic.play();
+                else SfxMusic.gameMusic.pause();
                 return false;
             }
         });
