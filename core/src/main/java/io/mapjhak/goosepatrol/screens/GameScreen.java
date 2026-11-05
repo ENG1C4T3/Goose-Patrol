@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.mapjhak.goosepatrol.GameManager;
@@ -16,6 +17,8 @@ public class GameScreen extends ScreenAdapter{
     GameManager gameManager;
 
     boolean isRunning;
+
+    Label timerLabel;
 
     public GameScreen(Main game){
         super(game);
@@ -38,6 +41,10 @@ public class GameScreen extends ScreenAdapter{
         SfxMusic.gameMusic.play();
         SfxMusic.gameMusic.setVolume(0.3f);
         SfxMusic.gameMusic.setLooping(true);
+
+        timerLabel = new Label("Time: 05:00", skin);
+        timerLabel.setPosition((float) Gdx.graphics.getWidth() /2, Gdx.graphics.getHeight()-50);
+        stage.addActor(timerLabel);
 
         TextButton pauseButton = new TextButton("||", skin);
         pauseButton.setSize(25, 25);
@@ -118,6 +125,10 @@ public class GameScreen extends ScreenAdapter{
         delta = Math.min(delta, 1f / 30f);
         if (isRunning) {
             gameManager.tick(delta);
+            float elapsedTime = gameManager.getRemainingTime();
+            int minutes = (int) elapsedTime/60;
+            int seconds = (int) elapsedTime%60;
+            timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
         }
         pauseMenu.setVisible(!isRunning);
         gameManager.render();
@@ -135,13 +146,11 @@ public class GameScreen extends ScreenAdapter{
     public void pause() {
         super.pause();
         SfxMusic.gameMusic.pause();
-        pauseMenu.setVisible(true);
     }
 
     @Override
     public void resume() {
         super.resume();
         SfxMusic.gameMusic.play();
-        pauseMenu.setVisible(false);
     }
 }
