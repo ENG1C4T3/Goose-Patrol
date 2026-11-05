@@ -1,6 +1,7 @@
 package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
 // Goose class. one hungry goose, the main "enemy" of the game.
@@ -50,11 +51,17 @@ public class Goose extends Entity {
     // reused every frame for the movemnt step so no noew objects each tick
     private final Vector2 movement = new Vector2();
 
+    // used for looping the honking sound
+    private long instance;
+    private float pitch = MathUtils.random(0.85f, 1.15f);
+
     // the texture comes from GooseManager so all geese can share one
     // geese keep spawning during the game and loading a new texture for every goose would waste memory
     Goose(Texture texture, Vector2 spawnPoint, Student target) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
         this.target = target;
+        instance = SfxMusic.honk.play(0.2f);
+        SfxMusic.honk.setPitch(instance, pitch);
     }
 
     // Reactions
@@ -180,6 +187,22 @@ public class Goose extends Entity {
                 stateTimer -= dt;
                 break;
 
+        }
+
+        SfxMusic.honk.setVolume(
+            instance,
+            MathUtils.clamp(
+                200.0f / (target.getCentre().dst(getCentre()) * target.getCentre().dst(getCentre())),
+                0.0f,
+                1.0f
+            )
+        );
+
+        if (state == State.CHASING) {
+            SfxMusic.honk.setLooping(instance, true);
+        }
+        else {
+            SfxMusic.honk.setLooping(instance, false);
         }
     }
 
