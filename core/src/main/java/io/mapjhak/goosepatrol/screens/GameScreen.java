@@ -15,16 +15,18 @@ public class GameScreen extends ScreenAdapter{
     Group pauseMenu;
     GameManager gameManager;
 
-    boolean isRunning = true;
+    boolean isRunning;
 
     public GameScreen(Main game){
         super(game);
+        isRunning = true;
         pauseMenu = new Group();
         gameManager = new GameManager();
     }
 
     public GameScreen(Main game, GameManager gameManager){
         super(game);
+        isRunning = false;
         pauseMenu = new Group();
         this.gameManager = gameManager;
     }
