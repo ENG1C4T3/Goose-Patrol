@@ -4,18 +4,26 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 public class GameManager {
 
-    public final Viewport viewport = new FitViewport(400.0f, 300.0f);
+    //this removes those nasty oragne bars 
+    public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
+    //old viewport code incase u wanna keep those bars
+    //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
     private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);
@@ -41,6 +49,17 @@ public class GameManager {
 
     private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
 
+    // idk if there is a better way to do this w/o uusing fixed values
+    // the bread stash is in bottom right corner near that orange tiles cluster area
+    // the boss goose is in the bottom right, more up bottom of the lake but like closer to the edge
+    private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
+    private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(912.0f, 432.0f, 32.0f, 32.0f);
+
+    // hidden events messages 
+    private final BitmapFont hudFont = new BitmapFont();
+    private final GlyphLayout hudLayout = new GlyphLayout();
+    private final Matrix4 hudMatrix = new Matrix4();
+
     // Tracks gameplay time
     private float elapsedTime = 0f;
     private final float timeLimit = 300f;
@@ -50,6 +69,14 @@ public class GameManager {
     private Array<Projectile> projectiles = new Array<>();
 
     private boolean gameOver = false;
+
+    public GameManager() {
+        // add evets
+        hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
+        hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BOSS_GOOSE_AREA), HiddenEvent.EventType.BOSS_GOOSE));
+
+        hudFont.getData().setScale(1.5f);
+    }
 
     public void startGame() {
         elapsedTime = 0f;
@@ -121,6 +148,16 @@ public class GameManager {
         return hiddenEventManager.getTriggeredCount();
     }
 
+    // getter 
+    public int getEventScore() {
+        return hiddenEventManager.getScore();
+    }
+
+    // getter
+    public String getEventMessage() {
+        return hiddenEventManager.getMessage();
+    }
+
     // may be moved
     public boolean gameOver() {
         return gameOver;
@@ -180,8 +217,7 @@ public class GameManager {
                 .get(idx)
                 .data.pickUpRadius
                 &&
-                !groundItems.get(idx).active
-            ) {
+                !groundItems.get(idx).active) {
                     student.addItem(groundItems.get(idx));
                     groundItems.removeIndex(idx);
             }
@@ -195,6 +231,9 @@ public class GameManager {
             projectile.tick(dt);
         }
 
+       // trigger
+        hiddenEventManager.checkEvents(dt, student, projectiles);
+
         // check if any projectiles are past their lifetime. if they are
         // turn them into active items.
 
@@ -206,8 +245,6 @@ public class GameManager {
                 projectiles.removeIndex(idx);
             }
         }
-
-        hiddenEventManager.checkEvents(student);
 
         //debug stuff
         // cheetos code to skip waves
@@ -249,12 +286,15 @@ public class GameManager {
             // 1. draw student
             student.draw(spriteBatch);
 
-            // 2. draw geese
+            // 2. draw geese + boss goose when boss is on
             gooseManager.draw(spriteBatch);
+            hiddenEventManager.draw(spriteBatch);
 
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
                 float t = projectile.lifetime / projectile.data.projectileLifetime;
+                System.out.println(projectile.data.name);
+                projectile.getSprite().setAlpha(0.8f);
                 projectile.getSprite().setScale(
                     0.5f + 1.1f * (t) * (1.0f - t)
                 );
@@ -271,10 +311,45 @@ public class GameManager {
                 );
             }
 
-            for (Item groundItem : groundItems) {
-                groundItem.draw(spriteBatch);
+        spriteBatch.end();
+
+        drawEventHud();
+    }
+
+    // putting the event info on the screen
+    // if this is too messy we can remove just a rudementry thing for now
+    private void drawEventHud() {
+        String message = hiddenEventManager.getMessage();
+        String bossStatus = hiddenEventManager.getBossStatus();
+        if (message.isEmpty() && bossStatus.isEmpty()) return;
+
+        float screenW = Gdx.graphics.getWidth();
+        float screenH = Gdx.graphics.getHeight();
+        hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
+
+        // need this to stop the text being stupid
+        Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
+        spriteBatch.setProjectionMatrix(hudMatrix);
+        spriteBatch.begin();
+
+            float y = screenH - 70.0f;
+
+            if (!message.isEmpty()) {
+                hudLayout.setText(hudFont, message);
+                hudFont.draw(spriteBatch, hudLayout, (screenW - hudLayout.width) / 2.0f, y);
+                y -= hudLayout.height + 12.0f;
+            }
+
+            if (!bossStatus.isEmpty()) {
+                hudLayout.setText(hudFont, bossStatus);
+                hudFont.draw(spriteBatch, hudLayout, (screenW - hudLayout.width) / 2.0f, y);
             }
 
         spriteBatch.end();
+    }
+
+    public void dispose() {
+        hiddenEventManager.dispose();
+        hudFont.dispose();
     }
 }

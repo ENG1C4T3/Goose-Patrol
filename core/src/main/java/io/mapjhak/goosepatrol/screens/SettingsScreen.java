@@ -29,8 +29,8 @@ public class SettingsScreen extends ScreenAdapter{
         TextButton backButton = new TextButton("Back", skin);
         backButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         backButton.setPosition(
-            (Gdx.graphics.getWidth() - BUTTON_WIDTH) / 2f ,
-            (Gdx.graphics.getHeight() - BUTTON_HEIGHT) / 2f
+            (stage.getWidth() - BUTTON_WIDTH) / 2f ,
+            (stage.getHeight() - BUTTON_HEIGHT) / 2f
         );
 
         backButton.addListener(new ClickListener() {

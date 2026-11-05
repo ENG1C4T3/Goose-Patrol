@@ -48,7 +48,7 @@ public class GameScreen extends ScreenAdapter{
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         settingsButton.setPosition(
             20,
-            Gdx.graphics.getHeight() - 20 - BUTTON_HEIGHT
+            stage.getHeight() - 20 - BUTTON_HEIGHT
         );
         settingsButton.addListener(new ClickListener() {
             @Override
@@ -62,7 +62,7 @@ public class GameScreen extends ScreenAdapter{
         restartButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         restartButton.setPosition(
             40 + BUTTON_WIDTH,
-            Gdx.graphics.getHeight() - 20 - BUTTON_HEIGHT
+            stage.getHeight() - 20 - BUTTON_HEIGHT
         );
         restartButton.addListener(new ClickListener() {
             @Override
@@ -76,7 +76,7 @@ public class GameScreen extends ScreenAdapter{
         quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         quitButton.setPosition(
             60 + BUTTON_WIDTH*2,
-            Gdx.graphics.getHeight() - 20 - BUTTON_HEIGHT
+            stage.getHeight() - 20 - BUTTON_HEIGHT
         );
         quitButton.addListener(new ClickListener() {
             @Override
