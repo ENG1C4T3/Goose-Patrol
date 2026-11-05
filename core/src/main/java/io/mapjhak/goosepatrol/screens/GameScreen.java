@@ -38,9 +38,19 @@ public class GameScreen extends ScreenAdapter{
     public void show() {
         super.show();
         gameManager.startGame();
-        SfxMusic.gameMusic.play();
-        SfxMusic.gameMusic.setVolume(0.3f);
-        SfxMusic.gameMusic.setLooping(true);
+        if (isRunning) {
+            SfxMusic.gameMusic.play();
+            SfxMusic.gameMusic.setVolume(0.3f);
+            SfxMusic.gameMusic.setLooping(true);
+        }
+        if (!isRunning) {
+            if (isRunning) {
+            SfxMusic.gameMusic.play();
+            SfxMusic.gameMusic.setVolume(0.3f);
+            SfxMusic.gameMusic.setLooping(true);
+            SfxMusic.gameMusic.pause();
+        }
+        }
 
         timerLabel = new Label("Time: 05:00", skin);
         timerLabel.setPosition((float) Gdx.graphics.getWidth() /2, Gdx.graphics.getHeight()-50);
@@ -113,6 +123,8 @@ public class GameScreen extends ScreenAdapter{
                 if (keycode == Input.Keys.ESCAPE) {
                     isRunning = !isRunning;
                 }
+                if (isRunning) SfxMusic.gameMusic.play();
+                else SfxMusic.gameMusic.pause();
                 return false;
             }
         });

@@ -20,7 +20,7 @@ public class GooseManager {
     private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
-    private static final float MIN_GOOSE_GAP = 32.0f; // geese keep at least this much space between each other so they dont all come onto the same space
+    private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
     private static final String TEXTURE_PATH = "goose.png";
 
     private final Array<Goose> geese = new Array<>();
