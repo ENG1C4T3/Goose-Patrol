@@ -35,9 +35,19 @@ public class GameScreen extends ScreenAdapter{
     public void show() {
         super.show();
         gameManager.startGame();
-        SfxMusic.gameMusic.play();
-        SfxMusic.gameMusic.setVolume(0.3f);
-        SfxMusic.gameMusic.setLooping(true);
+        if (isRunning) {
+            SfxMusic.gameMusic.play();
+            SfxMusic.gameMusic.setVolume(0.3f);
+            SfxMusic.gameMusic.setLooping(true);
+        }
+        if (!isRunning) {
+            if (isRunning) {
+            SfxMusic.gameMusic.play();
+            SfxMusic.gameMusic.setVolume(0.3f);
+            SfxMusic.gameMusic.setLooping(true);
+            SfxMusic.gameMusic.pause();
+        }
+        }
 
         TextButton pauseButton = new TextButton("||", skin);
         pauseButton.setSize(25, 25);
