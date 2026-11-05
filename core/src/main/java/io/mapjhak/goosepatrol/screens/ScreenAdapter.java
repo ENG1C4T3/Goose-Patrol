@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.mapjhak.goosepatrol.Main;
 
 /** Top Level Screen class. Used so we don't need to implement the empty functions in all other screens
@@ -18,6 +18,11 @@ public class ScreenAdapter implements Screen {
     final Main game;
     int BUTTON_WIDTH = 150;
     int BUTTON_HEIGHT = 50;
+
+    // the menus are layed out for a 1200x900 window same as the launcher
+    // FitViewport scales that to the size
+    static final float UI_WIDTH = 1200f;
+    static final float UI_HEIGHT = 900f;
 
     Stage stage;
     Skin skin;
@@ -29,7 +34,7 @@ public class ScreenAdapter implements Screen {
     @Override
     public void show() {
         // Prepare your screen here.
-        stage = new Stage(new ScreenViewport());
+        stage = new Stage(new FitViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
         skin = new Skin(Gdx.files.internal("default_ui/uiskin.json"));
     }
@@ -37,9 +42,6 @@ public class ScreenAdapter implements Screen {
     @Override
     public void render(float delta) {
         // Draw your screen here. "delta" is the time since last render in seconds.
-        Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
         // with a big lag spike, a delta time of say 1s would break animations, set the max delta to 1/30s
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
 
@@ -53,6 +55,8 @@ public class ScreenAdapter implements Screen {
         if(width <= 0 || height <= 0) return;
 
         // Resize your screen here. The parameters represent the new window size.
+        // without this the stage keeps the old window size, so clicks get mapped to the wrong place and buttons stop working
+        stage.getViewport().update(width, height, true);
     }
 
     @Override

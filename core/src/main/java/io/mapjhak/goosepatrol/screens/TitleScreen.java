@@ -3,8 +3,10 @@ package io.mapjhak.goosepatrol.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -14,6 +16,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.mapjhak.goosepatrol.Main;
 
 public class TitleScreen extends ScreenAdapter{
+    private Texture logoTexture;
 
 
     public TitleScreen(Main game) {
@@ -24,19 +27,27 @@ public class TitleScreen extends ScreenAdapter{
     public void show() {
         super.show();
 
-        Label title = new Label("Goose Patrol", skin);
-        title.setScale(100);// todo: find how to resize text (this doesnt work)
-        title.setPosition(
-            Gdx.graphics.getWidth()/2f,
-            Gdx.graphics.getHeight()-50, 1);
-        stage.addActor(title);
+        // epic goose logo at the top of the screen;
+        // true enables mipmaps to keep it smooth when shrunk.
+        logoTexture = new Texture(Gdx.files.internal("logo.png"), true);
+        logoTexture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+
+        Image logo = new Image(logoTexture);
+        float logoWidth = 560f;
+        // keep the fixed size even when resizing the screen
+        float logoHeight = logoWidth * logoTexture.getHeight() / logoTexture.getWidth();
+        logo.setSize(logoWidth, logoHeight);
+        logo.setPosition(
+            (stage.getWidth() - logoWidth) / 2f,
+            stage.getHeight() - logoHeight - 20);
+        stage.addActor(logo);
 
 
         TextButton playButton = new TextButton("Play", skin);
         playButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         playButton.setPosition(
-            (Gdx.graphics.getWidth() - BUTTON_WIDTH)/ 2f,
-            (Gdx.graphics.getHeight() - BUTTON_HEIGHT)/ 2f + BUTTON_HEIGHT + 20
+            (stage.getWidth() - BUTTON_WIDTH)/ 2f,
+            (stage.getHeight() - BUTTON_HEIGHT)/ 2f + BUTTON_HEIGHT + 20
         );
         playButton.addListener(new ClickListener() {
             @Override
@@ -50,17 +61,23 @@ public class TitleScreen extends ScreenAdapter{
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         settingsButton.setPosition(
-            (Gdx.graphics.getWidth() - BUTTON_WIDTH) / 2f,
-            (Gdx.graphics.getHeight() - BUTTON_HEIGHT) / 2f
+            (stage.getWidth() - BUTTON_WIDTH) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT) / 2f
         );
         settingsButton.addListener(new ClickListener() {
             @Override
             public  void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, "title"));
+                game.setScreen(new SettingsScreen(game));
             }
         });
         stage.addActor(settingsButton);
 
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        logoTexture.dispose();
     }
 
 

@@ -2,6 +2,7 @@ package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -24,8 +25,8 @@ public class SetupScreen extends ScreenAdapter{
         TextButton playButton = new TextButton("Play", skin);
         playButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         playButton.setPosition(
-            (Gdx.graphics.getWidth() - BUTTON_WIDTH) / 2f,
-            (Gdx.graphics.getHeight() - BUTTON_HEIGHT)/ 2f - 100
+            (stage.getWidth() - BUTTON_WIDTH) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT)/ 2f - 100
         );
         playButton.addListener(new ClickListener() {
             @Override
@@ -69,9 +70,16 @@ public class SetupScreen extends ScreenAdapter{
         difficultyMenu.addActor(ExpertButton);
 
         difficultyMenu.setPosition(
-            Gdx.graphics.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
-            Gdx.graphics.getHeight()/2f
+            stage.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
+            stage.getHeight()/2f
         );
         stage.addActor(difficultyMenu);
+    }
+
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        super.render(delta);
     }
 }
