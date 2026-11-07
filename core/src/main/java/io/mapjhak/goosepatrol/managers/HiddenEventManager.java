@@ -1,7 +1,11 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
+
+import io.mapjhak.goosepatrol.components.HiddenEvent;
+import io.mapjhak.goosepatrol.entities.Projectile;
+import io.mapjhak.goosepatrol.entities.Student;
 
 public class HiddenEventManager {
     private static final float MESSAGE_DURATION = 4.0f;

@@ -1,8 +1,10 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.entities;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+
+import io.mapjhak.goosepatrol.components.SfxMusic;
 
 // Goose class. one hungry goose, the main "enemy" of the game.
 // Geese never get hurt. they get fed instead and a full goose calms down and walk away.
@@ -57,7 +59,7 @@ public class Goose extends Entity {
 
     // the texture comes from GooseManager so all geese can share one
     // geese keep spawning during the game and loading a new texture for every goose would waste memory
-    Goose(Texture texture, Vector2 spawnPoint, Student target) {
+    public Goose(Texture texture, Vector2 spawnPoint, Student target) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
         this.target = target;
         instance = SfxMusic.honk.play(0.2f);
@@ -68,7 +70,7 @@ public class Goose extends Entity {
 
     // tell the goose there is food at this point
     // it only cares if it is chasing and not still digesting
-    void distractTo(Vector2 food) {
+    public void distractTo(Vector2 food) {
         if (state != State.CHASING || isDigesting()) {
             return;
         }
@@ -78,7 +80,7 @@ public class Goose extends Entity {
 
 
     // the food it was walking to is gone(e.g. another goose at it)
-    void forgetFood() {
+    public void forgetFood() {
         if (state == State.DISTRACTED) {
             state = State.CHASING;
         }
@@ -87,7 +89,7 @@ public class Goose extends Entity {
 
     // call this when the goose touches food. returns true if ate it,
     // so the caller knows the food should be removed
-    boolean feed() {
+    public boolean feed() {
         boolean wantsFood = (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
 
         if (!wantsFood) {
@@ -111,7 +113,7 @@ public class Goose extends Entity {
 
     // something scary happened at this point, a full goose doesn't care
     // getting scared again while fleeing starts the timer again
-    void scareFrom(Vector2 point) {
+    public void scareFrom(Vector2 point) {
         if (state == State.LEAVING) {
             return;
         }
@@ -122,37 +124,37 @@ public class Goose extends Entity {
 
     // Getters
 
-    State getState() {
+    public State getState() {
         return state;
     }
 
-    float getSatiety() {
+    public float getSatiety() {
         return satiety;
     }
 
-    float getMaxSatiety() {
+    public float getMaxSatiety() {
         return MAX_SATIETY;
     }
 
-    boolean isDigesting() {
+    public boolean isDigesting() {
         return digestTimer > 0.0f;
     }
 
     // a leaving goose is calm so touching it cost no sanity
-    boolean isHarmless() {
+    public boolean isHarmless() {
         return state == State.LEAVING;
     }
 
 
     // true once a leaving foose has walked away, GooseManager then removes it
-    boolean isDispersed() {
+    public boolean isDispersed() {
         return state == State.LEAVING && stateTimer <= 0.0f;
     }
 
 
     // tick for the Goose class, moves the goose based on its state
     @Override 
-    void tick(float dt) {
+    public void tick(float dt) {
         if (isDispersed()) {
             return; // already gone, waiting to be removed
         }

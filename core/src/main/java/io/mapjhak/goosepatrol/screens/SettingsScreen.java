@@ -6,8 +6,9 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import io.mapjhak.goosepatrol.GameManager;
+
 import io.mapjhak.goosepatrol.Main;
+import io.mapjhak.goosepatrol.managers.GameManager;
 
 public class SettingsScreen extends ScreenAdapter{
     Screen next;

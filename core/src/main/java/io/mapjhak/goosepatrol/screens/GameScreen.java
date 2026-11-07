@@ -7,9 +7,10 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import io.mapjhak.goosepatrol.GameManager;
+
 import io.mapjhak.goosepatrol.Main;
-import io.mapjhak.goosepatrol.SfxMusic;
+import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.managers.GameManager;
 
 
 public class GameScreen extends ScreenAdapter{

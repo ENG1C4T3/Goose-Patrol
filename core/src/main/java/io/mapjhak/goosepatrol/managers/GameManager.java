@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.managers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -15,6 +15,16 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+
+import io.mapjhak.goosepatrol.components.GameMap;
+import io.mapjhak.goosepatrol.components.HiddenEvent;
+import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.components.StudentController;
+import io.mapjhak.goosepatrol.entities.Goose;
+import io.mapjhak.goosepatrol.entities.Item;
+import io.mapjhak.goosepatrol.entities.Projectile;
+import io.mapjhak.goosepatrol.entities.Student;
 
 public class GameManager {
 

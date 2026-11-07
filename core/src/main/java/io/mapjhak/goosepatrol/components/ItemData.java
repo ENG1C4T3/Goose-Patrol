@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.components;
 
 import com.badlogic.gdx.graphics.Texture;
 
@@ -106,7 +106,7 @@ public class ItemData {
         0.0f
     );
 
-    static ItemData getFromType(ItemType type) {
+    public static ItemData getFromType(ItemType type) {
         switch (type) {
             case ITEM_1: return item_1;
             case ITEM_2: return item_2;

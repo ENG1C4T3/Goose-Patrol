@@ -1,5 +1,5 @@
 
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.components;
 
 
 import com.badlogic.gdx.math.Circle;
