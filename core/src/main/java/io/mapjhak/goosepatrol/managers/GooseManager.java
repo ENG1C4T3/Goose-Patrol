@@ -41,6 +41,8 @@ public class GooseManager {
     private final Vector2 candidate = new Vector2();
     private final Vector2 bestSpawn = new Vector2();
 
+    private final Array<Long> soundInstanceIDs = new Array<>();
+
     // mapBounds is the area geese spawn around. it is copied so later changes to the caller's rectangle don't move the spawn area.
     GooseManager(Student student, Rectangle mapbounds) {
         this.student = student;
@@ -91,6 +93,7 @@ public class GooseManager {
         }
 
         maintainGooseGap();
+        updateSounds();
 
         return  studentHit;
     }
@@ -258,6 +261,40 @@ public class GooseManager {
 
         // goose copies the spawn point so passing bestSpawn is safe
         geese.add(new Goose(gooseTexture, bestSpawn, student));
+
+        // add a sound instance for the spawned goose and set it to loop.
+        long gooseSoundInstance = SfxMusic.honk.play(0.2f);
+        soundInstanceIDs.add(gooseSoundInstance);
+        SfxMusic.honk.setPitch(gooseSoundInstance, MathUtils.random(0.8f, 1.2f));
+        SfxMusic.honk.setLooping(gooseSoundInstance, true);
+    }
+
+    // updates sounds for each goose
+    void updateSounds() {
+        for (int i = 0; i < geese.size; i++) {
+            float gooseDist = geese.get(i).getCentre().dst(student.getCentre());
+
+            SfxMusic.honk.setVolume(soundInstanceIDs.get(i),
+            MathUtils.clamp(
+                100.0f / gooseDist,
+                1.0f, 0.0f)
+            );
+        }
+    }
+
+    // stop all the sounds
+    void stopSounds() {
+        for (long soundID : soundInstanceIDs) {
+            SfxMusic.honk.stop(soundID);
+            soundInstanceIDs.removeRange(0, soundInstanceIDs.size);
+        }
+    }
+
+    // pause all the sounds
+    void pauseSounds() {
+        for (long soundID : soundInstanceIDs) {
+            SfxMusic.honk.pause(soundID);
+        }
     }
 
     // puts a random point on one of the four edges of the map into out
@@ -284,5 +321,5 @@ public class GooseManager {
     }
 
     // updates the sounds played for each goose.
-    
+
 }
