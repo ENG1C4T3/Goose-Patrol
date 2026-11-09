@@ -14,6 +14,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import io.mapjhak.goosepatrol.components.GameMap;
@@ -62,6 +63,8 @@ public class GameManager {
     // the boss goose is in the bottom right, more up bottom of the lake but like closer to the edge
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(912.0f, 432.0f, 32.0f, 32.0f);
+
+    private static final Viewport inventoryViewport = new FitViewport(1200, 900);
 
     // hidden events messages
     private final BitmapFont hudFont = new BitmapFont();
@@ -316,27 +319,44 @@ public class GameManager {
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
                 float t = projectile.lifetime / projectile.data.projectileLifetime;
-                System.out.println(projectile.data.name);
                 projectile.getSprite().setAlpha(0.8f);
                 projectile.getSprite().setScale(
                     0.5f + 1.1f * (t) * (1.0f - t)
                 );
                 projectile.draw(spriteBatch);
             }
+        spriteBatch.end();
+        
+        drawEventHud();
+        drawInventory();
+    }
 
-            // 4. draw student inventory
-            for (int i = 0; i < Student.MAX_INVENTORY_SIZE; i++) {
-                if (student.getItem(i) == null) continue;
+    // draws the inventory on the screen
+    private void drawInventory() {
+        float screenW = Gdx.graphics.getWidth();
+        float screenH = Gdx.graphics.getHeight();
+        hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
 
-                student.getItem(i).getSprite().setCenter(
-                    10.0f + i * 15.0f,
-                    20.0f
-                );
+        // need this to stop the text being stupid
+        Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
+        spriteBatch.setProjectionMatrix(hudMatrix);
+        spriteBatch.begin();
+        for (int i = 0; i < Student.MAX_INVENTORY_SIZE; i++) {
+            if (student.getItem(i) == null) continue;
+            student.getItem(i).getSprite().setCenter(
+                50.0f + 35.0f * i,
+                50.0f
+            );
+
+            student.getItem(i).getSprite().setScale(3.0f);
+
+            if (student.getSelectedSlot() == i) {
+                student.getItem(i).getSprite().setScale(4.0f);
             }
 
+            student.getItem(i).getSprite().draw(spriteBatch);
+        }
         spriteBatch.end();
-
-        drawEventHud();
     }
 
     // putting the event info on the screen
