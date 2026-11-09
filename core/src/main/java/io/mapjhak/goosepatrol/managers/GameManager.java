@@ -359,6 +359,18 @@ public class GameManager {
         spriteBatch.end();
     }
 
+    public void pause() {
+        gooseManager.pauseSounds();
+    }
+
+    public void resume() {
+        gooseManager.resumeSounds();
+    }
+
+    public void stop() {
+        gooseManager.stopSounds();
+    }
+
     public void dispose() {
         hiddenEventManager.dispose();
         hudFont.dispose();

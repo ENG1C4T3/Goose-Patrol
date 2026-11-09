@@ -45,12 +45,10 @@ public class GameScreen extends ScreenAdapter{
             SfxMusic.gameMusic.setLooping(true);
         }
         if (!isRunning) {
-            if (isRunning) {
             SfxMusic.gameMusic.play();
             SfxMusic.gameMusic.setVolume(0.3f);
             SfxMusic.gameMusic.setLooping(true);
             SfxMusic.gameMusic.pause();
-        }
         }
 
         timerLabel = new Label("Time: 05:00", skin);
@@ -64,8 +62,14 @@ public class GameScreen extends ScreenAdapter{
             @Override
             public void clicked(InputEvent event, float x, float y){
                 isRunning = !isRunning;
-                if (isRunning) SfxMusic.gameMusic.play();
-                else SfxMusic.gameMusic.pause();
+                if (isRunning) {
+                    SfxMusic.gameMusic.play();
+                    gameManager.resume();
+                }
+                else {
+                    SfxMusic.gameMusic.pause();
+                    gameManager.pause();
+                }
             }
         });
         stage.addActor(pauseButton);
@@ -110,6 +114,7 @@ public class GameScreen extends ScreenAdapter{
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 SfxMusic.gameMusic.stop();
+                gameManager.stop();
                 game.setScreen(new TitleScreen(game));
             }
         });

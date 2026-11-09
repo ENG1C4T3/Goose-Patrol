@@ -270,7 +270,7 @@ public class GooseManager {
     }
 
     // updates sounds for each goose
-    void updateSounds() {
+    public void updateSounds() {
         for (int i = 0; i < geese.size; i++) {
             float gooseDist = geese.get(i).getCentre().dst(student.getCentre());
 
@@ -283,7 +283,7 @@ public class GooseManager {
     }
 
     // stop all the sounds
-    void stopSounds() {
+    public void stopSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.stop(soundID);
             soundInstanceIDs.removeRange(0, soundInstanceIDs.size);
@@ -291,9 +291,16 @@ public class GooseManager {
     }
 
     // pause all the sounds
-    void pauseSounds() {
+    public void pauseSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.pause(soundID);
+        }
+    }
+
+    // resumes all the sounds
+    public void resumeSounds() {
+        for (long soundID : soundInstanceIDs) {
+            SfxMusic.honk.resume(soundID);
         }
     }
 
