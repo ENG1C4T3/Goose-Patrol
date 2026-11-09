@@ -52,12 +52,12 @@ public class GameScreen extends ScreenAdapter{
 
 
         timerLabel = new Label("Time: 05:00", skin);
-        timerLabel.setPosition((float) Gdx.graphics.getWidth() /2, Gdx.graphics.getHeight()-50);
+        timerLabel.setPosition(stage.getWidth() /2, stage.getHeight()-50);
         stage.addActor(timerLabel);
 
         TextButton pauseButton = new TextButton("||", skin);
         pauseButton.setSize(25, 25);
-        pauseButton.setPosition(Gdx.graphics.getWidth()-50, Gdx.graphics.getHeight()-50);
+        pauseButton.setPosition(stage.getWidth()-50, stage.getHeight()-50);
         pauseButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
@@ -148,12 +148,15 @@ public class GameScreen extends ScreenAdapter{
         }
         pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
+        // bringing back the UI after game is renderd
+        stage.getViewport().apply();
         super.render(delta);
 
     }
 
     @Override
     public void resize(int width, int height) {
+        if (width <= 0 || height <= 0) return;
         super.resize(width, height);
         gameManager.viewport.update(width, height, true);
     }
