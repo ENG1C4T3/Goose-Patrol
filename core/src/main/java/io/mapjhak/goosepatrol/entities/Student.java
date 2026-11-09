@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.entities;
 
 // Student Class, implements the controllable protagonist of the game.
 
@@ -15,6 +15,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+
+import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.SfxMusic;
 
 // Movement
 
@@ -74,7 +77,7 @@ public class Student extends Entity {
 
     private boolean flusteredCheck = false;
 
-     Student(Vector2 spawnPoint) {
+     public Student(Vector2 spawnPoint) {
         this(loadTexture(), spawnPoint);
     }
 
@@ -92,7 +95,7 @@ public class Student extends Entity {
     // Movement and Aiming
 
     // sets the direction the student wants to walk in(0. 0) means stand still.
-    void setMoveDirection(Vector2 pos) {
+    public void setMoveDirection(Vector2 pos) {
         moveDirection.set(pos);
 
         // normalise so walking diagonally is not faster than walking straight.
@@ -101,14 +104,14 @@ public class Student extends Entity {
         }
     }
 
-    Vector2 getMoveDirection() {
+    public Vector2 getMoveDirection() {
         return moveDirection;
     }
 
 
     // turnsthe student towards a point in world corrdinates.
     // rotation is in radians, 0 = right, counter-clockwise like libGDX.
-    void aimAt(Vector2 aim) {
+    public void aimAt(Vector2 aim) {
         // the cursor is exactly on the student so keep the old aim.
         if (aim.epsilonEquals(getCentre(), 2.0f)) {
             return;
@@ -120,48 +123,48 @@ public class Student extends Entity {
     }
 
     // Set the student's movement bounds. pass null to remove bound.
-    void setMovementBounds(Rectangle bounds) {
+    public void setMovementBounds(Rectangle bounds) {
         movementBounds = (bounds == null) ? null : new Rectangle(bounds);
     }
 
     // the speed drops as sanity drops so getting mobbed has a cost without a "game over" health bar.
-    float getCurrentSpeed() {
+    public float getCurrentSpeed() {
         float sanityRatio = sanity / MAX_SANITY;
         return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
     }
 
     // Sanity
 
-    float getSanity() {
+    public float getSanity() {
         return sanity;
     }
 
-    float getMaxSanity() {
+    public float getMaxSanity() {
         return MAX_SANITY;
 
     }
 
     // keeps sanity between 0 and MAX_SANITY
-    void setSanity(float newSanity) {
+    public void setSanity(float newSanity) {
         sanity = MathUtils.clamp(newSanity, 0.0f, MAX_SANITY);
     }
 
-    void changeSanity(float deltaSanity) {
+    public void changeSanity(float deltaSanity) {
         setSanity(sanity + deltaSanity);
     }
 
-    boolean isFlustered() {
+    public boolean isFlustered() {
         return sanity < FLUSTERED_THRESHOLD;
     }
 
-    boolean isStartled() {
+    public boolean isStartled() {
         return startledTimer > 0.0f;
     }
 
     // call this when a goose touches the student.
     // returns true if sanity was lost so the caller can play a sound.
     // while startled more contact is ignored. this stops a crowd of geese from draining all sanity in a single frame.
-    boolean onGooseContact() {
+    public boolean onGooseContact() {
         if (isStartled()) {
             return false;
         }
@@ -173,7 +176,7 @@ public class Student extends Entity {
     // Item Methods
 
     // returns false if the inventory is full or the item is null.
-    boolean addItem(Item item) {
+    public boolean addItem(Item item) {
         if (item == null) {
             return false;
         }
@@ -187,18 +190,18 @@ public class Student extends Entity {
     }
 
     // returns null if there is no item at that index.
-    Item getItem(int index) {
+    public Item getItem(int index) {
         if (!isValidSlot(index)) {
             return null;
         }
         return items[index];
     }
 
-    Item[] getItems() {
+    public Item[] getItems() {
         return items;
     }
 
-    void removeItem(int index) {
+    public void removeItem(int index) {
         if (!isValidSlot(index)) {
             return ;
         }
@@ -214,28 +217,28 @@ public class Student extends Entity {
     }
 
     // selects an inventory slot, ignores slots that hold no item.
-    void selectedSlot(int index) {
+    public void selectedSlot(int index) {
         if (isValidSlot(index)) {
             selectedSlot = index;
         }
     }
 
-    int getSelectedSlot() {
+    public int getSelectedSlot() {
         return selectedSlot;
     }
 
     // gets the item selected by the player.
-    Item getSelectedItem() {
+    public Item getSelectedItem() {
         return getItem(selectedSlot);
     }
 
-    int getItemsUsed() {
+    public int getItemsUsed() {
         return itemsUsed;
     }
 
     // throws the selected item in the aim direction.
     // returns the new Projectile or null if the item cannot be thrown.
-    Projectile throwSelectedItem() {
+    public Projectile throwSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isProjectile) {
             return null;
@@ -256,7 +259,7 @@ public class Student extends Entity {
 
     // eats or uses the selected item for its sanity gain.
     // returns true if an item was consumed.
-    boolean consumeSelectedItem() {
+    public boolean consumeSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isConsumable) {
             return false;
@@ -272,7 +275,7 @@ public class Student extends Entity {
 
     // tick for the Student class. moves the student and updates to look.
     @Override 
-    void tick(float dt) {
+    public void tick(float dt) {
         if (startledTimer > 0.0f) {
             startledTimer = Math.max(0.0f, startledTimer - dt);
         }

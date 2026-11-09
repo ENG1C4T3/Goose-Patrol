@@ -1,5 +1,6 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.managers;
 
+import io.mapjhak.goosepatrol.components.Wave;
 
 public class WaveManager {
 

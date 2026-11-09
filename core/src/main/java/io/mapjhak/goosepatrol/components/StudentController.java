@@ -1,10 +1,13 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.components;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.Viewport;
+
+import io.mapjhak.goosepatrol.entities.Projectile;
+import io.mapjhak.goosepatrol.entities.Student;
 
 // StudentController turns keyboard and mouse input into actions on a Student.
 // Keeping here means the Student class has no direct dependency on Gdx.input, which makes it much easier to unit test.
@@ -28,7 +31,7 @@ public class StudentController {
 
     private final Vector2 mouseWorld = new Vector2();
 
-    StudentController(Student student, Viewport viewport) {
+    public StudentController(Student student, Viewport viewport) {
         this.student = student;
         this.viewport = viewport;
     }
@@ -37,7 +40,7 @@ public class StudentController {
     // student.tick(dt) and do not call it while the game is paused.
     // returns a Projectile if the student threw, something else null.
 
-    Projectile update() {
+    public Projectile update() {
         readMovement();
         readAim();
         readSlotKeys();

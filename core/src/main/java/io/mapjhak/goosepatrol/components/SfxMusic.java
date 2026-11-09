@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.components;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;

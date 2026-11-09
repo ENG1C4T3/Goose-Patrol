@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.entities;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -26,7 +26,7 @@ public class Entity {
     // Thus, a polymorphic solution is used instead
 
     // All parameters available
-    Entity(
+    public Entity(
         Texture texture,
         Vector2 centre,
         float rotation,
@@ -47,7 +47,7 @@ public class Entity {
     // Entity with texture and centre only.
     // Rotation is set to 0.0f, and the collision body is generated from
     // the sprite.
-    Entity(
+    public Entity(
         Texture texture,
         Vector2 centre
     ) {
@@ -66,7 +66,7 @@ public class Entity {
     // Texture only.
     // Rotation is set to 0.0f, and the collision body is generated from
     // the sprite. The position is set to (0, 0).
-    Entity(
+    public Entity(
         Texture texture
     ) {
         sprite = new Sprite(texture);
@@ -83,30 +83,30 @@ public class Entity {
     }
 
     // Getters
-    Sprite getSprite()    { return sprite; }
-    Circle getCollision() { return collision; }
-    Vector2 getCentre()   { return centre; }
-    float getRotation()   { return rotation; }
+    public Sprite getSprite()    { return sprite; }
+    public Circle getCollision() { return collision; }
+    public Vector2 getCentre()   { return centre; }
+    public float getRotation()   { return rotation; }
 
     // Setters
-    void setCentre(Vector2 newCentre) {
+    public void setCentre(Vector2 newCentre) {
         centre = newCentre;
         sprite.setCenter(newCentre.x, newCentre.y);
         collision.setPosition(newCentre);
     }
-    void setRotation(float newRotation) {
+    public void setRotation(float newRotation) {
         rotation = newRotation;
         sprite.setRotation(newRotation * MathUtils.radiansToDegrees);
     }
     
-    void setTexture(Texture newTexture) {
+    public void setTexture(Texture newTexture) {
         sprite.setTexture(newTexture);
     }
 
     // Entity Methods
 
     // Check if Entity collides with another given Entity
-    boolean collidesWith(Entity otherEntity) {
+    public boolean collidesWith(Entity otherEntity) {
         return
         collision.overlaps(
             otherEntity.collision
@@ -117,12 +117,12 @@ public class Entity {
     }
 
     // Draw the Entity's corresponding Sprite to a SpriteBatch.
-    void draw(SpriteBatch batch) {
+    public void draw(SpriteBatch batch) {
         sprite.draw(batch);
     }
 
     // Moves in the current rotation by a given amount
-    void moveFacing(float distance) {
+    public void moveFacing(float distance) {
         setCentre(centre.add(
             distance * MathUtils.cos(this.rotation),
             distance * MathUtils.sin(this.rotation)
@@ -130,7 +130,7 @@ public class Entity {
     }
 
     // Moves the centre by a given Vector2
-    void moveCentre(Vector2 dv) {
+    public void moveCentre(Vector2 dv) {
         setCentre(
             centre.add(dv)
         );
@@ -139,5 +139,5 @@ public class Entity {
     // Tick class. does nothing for the entity class.
     // inheriting classes @Override tick to do their own actions.
     // Takes in a parameter dt, describing time since last frame (in seconds)
-    void tick(float dt) {};
+    public void tick(float dt) {};
 }

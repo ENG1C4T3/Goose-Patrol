@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.components;
 
 
 // added placeholder number for now

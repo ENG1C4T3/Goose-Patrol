@@ -2,6 +2,8 @@ package io.mapjhak.goosepatrol;
 
 import com.badlogic.gdx.Screen;
 
+import io.mapjhak.goosepatrol.managers.GameManager;
+
 
 /** First screen of the application. Displayed after the application is created. */
 public class FirstScreen implements Screen {

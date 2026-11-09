@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.entities;
 
 /*
 import com.badlogic.gdx.graphics.Pixmap;
@@ -6,12 +6,15 @@ import com.badlogic.gdx.graphics.Texture;
 */
 import com.badlogic.gdx.math.Vector2;
 
-public class Item extends Entity {
-    ItemData data;
-    boolean active = false;
-    float lifetime;
+import io.mapjhak.goosepatrol.components.ItemData;
+import io.mapjhak.goosepatrol.components.ItemType;
 
-    Item(ItemType type) {
+public class Item extends Entity {
+    public ItemData data;
+    public boolean active = false;
+    public float lifetime;
+
+    public Item(ItemType type) {
         super(
             // makeTexture(),
             ItemData.getFromType(type).texture,
@@ -25,7 +28,7 @@ public class Item extends Entity {
     }
 
     // creates item from projectile
-    Item(Projectile projectile) {
+    public Item(Projectile projectile) {
         super(
             projectile.getSprite().getTexture(),
             projectile.getCentre(),
@@ -52,12 +55,12 @@ public class Item extends Entity {
     }
     */
 
-    Projectile toProjectile(Student student, float speed) {
+    public Projectile toProjectile(Student student, float speed) {
         return new Projectile(this, speed, student);
     }
 
     @Override 
-    void tick(float dt) {
+    public void tick(float dt) {
         if (active) lifetime -= dt;
         
     }

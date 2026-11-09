@@ -1,4 +1,7 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.entities;
+
+import io.mapjhak.goosepatrol.components.ItemData;
+import io.mapjhak.goosepatrol.components.ItemType;
 
 // remove after item gets its own ItemType enum.
 
@@ -6,8 +9,8 @@ package io.mapjhak.goosepatrol;
 // in a given direction.
 
 public class Projectile extends Entity {
-    ItemData data;
-    float lifetime;
+    public ItemData data;
+    public float lifetime;
     float speed;
 
     Projectile(
@@ -41,12 +44,12 @@ public class Projectile extends Entity {
         setRotation(student.getRotation());
     }
 
-    boolean collidesWith(Entity entity) {
+    public boolean collidesWith(Entity entity) {
         return entity.collidesWith(this);
     }
 
     @Override
-    void tick(float dt) {
+    public void tick(float dt) {
         moveFacing(dt * speed);
         lifetime -= dt;
     }
