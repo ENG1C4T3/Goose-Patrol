@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.mapjhak.goosepatrol.Main;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 /** Top Level Screen class. Used so we don't need to implement the empty functions in all other screens
  * Extend this class for new game screens*/
