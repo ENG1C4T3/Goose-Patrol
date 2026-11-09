@@ -286,7 +286,7 @@ public class GooseManager {
     public void stopSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.stop(soundID);
-            soundInstanceIDs.removeRange(0, soundInstanceIDs.size);
+            soundInstanceIDs.removeRange(0, soundInstanceIDs.size - 1);
         }
     }
 
