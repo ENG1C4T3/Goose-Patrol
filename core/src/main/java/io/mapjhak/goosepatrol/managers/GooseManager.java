@@ -282,4 +282,7 @@ public class GooseManager {
                     break;
         }
     }
+
+    // updates the sounds played for each goose.
+    
 }
