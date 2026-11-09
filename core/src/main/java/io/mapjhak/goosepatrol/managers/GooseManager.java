@@ -276,8 +276,8 @@ public class GooseManager {
 
             SfxMusic.honk.setVolume(soundInstanceIDs.get(i),
             MathUtils.clamp(
-                100.0f / gooseDist,
-                1.0f, 0.0f)
+                5.0f / Math.max(gooseDist, 0.1f),
+                0.0f, 1.0f)
             );
         }
     }

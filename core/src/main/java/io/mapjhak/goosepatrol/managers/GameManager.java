@@ -78,7 +78,7 @@ public class GameManager {
 
     private boolean gameOver = false;
 
-    private boolean isRunning = false;
+    private boolean isRunning = true;
 
     public GameManager() {
         // add evets
@@ -133,7 +133,11 @@ public class GameManager {
 
     public void setRunning(boolean running) {isRunning = running;}
 
-    public void toggleRunning() {isRunning = !isRunning;}
+    public void toggleRunning() {
+        isRunning = !isRunning;
+        if (isRunning) resume();
+        else pause();
+    }
 
     //h: wave logic
     public int getWaveNumber() {
