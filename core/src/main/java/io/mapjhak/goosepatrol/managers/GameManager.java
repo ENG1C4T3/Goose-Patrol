@@ -28,7 +28,7 @@ import io.mapjhak.goosepatrol.entities.Student;
 
 public class GameManager {
 
-    //this removes those nasty oragne bars 
+    //this removes those nasty oragne bars
     public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     //old viewport code incase u wanna keep those bars
     //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
@@ -63,7 +63,7 @@ public class GameManager {
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(912.0f, 432.0f, 32.0f, 32.0f);
 
-    // hidden events messages 
+    // hidden events messages
     private final BitmapFont hudFont = new BitmapFont();
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
@@ -77,6 +77,8 @@ public class GameManager {
     private Array<Projectile> projectiles = new Array<>();
 
     private boolean gameOver = false;
+
+    private boolean isRunning = false;
 
     public GameManager() {
         // add evets
@@ -127,12 +129,18 @@ public class GameManager {
         return timeLimit - elapsedTime;
     }
 
+    public boolean isRunning() {return isRunning;}
+
+    public void setRunning(boolean running) {isRunning = running;}
+
+    public void toggleRunning() {isRunning = !isRunning;}
+
     //h: wave logic
     public int getWaveNumber() {
         return waveManager.getWaveNumber();
     }
 
-    //h: wave logic 
+    //h: wave logic
     public float getWaveRemainingTime() {
         return waveManager.getRemainingTime();
     }
@@ -156,7 +164,7 @@ public class GameManager {
         return hiddenEventManager.getTriggeredCount();
     }
 
-    // getter 
+    // getter
     public int getEventScore() {
         return hiddenEventManager.getScore();
     }
@@ -187,7 +195,7 @@ public class GameManager {
         float oldX = student.getCentre().x;
         float oldY = student.getCentre().y;
         student.tick(dt);
-        
+
         if (!gameMap.collidesWith(student.getCollision())) {
             float newX = student.getCentre().x;
             float newY = student.getCentre().y;
@@ -263,13 +271,13 @@ public class GameManager {
 
         waveManager.update(dt);
 
-        
+
         if (elapsedTime >= timeLimit || waveManager.isFinished()) {
             gameOver = true;
         }
 
         // play damage sound if student loses sanity
-    }  
+    }
 
     public void render() {
         ScreenUtils.clear(Color.ORANGE);

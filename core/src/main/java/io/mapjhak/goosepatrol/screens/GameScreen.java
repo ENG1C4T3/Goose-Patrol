@@ -23,14 +23,12 @@ public class GameScreen extends ScreenAdapter{
 
     public GameScreen(Main game){
         super(game);
-        isRunning = true;
         pauseMenu = new Group();
         gameManager = new GameManager();
     }
 
     public GameScreen(Main game, GameManager gameManager){
         super(game);
-        isRunning = false;
         pauseMenu = new Group();
         this.gameManager = gameManager;
     }
@@ -39,17 +37,19 @@ public class GameScreen extends ScreenAdapter{
     public void show() {
         super.show();
         gameManager.startGame();
-        if (isRunning) {
+        if (gameManager.isRunning()) {
             SfxMusic.gameMusic.play();
             SfxMusic.gameMusic.setVolume(0.3f);
             SfxMusic.gameMusic.setLooping(true);
         }
-        if (!isRunning) {
+
+            if (gameManager.isRunning()) {
             SfxMusic.gameMusic.play();
             SfxMusic.gameMusic.setVolume(0.3f);
             SfxMusic.gameMusic.setLooping(true);
             SfxMusic.gameMusic.pause();
         }
+
 
         timerLabel = new Label("Time: 05:00", skin);
         timerLabel.setPosition((float) Gdx.graphics.getWidth() /2, Gdx.graphics.getHeight()-50);
@@ -61,14 +61,12 @@ public class GameScreen extends ScreenAdapter{
         pauseButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                isRunning = !isRunning;
-                if (isRunning) {
+                gameManager.toggleRunning();
+                if (gameManager.isRunning()) {
                     SfxMusic.gameMusic.play();
-                    gameManager.resume();
                 }
                 else {
                     SfxMusic.gameMusic.pause();
-                    gameManager.pause();
                 }
             }
         });
@@ -127,9 +125,9 @@ public class GameScreen extends ScreenAdapter{
             @Override
             public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.ESCAPE) {
-                    isRunning = !isRunning;
+                    gameManager.toggleRunning();
                 }
-                if (isRunning) SfxMusic.gameMusic.play();
+                if (gameManager.isRunning()) SfxMusic.gameMusic.play();
                 else SfxMusic.gameMusic.pause();
                 return false;
             }
@@ -141,14 +139,14 @@ public class GameScreen extends ScreenAdapter{
     @Override
     public void render(float delta) {
         delta = Math.min(delta, 1f / 30f);
-        if (isRunning) {
+        if (gameManager.isRunning()) {
             gameManager.tick(delta);
             float elapsedTime = gameManager.getRemainingTime();
             int minutes = (int) elapsedTime/60;
             int seconds = (int) elapsedTime%60;
             timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
         }
-        pauseMenu.setVisible(!isRunning);
+        pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
         super.render(delta);
 
