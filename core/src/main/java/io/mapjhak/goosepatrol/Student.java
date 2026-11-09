@@ -183,7 +183,7 @@ public class Student extends Entity {
                 return true;
             }
         }
-        return true;
+        return false; // every slot is full
     }
 
     // returns null if there is no item at that index.
