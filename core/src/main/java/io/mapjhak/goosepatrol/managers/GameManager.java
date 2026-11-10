@@ -35,7 +35,7 @@ public class GameManager {
     //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
-    private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);
+    private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
 
     private final Student student = new Student(new Vector2(
         150.0f,
