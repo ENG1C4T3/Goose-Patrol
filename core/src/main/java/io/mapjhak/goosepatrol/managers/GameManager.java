@@ -346,6 +346,8 @@ public class GameManager {
         drawEventHud();
         drawInventory();
         drawSanityBar();
+
+        if (MapSettings.debugMode) drawDebug();
     }
 
         // sanity bar 
@@ -442,6 +444,10 @@ public class GameManager {
             }
 
         spriteBatch.end();
+    }
+
+    private void drawDebug() {
+
     }
 
     public void pause() {
