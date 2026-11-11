@@ -5,6 +5,6 @@ package io.mapjhak.goosepatrol.components;
 
 public enum ItemType {
     MISSING_ITEM,
-    ITEM_1,
+    SLICE_OF_BREAD,
     ITEM_2;
 }

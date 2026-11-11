@@ -52,9 +52,9 @@ public class Student extends Entity {
 
     private static final ItemType[] STARTING_ITEMS = {
         ItemType.ITEM_2,
-        ItemType.ITEM_1,
-        ItemType.ITEM_1,
-        ItemType.ITEM_1
+        ItemType.SLICE_OF_BREAD,
+        ItemType.SLICE_OF_BREAD,
+        ItemType.SLICE_OF_BREAD
     };
 
     // visuals

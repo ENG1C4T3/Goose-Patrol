@@ -1,5 +1,6 @@
 package io.mapjhak.goosepatrol.components;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 
 // ItemData is a class specifically for storing information about items and
@@ -60,9 +61,9 @@ public class ItemData {
     }
 
     public static ItemData item_1 = new ItemData(
-        new Texture("item1_test.png"),
-        "Item I",
-        ItemType.ITEM_1,
+        new Texture(Gdx.files.internal("bread-slice.png")),
+        "Slice of Bread",
+        ItemType.SLICE_OF_BREAD,
         0.0f,
         true,
         false,
@@ -108,7 +109,7 @@ public class ItemData {
 
     public static ItemData getFromType(ItemType type) {
         switch (type) {
-            case ITEM_1: return item_1;
+            case SLICE_OF_BREAD: return item_1;
             case ITEM_2: return item_2;
             default: return item_missing;
         }

@@ -65,7 +65,7 @@ public class HiddenEvent {
 
             // give bread icl i think we should have bread regen in inventory aswell
             for (int i = 0; i < BOSS_BREAD_GIVEN; i++) {
-                student.addItem(new Item(ItemType.ITEM_1));
+                student.addItem(new Item(ItemType.SLICE_OF_BREAD));
             }
 
             bossHealth = BOSS_HEALTH;
