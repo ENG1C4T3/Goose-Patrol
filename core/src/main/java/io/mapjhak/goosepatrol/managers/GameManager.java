@@ -286,11 +286,13 @@ public class GameManager {
 
         //debug stuff
         // cheetos code to skip waves
-        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N) && DebugManager.geeseRemoveKeyEnabled) {
             gooseManager.getGeese().clear();
         }
 
         waveManager.update(dt);
+
+        if (DebugManager.debugMode) DebugManager.enqueue_dt(dt);
 
 
         if (elapsedTime >= timeLimit || waveManager.isFinished()) {
@@ -350,7 +352,7 @@ public class GameManager {
         drawInventory();
         drawSanityBar();
 
-        if (DebugManager.debugMode) DebugManager.draw(this, hiddenEventManager);
+        if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager);
     }
 
         // sanity bar 

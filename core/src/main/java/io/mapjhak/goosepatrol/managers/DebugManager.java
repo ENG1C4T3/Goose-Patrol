@@ -12,7 +12,25 @@ import io.mapjhak.goosepatrol.entities.Goose;
 public class DebugManager {
     public static final boolean debugMode = true;
     public static final float speedFactor = 1.0f;
+    public static final boolean geeseRemoveKeyEnabled = true;
+
     private static final ShapeRenderer renderer = new ShapeRenderer();
+
+    private static final float[] dt_queue = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+
+    private static final float dt_queue_max() {
+        float dt_max = -1.0f;
+        for (float dt : dt_queue) if (dt_max < dt) dt_max = dt;
+
+        return dt_max;
+    }
+
+    private  static final float dt_queue_avg() {
+        float dt_avg = 0.0f;
+        for (float dt : dt_queue) dt_avg += dt * 0.1f;
+
+        return dt_avg;
+    }
 
     private static final void drawCircle(Circle circle) {
         for (int i = 0; i < 4; i++) {
@@ -37,7 +55,15 @@ public class DebugManager {
 
     }
 
-    public static final void draw(GameManager game, HiddenEventManager hiddenEventManager) {
+    public static final void enqueue_dt(float dt) {
+        for (int i = 0; i < dt_queue.length - 1; i++) {
+            dt_queue[i + 1] = dt_queue[i];
+        }
+
+        dt_queue[0] = dt;
+    }
+
+    public static final void tick(GameManager game, HiddenEventManager hiddenEventManager) {
         renderer.begin(ShapeType.Line);
         renderer.setProjectionMatrix(game.viewport.getCamera().combined);
         // 1. draw collision circles for geese
@@ -61,5 +87,9 @@ public class DebugManager {
         }
 
         renderer.end();
+
+        System.out.println("DEBUG: FPS data");
+        System.out.println("AVG: " + 1.0f / dt_queue_avg());
+        System.out.println("LOW: " + 1.0f / dt_queue_max());
     }
 }
