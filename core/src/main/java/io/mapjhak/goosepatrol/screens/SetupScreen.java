@@ -2,14 +2,18 @@ package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.mapjhak.goosepatrol.Main;
 
 public class SetupScreen extends ScreenAdapter{
     Group difficultyMenu;
+    private Texture tutorialTexture;
+    private Image tutorialImage;
 
     public SetupScreen(final Main game) {
         super(game);
@@ -19,6 +23,8 @@ public class SetupScreen extends ScreenAdapter{
     @Override
     public void show() {
         super.show();
+
+        tutorialTexture = new Texture(Gdx.files.internal("intro-screen-krita.png"));
 
         TextButton playButton = new TextButton("Play", skin);
         playButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -72,6 +78,11 @@ public class SetupScreen extends ScreenAdapter{
             stage.getHeight()/2f
         );
         stage.addActor(difficultyMenu);
+
+        tutorialImage = new Image(tutorialTexture);
+        tutorialImage.setPosition(200.0f, 520.0f);
+        tutorialImage.setScale(2.0f);
+        stage.addActor(tutorialImage);
     }
 
     @Override
@@ -79,5 +90,13 @@ public class SetupScreen extends ScreenAdapter{
         Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         super.render(delta);
+        
+        
+    }
+
+    @Override
+    public void dispose() {
+        tutorialTexture.dispose();
+        super.dispose();
     }
 }
