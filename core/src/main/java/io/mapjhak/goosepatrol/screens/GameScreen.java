@@ -138,6 +138,12 @@ public class GameScreen extends ScreenAdapter{
 
     @Override
     public void render(float delta) {
+
+        if (gameManager.gameOver()) {
+            game.setScreen(new EndScreen(game));
+            SfxMusic.gameMusic.pause();
+        }
+
         delta = Math.min(delta, 1f / 30f);
         if (gameManager.isRunning()) {
             gameManager.tick(delta);
@@ -148,7 +154,7 @@ public class GameScreen extends ScreenAdapter{
         }
         pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
-        // bringing back the UI after game is renderd
+        // bringing back the UI after game is rendered
         stage.getViewport().apply();
         super.render(delta);
 

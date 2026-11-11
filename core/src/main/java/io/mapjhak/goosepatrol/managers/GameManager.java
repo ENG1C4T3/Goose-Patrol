@@ -14,7 +14,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import io.mapjhak.goosepatrol.components.GameMap;
@@ -76,7 +75,7 @@ public class GameManager {
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
     private final OrthographicCamera hudCamera = new OrthographicCamera();
-    
+
 
     // Tracks gameplay time
     private float elapsedTime = 0f;
@@ -290,11 +289,11 @@ public class GameManager {
         waveManager.update(dt);
 
 
-        if (elapsedTime >= timeLimit || waveManager.isFinished()) {
+        if (elapsedTime >= timeLimit || waveManager.isFinished() || student.getSanity() == 0) {
             gameOver = true;
         }
 
-        // play damage sound if student loses sanity
+        // todo: play damage sound if student loses sanity
     }
 
     public void render() {
@@ -348,7 +347,7 @@ public class GameManager {
         drawSanityBar();
     }
 
-        // sanity bar 
+        // sanity bar
     private void drawSanityBar() {
         float screenW = Gdx.graphics.getWidth();
         float screenH = Gdx.graphics.getHeight();
@@ -373,7 +372,7 @@ public class GameManager {
         } else {
             shape.setColor(Color.GREEN);
         }
-        shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
+        shape.rect(barX, barY, barWidth * sanityRatio, barHeight); //
         shape.end();
     }
 
