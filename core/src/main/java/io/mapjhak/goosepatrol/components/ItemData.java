@@ -71,7 +71,7 @@ public class ItemData {
         5.0f,
         20.0f,
         0.0f,
-        120.0f,
+        80.0f,
         0.0f
     );
 
@@ -80,14 +80,14 @@ public class ItemData {
         "Item II",
         ItemType.ITEM_2,
         100.0f,
-        false,
         true,
+        false,
+        0.3f,
+        5.0f,
+        5.0f,
         0.0f,
-        10.0f,
-        10.0f,
-        10.0f,
         0.0f,
-        10.0f
+        100.0f
     );
 
     // missing item. this is returned by ItemData.getFromType
