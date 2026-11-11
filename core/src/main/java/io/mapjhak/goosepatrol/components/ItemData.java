@@ -78,7 +78,7 @@ public class ItemData {
     public static ItemData rubberChicken = new ItemData(
         new Texture(Gdx.files.internal("rubber-chicken.png")),
         "Rubber Chicken",
-        ItemType.ITEM_2,
+        ItemType.RUBBER_CHICKEN,
         100.0f,
         true,
         false,
@@ -110,7 +110,7 @@ public class ItemData {
     public static ItemData getFromType(ItemType type) {
         switch (type) {
             case SLICE_OF_BREAD: return sliceOfBread;
-            case ITEM_2: return rubberChicken;
+            case RUBBER_CHICKEN: return rubberChicken;
             default: return missingItem;
         }
     }
