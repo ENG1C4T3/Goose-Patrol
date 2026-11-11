@@ -10,6 +10,4 @@ public class MapSettings {
             return "finalmap5.tmx";
         }
     }
-
-    public static final boolean debugMode = true;
 }

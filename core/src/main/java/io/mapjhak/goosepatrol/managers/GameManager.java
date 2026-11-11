@@ -40,6 +40,7 @@ public class GameManager {
     //old viewport code incase u wanna keep those bars
     //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
+    private final ShapeRenderer shapeRenderer = new ShapeRenderer();
 
     // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
     private final GameMap gameMap = new GameMap(MapSettings.getMapFile(), spriteBatch);
@@ -199,6 +200,8 @@ public class GameManager {
 
 
     public void tick(float dt) {
+        dt = dt * DebugManager.speedFactor;
+
         if (elapsedTime < timeLimit) {
             elapsedTime += dt;
 
@@ -218,6 +221,7 @@ public class GameManager {
             float newX = student.getCentre().x;
             float newY = student.getCentre().y;
             student.setCentre(new Vector2(newX, oldY));
+
             if (!gameMap.collidesWith(student.getCollision())) {
                 student.setCentre(new Vector2(oldX, newY));
                 if (!gameMap.collidesWith(student.getCollision())) {
@@ -347,7 +351,7 @@ public class GameManager {
         drawInventory();
         drawSanityBar();
 
-        if (MapSettings.debugMode) drawDebug();
+        if (DebugManager.debugMode) DebugManager.draw(this);
     }
 
         // sanity bar 
@@ -444,10 +448,6 @@ public class GameManager {
             }
 
         spriteBatch.end();
-    }
-
-    private void drawDebug() {
-
     }
 
     public void pause() {

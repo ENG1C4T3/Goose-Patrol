@@ -110,9 +110,6 @@ public class Entity {
         return
         collision.overlaps(
             otherEntity.collision
-        ) ||
-        collision.contains(
-            otherEntity.collision
         );
     }
 

@@ -354,7 +354,7 @@ public class Student extends Entity {
 
     // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
     private static float hitboxRadius(Texture texture) {
-        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
     }
 
 }
