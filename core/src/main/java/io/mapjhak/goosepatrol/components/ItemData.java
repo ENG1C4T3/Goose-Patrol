@@ -76,7 +76,7 @@ public class ItemData {
     );
 
     public static ItemData item_2 = new ItemData(
-        new Texture("item2_test.png"),
+        new Texture(Gdx.files.internal("item2_test.png")),
         "Item II",
         ItemType.ITEM_2,
         100.0f,
@@ -93,7 +93,7 @@ public class ItemData {
     // missing item. this is returned by ItemData.getFromType
     // if it can't find the given item type.
     public static ItemData item_missing = new ItemData(
-        new Texture("item_missing.png"),
+        new Texture(Gdx.files.internal("item_missing.png")),
         "MISSING ITEM",
         ItemType.MISSING_ITEM,
         -1.0f,
