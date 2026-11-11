@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 
 import io.mapjhak.goosepatrol.components.HiddenEvent;
 import io.mapjhak.goosepatrol.entities.Goose;
@@ -50,7 +51,7 @@ public class DebugManager {
         for (int i = 0; i < 4; i++) {
             int x = i % 2;
             int y = i / 2;
-            renderer.rect(rectangle.x + x, rectangle.y + y ,rectangle.width, rectangle.height);
+            renderer.rect(rectangle.x + x / 2.0f, rectangle.y + y / 2.0f ,rectangle.width, rectangle.height);
         }
 
     }
@@ -63,7 +64,11 @@ public class DebugManager {
         dt_queue[0] = dt;
     }
 
-    public static final void tick(GameManager game, HiddenEventManager hiddenEventManager) {
+    public static final void tick(
+        GameManager game,
+        HiddenEventManager hiddenEventManager,
+        Array<Rectangle> gameWalls
+    ) {
         renderer.begin(ShapeType.Line);
         renderer.setProjectionMatrix(game.viewport.getCamera().combined);
         // 1. draw collision circles for geese
@@ -83,7 +88,12 @@ public class DebugManager {
         renderer.setColor(0.0f, 1.0f, 0.5f, 1.0f);
         for (HiddenEvent hiddenEvent : hiddenEventManager.getHiddenEvents()) {
             drawRect(hiddenEvent.getTriggerArea());
-            
+        }
+
+        renderer.setColor(Color.BLACK);
+        // 4. render map collisions
+        for (Rectangle gameWall : gameWalls) {
+            drawRect(gameWall);
         }
 
         renderer.end();

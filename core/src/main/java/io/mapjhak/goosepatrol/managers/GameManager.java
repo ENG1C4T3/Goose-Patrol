@@ -352,7 +352,7 @@ public class GameManager {
         drawInventory();
         drawSanityBar();
 
-        if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager);
+        if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
 
         // sanity bar 
