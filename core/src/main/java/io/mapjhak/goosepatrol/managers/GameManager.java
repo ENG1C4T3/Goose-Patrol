@@ -64,8 +64,6 @@ public class GameManager {
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(912.0f, 432.0f, 32.0f, 32.0f);
 
-    private static final Viewport inventoryViewport = new FitViewport(1200, 900);
-
     // hidden events messages
     private final BitmapFont hudFont = new BitmapFont();
     private final GlyphLayout hudLayout = new GlyphLayout();
