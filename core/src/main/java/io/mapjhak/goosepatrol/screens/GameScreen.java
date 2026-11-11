@@ -56,8 +56,8 @@ public class GameScreen extends ScreenAdapter{
         stage.addActor(timerLabel);
 
         TextButton pauseButton = new TextButton("||", skin);
-        pauseButton.setSize(25, 25);
-        pauseButton.setPosition(stage.getWidth()-50, stage.getHeight()-50);
+        pauseButton.setSize(40, 40);
+        pauseButton.setPosition(stage.getWidth()-65, stage.getHeight()-65);
         pauseButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
