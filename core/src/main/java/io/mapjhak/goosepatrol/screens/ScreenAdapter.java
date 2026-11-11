@@ -2,6 +2,7 @@ package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -33,6 +34,8 @@ public class ScreenAdapter implements Screen {
         stage = new Stage(new FitViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
         skin = new Skin(Gdx.files.internal("default_ui/uiskin.json"));
+        // smooths the font when the window is stretched bigger, otherwise the edges go jagged
+        skin.getFont("default-font").getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
     }
 
     @Override

@@ -71,7 +71,7 @@ public class GameManager {
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(912.0f, 432.0f, 32.0f, 32.0f);
 
     // hidden events messages
-    private final BitmapFont hudFont = new BitmapFont();
+    private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("default_ui/lilita-hud.fnt"));
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
@@ -95,7 +95,6 @@ public class GameManager {
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BOSS_GOOSE_AREA), HiddenEvent.EventType.BOSS_GOOSE));
 
-        hudFont.getData().setScale(1.5f);
     }
 
     public void startGame() {
@@ -103,6 +102,11 @@ public class GameManager {
         itemsUsed = 0;
 
         waveManager.start();
+
+        // geese start honking as soon as they spawn, so quiet them if the game is still paused
+        if (!isRunning) {
+            pause();
+        }
     }
 
     public void createGroundItem(ItemType type, Vector2 position) {
@@ -316,6 +320,11 @@ public class GameManager {
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
 
+            // 0. draw items on the ground
+            for (Item item : groundItems) {
+                item.draw(spriteBatch);
+            }
+
             // 1. draw student
             student.draw(spriteBatch);
 
@@ -401,7 +410,8 @@ public class GameManager {
     private void drawEventHud() {
         String message = hiddenEventManager.getMessage();
         String bossStatus = hiddenEventManager.getBossStatus();
-        if (message.isEmpty() && bossStatus.isEmpty()) return;
+        String waveMessage = waveManager.getMessage();
+        if (message.isEmpty() && bossStatus.isEmpty() && waveMessage.isEmpty()) return;
 
         float screenW = Gdx.graphics.getWidth();
         float screenH = Gdx.graphics.getHeight();
@@ -413,6 +423,12 @@ public class GameManager {
         spriteBatch.begin();
 
             float y = screenH - 70.0f;
+
+            if (!waveMessage.isEmpty()) {
+                hudLayout.setText(hudFont, waveMessage);
+                hudFont.draw(spriteBatch, hudLayout, (screenW - hudLayout.width) / 2.0f, y);
+                y -= hudLayout.height + 12.0f;
+            }
 
             if (!message.isEmpty()) {
                 hudLayout.setText(hudFont, message);

@@ -34,6 +34,7 @@ public class Goose extends Entity {
     private static final float DIGEST_DURATION = 4.0f; // ignores food for this long after eating
     private static final float FLEE_DURATION = 3.0f;
     private static final float LEAVE_DURATION = 3.0f;
+    private static final float EAT_DURATION = 3.0f;
     // hitbox radius compared to the sprite size, same as the student
     private static final float HITBOX_SCALE = 0.35f;
 
@@ -44,6 +45,7 @@ public class Goose extends Entity {
 
     private float digestTimer = 0.0f;
     private float stateTimer = 0.0f; // counts down while FLEEING or LEAVING
+    private float eatTimer = 0.0f;
 
     private final Vector2 foodPosition = new Vector2();
     private final Vector2 scarePosition = new Vector2();
@@ -79,12 +81,23 @@ public class Goose extends Entity {
     }
 
 
-    // call this when the goose touches food. returns true if ate it,
-    // so the caller knows the food should be removed
-    public boolean feed() {
-        boolean wantsFood = (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
+    public boolean wantsFood() {
+        return (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
+    }
 
-        if (!wantsFood) {
+    // idk if this is best practise but i call this every frame 
+    // the goose is touching food it wants instead of tick()
+    public boolean eat(float dt) {
+        eatTimer += dt;
+        if (eatTimer < EAT_DURATION) {
+            return false;
+        }
+        return feed();
+    }
+
+    // removes the food
+    public boolean feed() {
+        if (!wantsFood()) {
             return false;
         }
 
@@ -150,6 +163,9 @@ public class Goose extends Entity {
         if (isDispersed()) {
             return; // already gone, waiting to be removed
         }
+
+        // tracks the goose eating time
+        eatTimer = 0.0f;
 
         if (digestTimer > 0.0f) {
             digestTimer = Math.max(0.0f, digestTimer - dt);
