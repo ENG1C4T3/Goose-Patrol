@@ -1,5 +1,7 @@
 package io.mapjhak.goosepatrol.managers;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -27,7 +29,7 @@ public class GooseManager {
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
     private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
-    private static final String TEXTURE_PATH = "goose.png";
+    private static final FileHandle TEXTURE_PATH = Gdx.files.internal("goose.png");
 
     private final Array<Goose> geese = new Array<>();
     private final Texture gooseTexture;
