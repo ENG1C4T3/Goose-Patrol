@@ -27,10 +27,10 @@ public class SetupScreen extends ScreenAdapter{
         tutorialTexture = new Texture(Gdx.files.internal("intro-screen-krita.png"));
 
         TextButton playButton = new TextButton("Play", skin);
-        playButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        playButton.setSize(BUTTON_WIDTH * 1.5f, BUTTON_HEIGHT * 1.5f);
         playButton.setPosition(
-            (stage.getWidth() - BUTTON_WIDTH) / 2f,
-            (stage.getHeight() - BUTTON_HEIGHT)/ 2f - 100
+            (stage.getWidth() - BUTTON_WIDTH * 1.5f) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT * 1.5f)/ 2f - 300
         );
         playButton.addListener(new ClickListener() {
             @Override
@@ -75,7 +75,7 @@ public class SetupScreen extends ScreenAdapter{
 
         difficultyMenu.setPosition(
             stage.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
-            stage.getHeight()/2f
+            stage.getHeight()/2f - 60.0f
         );
         stage.addActor(difficultyMenu);
 
