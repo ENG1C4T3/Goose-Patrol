@@ -51,7 +51,7 @@ public class Student extends Entity {
     private static final float THROW_SPEED = 100.0f;
 
     private static final ItemType[] STARTING_ITEMS = {
-        ItemType.ITEM_2,
+        ItemType.RUBBER_CHICKEN,
         ItemType.SLICE_OF_BREAD,
         ItemType.SLICE_OF_BREAD,
         ItemType.SLICE_OF_BREAD
