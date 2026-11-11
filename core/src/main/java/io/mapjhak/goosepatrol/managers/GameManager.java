@@ -79,7 +79,7 @@ public class GameManager {
 
     private boolean gameOver = false;
 
-    private boolean isRunning = true;
+    private boolean isRunning = false;
 
     public GameManager() {
         // add evets
@@ -324,7 +324,7 @@ public class GameManager {
                 projectile.draw(spriteBatch);
             }
         spriteBatch.end();
-        
+
         drawEventHud();
         drawInventory();
     }
