@@ -67,7 +67,7 @@ public class GameManager {
     private static final Viewport inventoryViewport = new FitViewport(1200, 900);
 
     // hidden events messages
-    private final BitmapFont hudFont = new BitmapFont();
+    private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("default_ui/lilita-hud.fnt"));
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
 
@@ -88,7 +88,6 @@ public class GameManager {
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BOSS_GOOSE_AREA), HiddenEvent.EventType.BOSS_GOOSE));
 
-        hudFont.getData().setScale(1.5f);
     }
 
     public void startGame() {
@@ -96,6 +95,11 @@ public class GameManager {
         itemsUsed = 0;
 
         waveManager.start();
+
+        // geese start honking as soon as they spawn, so quiet them if the game is still paused
+        if (!isRunning) {
+            pause();
+        }
     }
 
     public void createGroundItem(ItemType type, Vector2 position) {
@@ -364,7 +368,8 @@ public class GameManager {
     private void drawEventHud() {
         String message = hiddenEventManager.getMessage();
         String bossStatus = hiddenEventManager.getBossStatus();
-        if (message.isEmpty() && bossStatus.isEmpty()) return;
+        String waveMessage = waveManager.getMessage();
+        if (message.isEmpty() && bossStatus.isEmpty() && waveMessage.isEmpty()) return;
 
         float screenW = Gdx.graphics.getWidth();
         float screenH = Gdx.graphics.getHeight();
@@ -376,6 +381,12 @@ public class GameManager {
         spriteBatch.begin();
 
             float y = screenH - 70.0f;
+
+            if (!waveMessage.isEmpty()) {
+                hudLayout.setText(hudFont, waveMessage);
+                hudFont.draw(spriteBatch, hudLayout, (screenW - hudLayout.width) / 2.0f, y);
+                y -= hudLayout.height + 12.0f;
+            }
 
             if (!message.isEmpty()) {
                 hudLayout.setText(hudFont, message);

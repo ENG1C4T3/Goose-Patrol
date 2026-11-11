@@ -14,6 +14,15 @@ public class WaveManager {
     private float timePassed = 0f;
     private boolean gameFinished = false;
 
+    // countdown shown after clearing a wave, and how long "Incoming!" stays up
+    private static final float COMPLETED_COUNTDOWN = 10f;
+    private static final float INCOMING_DURATION = 3f;
+
+    private boolean waveCleared = false;
+    private String message = "";
+    private float messageTimer = 0f;
+    private boolean showCountdown = false;
+
 
     public WaveManager(GooseManager gooseManager) {
         this.gooseManager = gooseManager;
@@ -39,9 +48,24 @@ public class WaveManager {
         }
 
         timePassed += dt;
+        messageTimer -= dt;
 
-        // wait until all geese are gone or timer runs out
-        if (!gooseManager.isClear() && timePassed < WAVE_DURATION) {
+        // all geese gone before the next wave is due
+        if (!waveCleared && gooseManager.isClear()) {
+            // cap @ 5
+            if (currentWave == waves.length - 1) {
+                gameFinished = true;
+                return;
+            }
+
+            waveCleared = true;
+            message = "Wave " + getWaveNumber() + " Completed!";
+            messageTimer = COMPLETED_COUNTDOWN;
+            showCountdown = true;
+        }
+
+        // next wave only ever starts on schedule, cleared or not
+        if (timePassed < WAVE_DURATION) {
             return;
         }
 
@@ -53,9 +77,26 @@ public class WaveManager {
 
         // go to next wave
         currentWave++;
-        timePassed = 0f;
+        timePassed -= WAVE_DURATION; // keeps waves lined up with the main timer
+        waveCleared = false;
+        message = "Wave " + getWaveNumber() + " Incoming!";
+        messageTimer = INCOMING_DURATION;
+        showCountdown = false;
         System.out.println("Current wave: " + getWaveNumber()); // debug
         gooseManager.spawnWave(waves[currentWave]);
+    }
+
+    // wave text for the hud, empty when theres nothing to show
+    public String getMessage() {
+        if (messageTimer <= 0f) {
+            return "";
+        }
+
+        if (showCountdown) {
+            return message + " " + (int) Math.ceil(messageTimer);
+        }
+
+        return message;
     }
 
     // ++
