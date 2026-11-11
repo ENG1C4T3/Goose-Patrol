@@ -40,7 +40,6 @@ public class GameManager {
     //old viewport code incase u wanna keep those bars
     //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
-    private final ShapeRenderer shapeRenderer = new ShapeRenderer();
 
     // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
     private final GameMap gameMap = new GameMap(MapSettings.getMapFile(), spriteBatch);
@@ -351,7 +350,7 @@ public class GameManager {
         drawInventory();
         drawSanityBar();
 
-        if (DebugManager.debugMode) DebugManager.draw(this);
+        if (DebugManager.debugMode) DebugManager.draw(this, hiddenEventManager);
     }
 
         // sanity bar 

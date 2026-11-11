@@ -1,6 +1,7 @@
 package io.mapjhak.goosepatrol.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 import io.mapjhak.goosepatrol.components.HiddenEvent;
@@ -27,6 +28,10 @@ public class HiddenEventManager {
     // adds an event to the manager
     public void addEvent(HiddenEvent event) {
         events.add(event);
+    }
+
+    public Array<HiddenEvent> getHiddenEvents() {
+        return events;
     }
 
     // check if the player can trigger an event then ++ count
