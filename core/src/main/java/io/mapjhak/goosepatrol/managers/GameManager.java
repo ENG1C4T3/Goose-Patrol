@@ -26,6 +26,12 @@ import io.mapjhak.goosepatrol.entities.Goose;
 import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
+import io.mapjhak.goosepatrol.components.MapSettings;
+
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+
+
 
 public class GameManager {
 
@@ -35,8 +41,8 @@ public class GameManager {
     //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
-    private final GameMap gameMap = new GameMap("un3-2.tmx", spriteBatch);
-
+    // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
+    private final GameMap gameMap = new GameMap(MapSettings.getMapFile(), spriteBatch);
     private final Student student = new Student(new Vector2(
         150.0f,
         200.0f
@@ -68,6 +74,9 @@ public class GameManager {
     private final BitmapFont hudFont = new BitmapFont();
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
+    private final ShapeRenderer shape = new ShapeRenderer();
+    private final OrthographicCamera hudCamera = new OrthographicCamera();
+    
 
     // Tracks gameplay time
     private float elapsedTime = 0f;
@@ -327,6 +336,36 @@ public class GameManager {
 
         drawEventHud();
         drawInventory();
+        drawSanityBar();
+    }
+
+        // sanity bar 
+    private void drawSanityBar() {
+        float screenW = Gdx.graphics.getWidth();
+        float screenH = Gdx.graphics.getHeight();
+        Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
+        hudCamera.setToOrtho(false, screenW, screenH);
+        hudCamera.update();
+    // sanity bar pos (used shape rendering )
+        float barX = 20.0f;
+        float barY = 120.0f;
+        float barWidth = 200.0f;
+        float barHeight = 20.0f;
+        float sanityRatio = student.getSanity() / student.getMaxSanity() ;
+
+        shape.setProjectionMatrix(hudCamera.combined) ;
+        shape.begin(ShapeType.Line);
+        shape.setColor(Color.WHITE);
+        shape.rect(barX, barY, barWidth, barHeight);
+        shape.end();
+        shape.begin(ShapeType.Filled);
+        if (student.isFlustered()) {
+            shape.setColor(Color.RED);
+        } else {
+            shape.setColor(Color.GREEN);
+        }
+        shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
+        shape.end();
     }
 
     // draws the inventory on the screen
@@ -404,5 +443,6 @@ public class GameManager {
     public void dispose() {
         hiddenEventManager.dispose();
         hudFont.dispose();
+        shape.dispose();
     }
 }

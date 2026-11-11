@@ -10,6 +10,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.mapjhak.goosepatrol.Main;
 
+import io.mapjhak.goosepatrol.components.MapSettings;
+
 public class SetupScreen extends ScreenAdapter{
     Group difficultyMenu;
     private Texture tutorialTexture;
@@ -40,6 +42,35 @@ public class SetupScreen extends ScreenAdapter{
         });
         stage.addActor(playButton);
 
+        final TextButton lightDarkButton = new TextButton("Day ☀️", skin);
+        lightDarkButton.setSize(BUTTON_WIDTH,BUTTON_HEIGHT);
+        lightDarkButton.setPosition(
+
+            (stage.getWidth() - BUTTON_WIDTH) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT) / 2f - 100 - BUTTON_HEIGHT - 20
+
+        );
+
+        if (MapSettings.nightMode) {
+
+            lightDarkButton.setText("Night 🌙") ;
+        }
+
+        lightDarkButton.addListener(new ClickListener() {
+            @Override 
+            public void clicked(InputEvent event,float x , float y) {
+                if (MapSettings.nightMode) {
+                    MapSettings.nightMode=false;
+                    lightDarkButton.setText("Day");
+
+                }else{
+                    MapSettings.nightMode = true;
+                    lightDarkButton.setText("Night");
+                }
+            }
+            
+        });
+        stage.addActor(lightDarkButton);
         TextButton beginnerButton = new TextButton("Beginner", skin);
         beginnerButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         beginnerButton.setPosition(0, 0);
