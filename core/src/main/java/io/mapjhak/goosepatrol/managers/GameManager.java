@@ -309,6 +309,11 @@ public class GameManager {
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
 
+            // 0. draw items on the ground
+            for (Item item : groundItems) {
+                item.draw(spriteBatch);
+            }
+
             // 1. draw student
             student.draw(spriteBatch);
 

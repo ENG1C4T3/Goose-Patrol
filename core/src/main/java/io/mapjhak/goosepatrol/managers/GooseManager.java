@@ -73,11 +73,15 @@ public class GooseManager {
         for (int i = geese.size - 1; i >= 0; i--) {
             Goose goose = geese.get(i);
 
+            boolean eating = false;
             if (groundItems != null) {
-                reactToItems(goose, groundItems);
+                eating = reactToItems(goose, groundItems, dt);
             }
 
-            goose.tick(dt);
+            // check if goose eat if not just make it move again
+            if (!eating) {
+                goose.tick(dt);
+            }
 
             if (!goose.isHarmless() && goose.collidesWith(student)) {
                 if (student.onGooseContact()) {
@@ -172,7 +176,8 @@ public class GooseManager {
     }
     // one goose checks the items on the ground, in this order:
     // scary items first then food nearby then eating
-    private void reactToItems(Goose goose, Array<Item> groundItems) {
+    // changed to bool cuz it needs to retrun if th gooose it eating
+    private boolean reactToItems(Goose goose, Array<Item> groundItems, float dt) {
         Item scary = findNearestInRange(goose, groundItems, true);
         if (scary != null) {
             goose.scareFrom(scary.getCentre());
@@ -183,7 +188,7 @@ public class GooseManager {
             }
         }
 
-        tryToEat(goose, groundItems);
+        return tryToEat(goose, groundItems, dt);
     }
 
     // finds the nearest active item that has the goose inside its scare radius or its attraction radius returns null if there is none
@@ -212,22 +217,36 @@ public class GooseManager {
         return nearest;
     }
 
-    // if the goose touches food and wants it, the food is eaten and removed
-    // a goose eats at most one piece of food per frame
-    private void tryToEat(Goose goose, Array<Item> groundItems) {
+    // if the goose touches food and wants it. it will stand still until the food is gone
+    // a goose eats at most one piece of food at a time
+    // returns true while the goose is eating
+    private boolean tryToEat(Goose goose, Array<Item> groundItems, float dt) {
         for (int i = 0; i < groundItems.size; i++) {
             Item item = groundItems.get(i);
             if (!isFood(item) || !goose.collidesWith(item)) {
                 continue;
             }
 
-            // feed() says no if the goose is digesting, fleeing or leaving
-            if (goose.feed()) {
+            if (!goose.wantsFood()) {
+                return false;
+            }
+
+            // eat() says yes once the goose has finished the food
+            if (goose.eat(dt)) {
+                // the other geese stood at this food get fed too, feed() ignores the ones that dont want it
+                // we can remove this if u dont wanna have this feature i just thought it would make the game wayy 
+                // more easier cuz rn it is super hard to get em out
+                for (int j = 0; j < geese.size; j++) {
+                    if (geese.get(j).collidesWith(item)) {
+                        geese.get(j).feed();
+                    }
+                }
                 groundItems.removeIndex(i); // geese walking to food may have lsot their target. they forgot it and pick the nearest food again next time they're checked
                 forgetFoodForAll();
             }
-            return;
+            return true;
         }
+        return false;
     }
 
     // only active items count, not pickups lying on the map
