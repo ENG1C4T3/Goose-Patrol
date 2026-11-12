@@ -2,7 +2,7 @@ package io.mapjhak.goosepatrol.entities;
 
 // Student Class, implements the controllable protagonist of the game.
 
-// The student class is the player character. 
+// The student class is the player character.
 // It stores the inventory, the sanity bar, handles movement, aiming and item use.
 // It does not read the keyboard or mouse itself,
 // StudentController does it, so this class stays easy to test and reuse.
@@ -16,26 +16,32 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
+import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 
 // Movement
 
-public class Student extends Entity { 
+public class Student extends Entity {
 
     // pixels per second at full sanity
     private static final float BASE_SPEED = 150.0f;
 
-    // speed multiplayer at zero sanity
+    // speed multiplier at zero sanity
     private static final float MIN_SPEED_FACTOR = 0.6f;
+
+    private static final float FRICTION = 0.95f;
+
+    private static final float ACCELERATION_RATE = 10f;
+    private static final float DECCELERATION_RATE = 25f;
 
     // sanity(no health bar)
     private static final float MAX_SANITY = 100.0f;
 
     // below this the student is "flustered"
     private static final float FLUSTERED_THRESHOLD = 30.0f;
-    
-    // short safe windows afrer a goose bumps into the student
+
+    // short safe windows after a goose bumps into the student
     private static final float GOOSE_CONTACT_SANITY_LOSS = 5.0f;
 
     // seconds
@@ -72,6 +78,7 @@ public class Student extends Entity {
     private float sanity = MAX_SANITY;
     private float startledTimer = 0.0f;
 
+    private Vector2 moveVelocity = new Vector2();
     private final Vector2 moveDirection = new Vector2();
     private Rectangle movementBounds = null;
 
@@ -109,7 +116,7 @@ public class Student extends Entity {
     }
 
 
-    // turnsthe student towards a point in world corrdinates.
+    // turns the student towards a point in world coordinates.
     // rotation is in radians, 0 = right, counter-clockwise like libGDX.
     public void aimAt(Vector2 aim) {
         // the cursor is exactly on the student so keep the old aim.
@@ -253,7 +260,7 @@ public class Student extends Entity {
         removeItem(selectedSlot);
         itemsUsed++;
         SfxMusic.itemThrow.play(0.3f);
-        return projectile; 
+        return projectile;
     }
 
 
@@ -274,18 +281,22 @@ public class Student extends Entity {
 
 
     // tick for the Student class. moves the student and updates to look.
-    @Override 
+    @Override
     public void tick(float dt) {
         if (startledTimer > 0.0f) {
             startledTimer = Math.max(0.0f, startledTimer - dt);
         }
 
-        float step = getCurrentSpeed() * dt;
+        Vector2 targetVelocity = new Vector2(moveDirection).scl(getCurrentSpeed());
+
+        float frictionRate = moveDirection.isZero() ? DECCELERATION_RATE : ACCELERATION_RATE;
+
+        moveVelocity.lerp(targetVelocity, Math.min(1.0f, frictionRate*dt));
 
         // usually the convention is to use Vector2 for positions
         // But in this case the code is much cleaner by just using two floats.
-        float newX = getCentre().x + moveDirection.x * step;
-        float newY = getCentre().y + moveDirection.y * step;
+        float newX = getCentre().x + moveVelocity.x * dt;
+        float newY = getCentre().y + moveVelocity.y * dt;
 
         if (movementBounds != null) {
             // clamp with the radius so the whole hitbox stays inside.
