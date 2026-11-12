@@ -69,6 +69,9 @@ public class Student extends Entity {
     private int selectedSlot = 0;
     private int itemsUsed = 0;
 
+    // how much times each item type is used
+    private final int[] itemsUsedByType = new int[ItemType.values().length];
+
     private float sanity = MAX_SANITY;
     private float startledTimer = 0.0f;
 
@@ -236,6 +239,11 @@ public class Student extends Entity {
         return itemsUsed;
     }
 
+    // this one is used for the end screen
+    public int getItemsUsed(ItemType type) {
+        return itemsUsedByType[type.ordinal()];
+    }
+
     // throws the selected item in the aim direction.
     // returns the new Projectile or null if the item cannot be thrown.
     public Projectile throwSelectedItem() {
@@ -252,6 +260,7 @@ public class Student extends Entity {
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
         removeItem(selectedSlot);
         itemsUsed++;
+        itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.itemThrow.play(0.3f);
         return projectile;
     }
@@ -268,6 +277,7 @@ public class Student extends Entity {
         changeSanity(item.data.sanityGain);
         removeItem(selectedSlot);
         itemsUsed++;
+        itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.studentConsume.play(0.5f);
         return true;
     }

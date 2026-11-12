@@ -140,7 +140,7 @@ public class GameScreen extends ScreenAdapter{
     public void render(float delta) {
 
         if (gameManager.gameOver()) {
-            game.setScreen(new EndScreen(game));
+            game.setScreen(new EndScreen(game, gameManager));
             SfxMusic.gameMusic.pause();
         }
 

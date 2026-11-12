@@ -67,7 +67,7 @@ public class GameManager {
     // the bread stash is in bottom right corner near that orange tiles cluster area
     // the boss goose is in the bottom right, more up bottom of the lake but like closer to the edge
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
-    private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(912.0f, 432.0f, 32.0f, 32.0f);
+    private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(960.0f, 448.0f, 32.0f, 32.0f);
 
     // hidden events messages
     private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("default_ui/lilita-hud.fnt"));
@@ -164,7 +164,12 @@ public class GameManager {
 
 
     public int getItemsUsed() {
-        return itemsUsed;
+        return student.getItemsUsed();
+    }
+
+    // for end screen
+    public int getItemsUsed(ItemType type) {
+        return student.getItemsUsed(type);
     }
 
 
@@ -179,6 +184,11 @@ public class GameManager {
     // retrieves event count from HiddenEventManager
     public int getEventsTriggered() {
         return hiddenEventManager.getTriggeredCount();
+    }
+
+    // getter
+    public int getEventCount() {
+        return hiddenEventManager.getEventCount();
     }
 
     // getter
