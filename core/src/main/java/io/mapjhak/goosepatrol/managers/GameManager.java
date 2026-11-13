@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
@@ -72,7 +74,7 @@ public class GameManager {
     private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("default_ui/lilita-hud.fnt"));
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
-    // private final ShapeRenderer shape = new ShapeRenderer();
+    private final ShapeRenderer shape = new ShapeRenderer();
     // private final OrthographicCamera hudCamera = new OrthographicCamera();
     
 
@@ -352,7 +354,6 @@ public class GameManager {
         drawAimMarker(camera);
         drawEventHud();
         drawInventory();
-        drawSanityBar();
 
         if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
