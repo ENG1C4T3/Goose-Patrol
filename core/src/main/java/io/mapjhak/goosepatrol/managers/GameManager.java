@@ -199,6 +199,8 @@ public class GameManager {
 
 
     public void tick(float dt) {
+        dt = dt * DebugManager.speedFactor;
+
         if (elapsedTime < timeLimit) {
             elapsedTime += dt;
 
@@ -218,6 +220,7 @@ public class GameManager {
             float newX = student.getCentre().x;
             float newY = student.getCentre().y;
             student.setCentre(new Vector2(newX, oldY));
+
             if (!gameMap.collidesWith(student.getCollision())) {
                 student.setCentre(new Vector2(oldX, newY));
                 if (!gameMap.collidesWith(student.getCollision())) {
@@ -283,11 +286,13 @@ public class GameManager {
 
         //debug stuff
         // cheetos code to skip waves
-        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N) && DebugManager.geeseRemoveKeyEnabled) {
             gooseManager.getGeese().clear();
         }
 
         waveManager.update(dt);
+
+        if (DebugManager.debugMode) DebugManager.enqueue_dt(dt);
 
 
         if (elapsedTime >= timeLimit || waveManager.isFinished()) {
@@ -346,6 +351,8 @@ public class GameManager {
         drawEventHud();
         drawInventory();
         drawSanityBar();
+
+        if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
 
         // sanity bar 

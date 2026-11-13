@@ -158,6 +158,7 @@ public class HiddenEvent {
     public int getPoints()        { return points; }
     public String getMessage()    { return message; }
     public EventType getType()    { return eventType; }
+    public Rectangle getTriggerArea() { return triggerArea; }
 
     // hud stuff needs this
     public boolean isBossActive() { return bossGoose != null; }

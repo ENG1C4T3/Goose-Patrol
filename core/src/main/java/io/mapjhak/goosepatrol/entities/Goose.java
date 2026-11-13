@@ -242,7 +242,7 @@ public class Goose extends Entity {
 
     // a hitbox a bit smaller than the sprite feels fair
     private static float hitboxRadius(Texture texture) {
-        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
     }
 
 }
