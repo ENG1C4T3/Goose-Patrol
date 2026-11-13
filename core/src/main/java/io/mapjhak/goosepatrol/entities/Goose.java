@@ -185,12 +185,14 @@ public class Goose extends Entity {
 
         switch (state) {
             case CHASING:
-                moveTowards(target.getCentre(), CHASE_SPEED, dt);                
+                moveTowards(target.getCentre(), CHASE_SPEED, dt);       
+                getSprite().setColor(1.0f, 1.0f, 1.0f, 1.0f);         
                 break;
         
             case DISTRACTED:
                 // it touches the food (and eats it) before reaching the middle, 
                 // so getting to the middle while still distracted means the food is gone
+                getSprite().setColor(1.0f, 0.9f, 0.6f, 1.0f);
                 if (moveTowards(foodPosition, CHASE_SPEED, dt)) {
                     state = State.CHASING;
                 }
@@ -198,6 +200,7 @@ public class Goose extends Entity {
 
             case FLEEING:
                 moveAwayFrom(scarePosition, FLEE_SPEED, dt);
+                getSprite().setColor(0.5f, 0.8f, 1.0f, 1.0f);
                 stateTimer -= dt;
                 if (stateTimer <= 0.0f) {
                     state = State.CHASING;
@@ -205,6 +208,7 @@ public class Goose extends Entity {
                 break;
 
             case LEAVING:
+                getSprite().setColor(0.6f, 0.6f, 0.6f, 1.0f);
                 moveAwayFrom(target.getCentre(), LEAVE_SPEED, dt);
                 stateTimer -= dt;
                 break;
