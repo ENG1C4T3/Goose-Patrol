@@ -65,10 +65,6 @@ public class GooseManager {
         this.bounds = new Rectangle(mapbounds);
         
         loadTextures();
-
-        for (int i = 0; i < START_GEESE; i++) {
-            spawnGoose();
-        }
     }
 
 
@@ -360,6 +356,9 @@ public class GooseManager {
                     attackAnimation.getKeyFrame(goose.attackTimer, false)
                 );
             }
+        }
+    }
+    
     private void randomLakePoint(Vector2 out) {
         int index = MathUtils.random(LAKE_SPAWN_POINTS.length - 1);
         out.set(LAKE_SPAWN_POINTS[index][0], LAKE_SPAWN_POINTS[index][1]);
