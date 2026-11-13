@@ -11,7 +11,7 @@ import io.mapjhak.goosepatrol.components.HiddenEvent;
 import io.mapjhak.goosepatrol.entities.Goose;
 
 public class DebugManager {
-    public static final boolean debugMode = true;
+    public static final boolean debugMode = false;
     public static final float speedFactor = 1.0f;
     public static final boolean geeseRemoveKeyEnabled = true;
 
