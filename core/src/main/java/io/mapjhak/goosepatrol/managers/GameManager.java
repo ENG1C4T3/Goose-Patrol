@@ -14,7 +14,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import io.mapjhak.goosepatrol.components.GameMap;
@@ -30,7 +29,6 @@ import io.mapjhak.goosepatrol.components.MapSettings;
 
 // import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 // import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-
 
 
 public class GameManager {
@@ -85,6 +83,9 @@ public class GameManager {
     private int itemsUsed = 0;
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
+
+    private final Vector2 aimPoint = new Vector2();
+    private static final float AIM_DOT_GAP = 6.0f;
 
     private boolean gameOver = false;
 
@@ -199,6 +200,8 @@ public class GameManager {
 
 
     public void tick(float dt) {
+        dt = dt * DebugManager.speedFactor;
+
         if (elapsedTime < timeLimit) {
             elapsedTime += dt;
 
@@ -218,6 +221,7 @@ public class GameManager {
             float newX = student.getCentre().x;
             float newY = student.getCentre().y;
             student.setCentre(new Vector2(newX, oldY));
+
             if (!gameMap.collidesWith(student.getCollision())) {
                 student.setCentre(new Vector2(oldX, newY));
                 if (!gameMap.collidesWith(student.getCollision())) {
@@ -283,11 +287,13 @@ public class GameManager {
 
         //debug stuff
         // cheetos code to skip waves
-        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N) && DebugManager.geeseRemoveKeyEnabled) {
             gooseManager.getGeese().clear();
         }
 
         waveManager.update(dt);
+
+        if (DebugManager.debugMode) DebugManager.enqueue_dt(dt);
 
 
         if (elapsedTime >= timeLimit || waveManager.isFinished()) {
@@ -343,9 +349,45 @@ public class GameManager {
             }
         spriteBatch.end();
 
+        drawAimMarker(camera);
         drawEventHud();
         drawInventory();
-        // drawSanityBar();
+        drawSanityBar();
+
+        if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
+    }
+
+    private void drawAimMarker(OrthographicCamera camera) {
+        if (!isRunning || !studentController.isAiming() || !student.getLandingPoint(aimPoint)) {
+            return;
+        }
+
+        Item item = student.getSelectedItem();
+        boolean scary = item.data.gooseScareRadius > 0.0f;
+        Color colour = scary ? Color.RED : Color.YELLOW;
+
+        float pulse = 5.0f + 1.5f * MathUtils.sin(elapsedTime * 6.0f);
+
+        Vector2 start = student.getCentre();
+        int dots = (int) (start.dst(aimPoint) / AIM_DOT_GAP);
+
+        shape.setProjectionMatrix(camera.combined);
+
+        shape.begin(ShapeType.Filled);
+        shape.setColor(colour);
+        for (int i = 1; i < dots; i++) {
+            float t = (float) i / dots;
+            float x = start.x + (aimPoint.x - start.x) * t;
+            float y = start.y + (aimPoint.y - start.y) * t;
+            shape.circle(x, y, 1.0f);
+        }
+        shape.circle(aimPoint.x, aimPoint.y, 1.5f);
+        shape.end();
+
+        shape.begin(ShapeType.Line);
+        shape.setColor(colour);
+        shape.circle(aimPoint.x, aimPoint.y, pulse);
+        shape.end();
     }
 
         // sanity bar 

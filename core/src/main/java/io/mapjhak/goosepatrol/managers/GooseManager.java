@@ -22,11 +22,13 @@ import io.mapjhak.goosepatrol.entities.Student;
 // the game screen only needs to call update(), draw() and dispose()
 public class GooseManager {
     // spawning
-    private static final int START_GEESE = 3;
-    private static final int MAX_GEESE = 8;
-    private static final float SPAWN_INTERVAL = 6.0f; // seconds between new geese
     private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
+    private static final float[][] LAKE_SPAWN_POINTS = {
+        { 136.0f, 88.0f }, { 168.0f, 56.0f }, { 216.0f, 40.0f },
+        { 728.0f, 104.0f }, { 776.0f, 136.0f }, { 1000.0f, 88.0f }
+    };
+    private static final float SPAWN_JITTER = 6.0f;
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
     private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
     private static final FileHandle TEXTURE_PATH = Gdx.files.internal("goose.png");
@@ -36,7 +38,6 @@ public class GooseManager {
     private final Student student;
     private final Rectangle bounds;
 
-    private float spawnTimer = 0.0f;
     private int dispersedCount = 0;
 
     // reused when picking a spawn point so no new objects each time
@@ -50,10 +51,6 @@ public class GooseManager {
         this.student = student;
         this.bounds = new Rectangle(mapbounds);
         gooseTexture = new Texture(TEXTURE_PATH);
-
-        for (int i = 0; i < START_GEESE; i++) {
-            spawnGoose();
-        }
     }
 
 
@@ -61,13 +58,6 @@ public class GooseManager {
     // groundItems are the items lying on the map, eaten food is removed from array. it can be null if there are no items yet
     // returns true if the student lost sanity this frame so the caller can play a sound
     boolean update(float dt, Array<Item> groundItems) {
-        // the timer keeps counting while there are 8 geese so new one comes in as soon as there is space again
-        spawnTimer += dt;
-        if (spawnTimer >= SPAWN_INTERVAL && geese.size < MAX_GEESE) {
-            spawnTimer = 0.0f;
-            spawnGoose();
-        }
-
         boolean studentHit = false;
 
         // going backwards means removing a goose doesn't skip the next one
@@ -94,6 +84,7 @@ public class GooseManager {
 
             if (goose.isDispersed()) {
                 geese.removeIndex(i);
+                removeSound(i);
                 dispersedCount++;
             }
         }
@@ -140,6 +131,11 @@ public class GooseManager {
     // using this for now, could maybe work it into isDispersed() but im too lazy
     boolean isClear() {
         return geese.size == 0;
+    }
+
+    void clearGeese() {
+        geese.clear();
+        stopSounds();
     }
 
     // frees the shared goose texture, call this when the game screen is disposed
@@ -269,7 +265,7 @@ public class GooseManager {
         float minDist2 = MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE;
 
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
-            randomEdgePoint(candidate);
+            randomLakePoint(candidate);
             float dist2 = candidate.dst2(student.getCentre());
             if (dist2 > bestDist2) {
                 bestSpawn.set(candidate);
@@ -305,10 +301,15 @@ public class GooseManager {
 
     // stop all the sounds
     public void stopSounds() {
-        for (long soundID : soundInstanceIDs) {
-            SfxMusic.honk.stop(soundID);
-            soundInstanceIDs.removeRange(0, soundInstanceIDs.size - 1);
+        for (int i = 0; i < soundInstanceIDs.size; i++) {
+            SfxMusic.honk.stop(soundInstanceIDs.get(i));
         }
+        soundInstanceIDs.clear();
+    }
+
+    private void removeSound(int index) {
+        SfxMusic.honk.stop(soundInstanceIDs.get(index));
+        soundInstanceIDs.removeIndex(index);
     }
 
     // pause all the sounds
@@ -322,6 +323,16 @@ public class GooseManager {
     public void resumeSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.resume(soundID);
+        }
+    }
+
+    private void randomLakePoint(Vector2 out) {
+        int index = MathUtils.random(LAKE_SPAWN_POINTS.length - 1);
+        out.set(LAKE_SPAWN_POINTS[index][0], LAKE_SPAWN_POINTS[index][1]);
+        out.add(MathUtils.random(-SPAWN_JITTER, SPAWN_JITTER), MathUtils.random(-SPAWN_JITTER, SPAWN_JITTER));
+
+        if (!bounds.contains(out)) {
+            randomEdgePoint(out);
         }
     }
 
