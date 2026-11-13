@@ -82,7 +82,7 @@ public class SetupScreen extends ScreenAdapter{
         });
         difficultyMenu.addActor(beginnerButton);
 
-        TextButton normalButton = new TextButton("Normal", skin);
+        TextButton normalButton = new TextButton("Normal\n(UNIMPLEMENTED)", skin);
         normalButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         normalButton.setPosition(BUTTON_WIDTH + 20, 0);
         normalButton.addListener(new ClickListener() {
@@ -93,7 +93,7 @@ public class SetupScreen extends ScreenAdapter{
         });
         difficultyMenu.addActor(normalButton);
 
-        TextButton ExpertButton = new TextButton("Expert", skin);
+        TextButton ExpertButton = new TextButton("Expert\n(UNIMPLEMENTED)", skin);
         ExpertButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         ExpertButton.setPosition(2*BUTTON_WIDTH+40, 0);
         ExpertButton.addListener(new ClickListener() {

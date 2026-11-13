@@ -3,6 +3,7 @@ package io.mapjhak.goosepatrol.components;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -57,7 +58,7 @@ public class HiddenEvent {
         }
         else if (eventType == EventType.BOSS_GOOSE) {
             Vector2 spawn = new Vector2(triggerArea.x + triggerArea.width, triggerArea.y + triggerArea.height);
-            bossGoose = new Goose(new Texture(Gdx.files.internal("goose.png")), spawn, student);
+            bossGoose = new Goose(new TextureRegion(new Texture(Gdx.files.internal("goose.png"))), spawn, student);
 
             // make goose big and evil 
             bossGoose.getSprite().setScale(BOSS_SCALE);

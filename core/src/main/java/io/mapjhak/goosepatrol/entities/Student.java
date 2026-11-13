@@ -8,10 +8,9 @@ package io.mapjhak.goosepatrol.entities;
 // StudentController does it, so this class stays easy to test and reuse.
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -61,7 +60,22 @@ public class Student extends Entity {
     };
 
     // visuals
-    private static final String TEXTURE_PATH = "student.png";
+    private static final String WALK_ANIM_PATH = "animations/student/walk.png";
+    private static final String THROW_ANIM_PATH = "animations/student/throw.png";
+    private static final int SLICE_SIZE = 25;
+    private static final int WALK_SLICES_X = 1;
+    private static final int WALK_SLICES_Y = 12;
+    private static final int THROW_SLICES_X = 2;
+    private static final int THROW_SLICES_Y = 4;
+
+    // animation
+    private static final float WALK_FRAME_T = 0.35f;
+    private static final float THROW_FRAME_T = 0.05f;
+
+    private static Animation<TextureRegion> walkAnimation;
+    private static Animation<TextureRegion> throwAnimation;
+    private static float walkTimer = 0.0f;
+    private static float throwTimer = WALK_FRAME_T * WALK_SLICES_X * WALK_SLICES_Y + 0.1f;
 
     // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
@@ -82,10 +96,10 @@ public class Student extends Entity {
     private boolean flusteredCheck = false;
 
      public Student(Vector2 spawnPoint) {
-        this(loadTexture(), spawnPoint);
+        this(loadTextures(), spawnPoint);
     }
 
-    private Student(Texture texture, Vector2 spawnPoint) {
+    private Student(TextureRegion texture, Vector2 spawnPoint) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
         for (ItemType type : STARTING_ITEMS) {
@@ -257,6 +271,10 @@ public class Student extends Entity {
             return null;
         }
 
+        // reset animation timers
+        throwTimer = 0.0f;
+        walkTimer = 0.0f;
+
         // inventory items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
         // cpy() makes sure the projectile never moves the student.
         item.setCentre(getCentre().cpy());
@@ -313,6 +331,14 @@ public class Student extends Entity {
 
         setCentre(new Vector2(newX, newY));
 
+        if (!moveVelocity.isZero(0.01f)) {
+            walkTimer += moveVelocity.len() / 20.0f * dt;
+        }
+        else {
+            walkTimer = 0.0f;
+        }
+        throwTimer += dt;
+
         updateAppearance();
 
         boolean flustered = isFlustered();
@@ -346,33 +372,59 @@ public class Student extends Entity {
             alpha = faded ? 0.35f : 1.0f;
         }
 
+        // if throwTimer > total throw time, do a walk animation
+        if (throwTimer > THROW_FRAME_T * THROW_SLICES_X * THROW_SLICES_Y ) {
+            getSprite().setRegion(
+                walkAnimation.getKeyFrame(walkTimer, true)
+            );
+        }
+        else {
+            getSprite().setRegion(
+                throwAnimation.getKeyFrame(throwTimer, false)
+            );
+        }
+
         getSprite().setColor(1.0f, green, blue, alpha);
     }
 
-    // loads student.png. if the file is missing, it draws a simple placeholder so the game still runs before the art is ready.
+    // loads the walking and throwing animations.
 
-    private static Texture loadTexture() {
-        FileHandle file = Gdx.files.internal(TEXTURE_PATH);
-        if (file.exists()) {
-            return new Texture(file);
+    private static TextureRegion loadTextures() {
+        // load sheet textures
+        Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
+        Texture throwSheet = new Texture(Gdx.files.internal(THROW_ANIM_PATH));
+
+        // split sheet into slices
+        TextureRegion[][] walkSlices = TextureRegion.split(walkSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] throwSlices = TextureRegion.split(throwSheet, SLICE_SIZE, SLICE_SIZE);
+
+        // flatten two-dimensional slice arrays into one-dimensional frame arrays
+        TextureRegion[] walkFrames = new TextureRegion[WALK_SLICES_X * WALK_SLICES_Y];
+        TextureRegion[] throwFrames = new TextureRegion[THROW_SLICES_X * THROW_SLICES_Y];
+
+
+        for (int i = 0; i < WALK_SLICES_X * WALK_SLICES_Y; i++) {
+            walkFrames[i] = walkSlices[i / WALK_SLICES_X][i % WALK_SLICES_X];
         }
 
-        Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.ROYAL);
-        pixmap.fillCircle(16, 16, 14);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fillCircle(21,12,3);
+        for (int i = 0; i < THROW_SLICES_X * THROW_SLICES_Y; i++) {
+            throwFrames[i] = throwSlices[i / THROW_SLICES_X][i % THROW_SLICES_X];
+        }
 
-        // eye, so the facing is visible.
-        Texture texture = new Texture(pixmap);
-        pixmap.dispose();
-        return texture;
+        // create animations
+        walkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, walkFrames);
+        throwAnimation = new Animation<TextureRegion>(THROW_FRAME_T, throwFrames);
 
+        return walkAnimation.getKeyFrame(0.0f);
     }
 
     // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
     private static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
+    }
+
+    private static float hitboxRadius(TextureRegion textureRegion) {
+        return Math.min(textureRegion.getRegionWidth(), textureRegion.getRegionHeight()) * HITBOX_SCALE * 0.5f;
     }
 
 }
