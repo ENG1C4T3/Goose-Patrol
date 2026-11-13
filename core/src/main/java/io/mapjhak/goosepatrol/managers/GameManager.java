@@ -86,6 +86,9 @@ public class GameManager {
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
 
+    private final Vector2 aimPoint = new Vector2();
+    private static final float AIM_DOT_GAP = 6.0f;
+
     private boolean gameOver = false;
 
     private boolean isRunning = false;
@@ -348,11 +351,45 @@ public class GameManager {
             }
         spriteBatch.end();
 
+        drawAimMarker(camera);
         drawEventHud();
         drawInventory();
         drawSanityBar();
 
         if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
+    }
+
+    private void drawAimMarker(OrthographicCamera camera) {
+        if (!isRunning || !studentController.isAiming() || !student.getLandingPoint(aimPoint)) {
+            return;
+        }
+
+        Item item = student.getSelectedItem();
+        boolean scary = item.data.gooseScareRadius > 0.0f;
+        Color colour = scary ? Color.RED : Color.YELLOW;
+
+        float pulse = 5.0f + 1.5f * MathUtils.sin(elapsedTime * 6.0f);
+
+        Vector2 start = student.getCentre();
+        int dots = (int) (start.dst(aimPoint) / AIM_DOT_GAP);
+
+        shape.setProjectionMatrix(camera.combined);
+
+        shape.begin(ShapeType.Filled);
+        shape.setColor(colour);
+        for (int i = 1; i < dots; i++) {
+            float t = (float) i / dots;
+            float x = start.x + (aimPoint.x - start.x) * t;
+            float y = start.y + (aimPoint.y - start.y) * t;
+            shape.circle(x, y, 1.0f);
+        }
+        shape.circle(aimPoint.x, aimPoint.y, 1.5f);
+        shape.end();
+
+        shape.begin(ShapeType.Line);
+        shape.setColor(colour);
+        shape.circle(aimPoint.x, aimPoint.y, pulse);
+        shape.end();
     }
 
         // sanity bar 

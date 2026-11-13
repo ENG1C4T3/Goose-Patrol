@@ -87,6 +87,10 @@ public class StudentController {
         }
     }
 
+    public boolean isAiming() {
+        return Gdx.input.isButtonPressed(Buttons.RIGHT);
+    }
+
     private boolean isEitherPressed(int keyA, int keyB) {
         return Gdx.input.isKeyPressed(keyA) || Gdx.input.isKeyPressed(keyB);
     }
