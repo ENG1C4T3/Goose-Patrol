@@ -62,7 +62,6 @@ public class Student extends Entity {
     };
 
     // visuals
-    private static final String TEXTURE_PATH = "student.png";
     private static final String WALK_ANIM_PATH = "animations/student/walk.png";
     private static final String THROW_ANIM_PATH = "animations/student/throw.png";
     private static final int SLICE_SIZE = 25;
@@ -70,10 +69,13 @@ public class Student extends Entity {
     private static final int SLICES_Y = 2;
 
     // animation
+    private static final float WALK_FRAME_T = 0.35f;
+    private static final float THROW_FRAME_T = 0.35f;
+
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> throwAnimation;
-    private static float walkTimer;
-    private static float throwTimer;
+    private static float walkTimer = 0.0f;
+    private static float throwTimer = WALK_FRAME_T * SLICES_X * SLICES_Y + 0.1f;
 
     // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
@@ -260,6 +262,7 @@ public class Student extends Entity {
             return null;
         }
 
+        // reset animation timers
         throwTimer = 0.0f;
         walkTimer = 0.0f;
 
@@ -319,6 +322,14 @@ public class Student extends Entity {
 
         setCentre(new Vector2(newX, newY));
 
+        if (!moveVelocity.isZero(0.01f)) {
+            walkTimer += moveVelocity.len() / 20.0f * dt;
+        }
+        else {
+            walkTimer = 0.0f;
+        }
+        throwTimer += dt;
+
         updateAppearance();
 
         if (!flusteredCheck && isFlustered()) {
@@ -351,6 +362,18 @@ public class Student extends Entity {
             alpha = faded ? 0.35f : 1.0f;
         }
 
+        // if throwTimer > total throw time, do a walk animation
+        if (throwTimer > THROW_FRAME_T * SLICES_X * SLICES_Y ) {
+            getSprite().setRegion(
+                walkAnimation.getKeyFrame(walkTimer, true)
+            );
+        }
+        else {
+            getSprite().setRegion(
+                throwAnimation.getKeyFrame(throwTimer, false)
+            );
+        }
+
         getSprite().setColor(1.0f, green, blue, alpha);
     }
 
@@ -375,8 +398,8 @@ public class Student extends Entity {
         }
 
         // create animations
-        walkAnimation = new Animation<TextureRegion>(0.35f, walkFrames);
-        throwAnimation = new Animation<TextureRegion>(0.35f, throwFrames);
+        walkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, walkFrames);
+        throwAnimation = new Animation<TextureRegion>(THROW_FRAME_T, throwFrames);
 
         return walkAnimation.getKeyFrame(0.0f);
     }
