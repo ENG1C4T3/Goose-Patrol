@@ -31,7 +31,6 @@ public class GooseManager {
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
     private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
-    private static final FileHandle TEXTURE_PATH = Gdx.files.internal("goose.png");
 
     private final Array<Goose> geese = new Array<>();
     private final Student student;
@@ -53,7 +52,7 @@ public class GooseManager {
 
     // animation
     private static final float WALK_FRAME_T = 0.1f;
-    private static final float ATTACK_FRAME_T = 0.1f;
+    private static final float ATTACK_FRAME_T = 0.15f;
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> attackAnimation;
 
