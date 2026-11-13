@@ -282,6 +282,9 @@ public class GameManager {
 
             if (projectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(projectiles.get(idx)));
+                if (projectiles.get(idx).data.type == ItemType.RUBBER_CHICKEN) {
+                    SfxMusic.rubber.play();
+                }
                 projectiles.removeIndex(idx);
                 SfxMusic.itemLand.play(0.5f);
             }
