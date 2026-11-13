@@ -65,17 +65,19 @@ public class Student extends Entity {
     private static final String WALK_ANIM_PATH = "animations/student/walk.png";
     private static final String THROW_ANIM_PATH = "animations/student/throw.png";
     private static final int SLICE_SIZE = 25;
-    private static final int SLICES_X = 2;
-    private static final int SLICES_Y = 2;
+    private static final int WALK_SLICES_X = 1;
+    private static final int WALK_SLICES_Y = 12;
+    private static final int THROW_SLICES_X = 2;
+    private static final int THROW_SLICES_Y = 4;
 
     // animation
     private static final float WALK_FRAME_T = 0.35f;
-    private static final float THROW_FRAME_T = 0.35f;
+    private static final float THROW_FRAME_T = 0.05f;
 
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> throwAnimation;
     private static float walkTimer = 0.0f;
-    private static float throwTimer = WALK_FRAME_T * SLICES_X * SLICES_Y + 0.1f;
+    private static float throwTimer = WALK_FRAME_T * WALK_SLICES_X * WALK_SLICES_Y + 0.1f;
 
     // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
@@ -363,7 +365,7 @@ public class Student extends Entity {
         }
 
         // if throwTimer > total throw time, do a walk animation
-        if (throwTimer > THROW_FRAME_T * SLICES_X * SLICES_Y ) {
+        if (throwTimer > THROW_FRAME_T * THROW_SLICES_X * THROW_SLICES_Y ) {
             getSprite().setRegion(
                 walkAnimation.getKeyFrame(walkTimer, true)
             );
@@ -389,12 +391,16 @@ public class Student extends Entity {
         TextureRegion[][] throwSlices = TextureRegion.split(throwSheet, SLICE_SIZE, SLICE_SIZE);
 
         // flatten two-dimensional slice arrays into one-dimensional frame arrays
-        TextureRegion[] walkFrames = new TextureRegion[SLICES_X * SLICES_Y];
-        TextureRegion[] throwFrames = new TextureRegion[SLICES_X * SLICES_Y];
+        TextureRegion[] walkFrames = new TextureRegion[WALK_SLICES_X * WALK_SLICES_Y];
+        TextureRegion[] throwFrames = new TextureRegion[THROW_SLICES_X * THROW_SLICES_Y];
 
-        for (int i = 0; i < SLICES_X * SLICES_Y; i++) {
-            walkFrames[i] = walkSlices[i % SLICES_X][i / SLICES_X];
-            throwFrames[i] = throwSlices[i % SLICES_X][i / SLICES_X];
+
+        for (int i = 0; i < WALK_SLICES_X * WALK_SLICES_Y; i++) {
+            walkFrames[i] = walkSlices[i / WALK_SLICES_X][i % WALK_SLICES_X];
+        }
+
+        for (int i = 0; i < THROW_SLICES_X * THROW_SLICES_Y; i++) {
+            throwFrames[i] = throwSlices[i / THROW_SLICES_X][i % THROW_SLICES_X];
         }
 
         // create animations
