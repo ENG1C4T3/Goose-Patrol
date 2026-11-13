@@ -16,7 +16,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
-import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 
@@ -29,8 +28,6 @@ public class Student extends Entity {
 
     // speed multiplier at zero sanity
     private static final float MIN_SPEED_FACTOR = 0.6f;
-
-    private static final float FRICTION = 0.95f;
 
     private static final float ACCELERATION_RATE = 10f;
     private static final float DECCELERATION_RATE = 25f;
