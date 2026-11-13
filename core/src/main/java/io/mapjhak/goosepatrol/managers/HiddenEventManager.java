@@ -1,7 +1,6 @@
 package io.mapjhak.goosepatrol.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 import io.mapjhak.goosepatrol.components.HiddenEvent;

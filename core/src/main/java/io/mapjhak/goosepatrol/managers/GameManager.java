@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
@@ -14,7 +16,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import io.mapjhak.goosepatrol.components.GameMap;
@@ -28,9 +29,8 @@ import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 import io.mapjhak.goosepatrol.components.MapSettings;
 
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.graphics.GL20;
+// import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+// import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 
 
 public class GameManager {
@@ -75,7 +75,7 @@ public class GameManager {
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
-    private final OrthographicCamera hudCamera = new OrthographicCamera();
+    // private final OrthographicCamera hudCamera = new OrthographicCamera();
     
 
     // Tracks gameplay time
@@ -85,6 +85,9 @@ public class GameManager {
     private int itemsUsed = 0;
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
+
+    private final Vector2 aimPoint = new Vector2();
+    private static final float AIM_DOT_GAP = 6.0f;
 
     private boolean gameOver = false;
 
@@ -348,41 +351,74 @@ public class GameManager {
             }
         spriteBatch.end();
 
+        drawAimMarker(camera);
         drawEventHud();
         drawInventory();
-        drawSanityBar();
 
         if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
 
-        // sanity bar 
-    private void drawSanityBar() {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
-        Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
-        hudCamera.setToOrtho(false, screenW, screenH);
-        hudCamera.update();
-    // sanity bar pos (used shape rendering )
-        float barX = 20.0f;
-        float barY = 120.0f;
-        float barWidth = 200.0f;
-        float barHeight = 20.0f;
-        float sanityRatio = student.getSanity() / student.getMaxSanity() ;
-
-        shape.setProjectionMatrix(hudCamera.combined) ;
-        shape.begin(ShapeType.Line);
-        shape.setColor(Color.WHITE);
-        shape.rect(barX, barY, barWidth, barHeight);
-        shape.end();
-        shape.begin(ShapeType.Filled);
-        if (student.isFlustered()) {
-            shape.setColor(Color.RED);
-        } else {
-            shape.setColor(Color.GREEN);
+    private void drawAimMarker(OrthographicCamera camera) {
+        if (!isRunning || !studentController.isAiming() || !student.getLandingPoint(aimPoint)) {
+            return;
         }
-        shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
+
+        Item item = student.getSelectedItem();
+        boolean scary = item.data.gooseScareRadius > 0.0f;
+        Color colour = scary ? Color.RED : Color.YELLOW;
+
+        float pulse = 5.0f + 1.5f * MathUtils.sin(elapsedTime * 6.0f);
+
+        Vector2 start = student.getCentre();
+        int dots = (int) (start.dst(aimPoint) / AIM_DOT_GAP);
+
+        shape.setProjectionMatrix(camera.combined);
+
+        shape.begin(ShapeType.Filled);
+        shape.setColor(colour);
+        for (int i = 1; i < dots; i++) {
+            float t = (float) i / dots;
+            float x = start.x + (aimPoint.x - start.x) * t;
+            float y = start.y + (aimPoint.y - start.y) * t;
+            shape.circle(x, y, 1.0f);
+        }
+        shape.circle(aimPoint.x, aimPoint.y, 1.5f);
+        shape.end();
+
+        shape.begin(ShapeType.Line);
+        shape.setColor(colour);
+        shape.circle(aimPoint.x, aimPoint.y, pulse);
         shape.end();
     }
+
+        // sanity bar 
+    // private void drawSanityBar() {
+    //     float screenW = Gdx.graphics.getWidth();
+    //     float screenH = Gdx.graphics.getHeight();
+    //     Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
+    //     hudCamera.setToOrtho(false, screenW, screenH);
+    //     hudCamera.update();
+    // // sanity bar pos (used shape rendering )
+    //     float barX = 20.0f;
+    //     float barY = 120.0f;
+    //     float barWidth = 200.0f;
+    //     float barHeight = 20.0f;
+    //     float sanityRatio = student.getSanity() / student.getMaxSanity() ;
+
+    //     shape.setProjectionMatrix(hudCamera.combined) ;
+    //     shape.begin(ShapeType.Line);
+    //     shape.setColor(Color.WHITE);
+    //     shape.rect(barX, barY, barWidth, barHeight);
+    //     shape.end();
+    //     shape.begin(ShapeType.Filled);
+    //     if (student.isFlustered()) {
+    //         shape.setColor(Color.RED);
+    //     } else {
+    //         shape.setColor(Color.GREEN);
+    //     }
+    //     shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
+    //     shape.end();
+    // }
 
     // draws the inventory on the screen
     private void drawInventory() {
@@ -466,6 +502,6 @@ public class GameManager {
     public void dispose() {
         hiddenEventManager.dispose();
         hudFont.dispose();
-        shape.dispose();
+        // shape.dispose();
     }
 }

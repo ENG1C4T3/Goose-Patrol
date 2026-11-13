@@ -28,8 +28,6 @@ public class Student extends Entity {
     // speed multiplier at zero sanity
     private static final float MIN_SPEED_FACTOR = 0.6f;
 
-    private static final float FRICTION = 0.95f;
-
     private static final float ACCELERATION_RATE = 10f;
     private static final float DECCELERATION_RATE = 25f;
 
@@ -104,9 +102,6 @@ public class Student extends Entity {
     private Student(TextureRegion texture, Vector2 spawnPoint) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
-        // does anyone know why it says item is unused when it clearly is?
-        for (@SuppressWarnings("unused") Item item : items) item = null;
-
         for (ItemType type : STARTING_ITEMS) {
             addItem(new Item(type));
         }
@@ -119,7 +114,7 @@ public class Student extends Entity {
         moveDirection.set(pos);
 
         // normalise so walking diagonally is not faster than walking straight.
-        if (moveDirection.isZero()) {
+        if (!moveDirection.isZero()) {
             moveDirection.nor();
         }
     }
@@ -138,7 +133,7 @@ public class Student extends Entity {
         }
 
         setRotation(
-            aim.sub(getCentre()).angleRad()
+            aim.cpy().sub(getCentre()).angleRad()
         );
     }
 
@@ -256,6 +251,18 @@ public class Student extends Entity {
         return itemsUsed;
     }
 
+    public boolean getLandingPoint(Vector2 out) {
+        Item item = getSelectedItem();
+        if (item == null || !item.data.isProjectile) {
+            return false;
+        }
+
+        float distance = THROW_SPEED * item.data.projectileLifetime;
+        out.set(MathUtils.cos(getRotation()), MathUtils.sin(getRotation()));
+        out.scl(distance).add(getCentre());
+        return true;
+    }
+
     // throws the selected item in the aim direction.
     // returns the new Projectile or null if the item cannot be thrown.
     public Projectile throwSelectedItem() {
@@ -334,10 +341,11 @@ public class Student extends Entity {
 
         updateAppearance();
 
-        if (!flusteredCheck && isFlustered()) {
-            flusteredCheck = isFlustered();
+        boolean flustered = isFlustered();
+        if (flustered && !flusteredCheck) {
             SfxMusic.studentFluster.play(0.5f);
         }
+        flusteredCheck = flustered;
     }
 
     // private helpers.

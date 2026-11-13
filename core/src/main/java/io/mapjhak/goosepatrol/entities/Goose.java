@@ -12,7 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Goose extends Entity {
 
     // what the goose doing rn
-    enum State {
+    public enum State {
         CHASING, // walking towards the student 
         DISTRACTED, // walking towards food on the ground
         FLEEING, // running awat from something scary
@@ -256,7 +256,7 @@ public class Goose extends Entity {
     // goose.png should face right
     private void applyMovement() {
         moveCentre(movement);
-        if (movement.x != 0.0f) {
+        if (!movement.isZero()) {
             getSprite().setRotation(movement.angleDeg());
         }
     }
