@@ -30,7 +30,7 @@ import io.mapjhak.goosepatrol.components.MapSettings;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-
+import com.badlogic.gdx.graphics.GL20;
 
 
 public class GameManager {
