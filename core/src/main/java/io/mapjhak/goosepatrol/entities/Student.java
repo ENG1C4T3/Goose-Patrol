@@ -8,15 +8,13 @@ package io.mapjhak.goosepatrol.entities;
 // StudentController does it, so this class stays easy to test and reuse.
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
-import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 
@@ -65,6 +63,17 @@ public class Student extends Entity {
 
     // visuals
     private static final String TEXTURE_PATH = "student.png";
+    private static final String WALK_ANIM_PATH = "animations/student/walk.png";
+    private static final String THROW_ANIM_PATH = "animations/student/throw.png";
+    private static final int SLICE_SIZE = 25;
+    private static final int SLICES_X = 2;
+    private static final int SLICES_Y = 2;
+
+    // animation
+    private static Animation<TextureRegion> walkAnimation;
+    private static Animation<TextureRegion> throwAnimation;
+    private static float walkTimer;
+    private static float throwTimer;
 
     // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
@@ -85,10 +94,10 @@ public class Student extends Entity {
     private boolean flusteredCheck = false;
 
      public Student(Vector2 spawnPoint) {
-        this(loadTexture(), spawnPoint);
+        this(loadTextures(), spawnPoint);
     }
 
-    private Student(Texture texture, Vector2 spawnPoint) {
+    private Student(TextureRegion texture, Vector2 spawnPoint) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
         // does anyone know why it says item is unused when it clearly is?
@@ -251,6 +260,9 @@ public class Student extends Entity {
             return null;
         }
 
+        throwTimer = 0.0f;
+        walkTimer = 0.0f;
+
         // inventory items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
         // cpy() makes sure the projectile never moves the student.
         item.setCentre(getCentre().cpy());
@@ -342,30 +354,40 @@ public class Student extends Entity {
         getSprite().setColor(1.0f, green, blue, alpha);
     }
 
-    // loads student.png. if the file is missing, it draws a simple placeholder so the game still runs before the art is ready.
+    // loads the walking and throwing animations.
 
-    private static Texture loadTexture() {
-        FileHandle file = Gdx.files.internal(TEXTURE_PATH);
-        if (file.exists()) {
-            return new Texture(file);
+    private static TextureRegion loadTextures() {
+        // load sheet textures
+        Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
+        Texture throwSheet = new Texture(Gdx.files.internal(THROW_ANIM_PATH));
+
+        // split sheet into slices
+        TextureRegion[][] walkSlices = TextureRegion.split(walkSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] throwSlices = TextureRegion.split(throwSheet, SLICE_SIZE, SLICE_SIZE);
+
+        // flatten two-dimensional slice arrays into one-dimensional frame arrays
+        TextureRegion[] walkFrames = new TextureRegion[SLICES_X * SLICES_Y];
+        TextureRegion[] throwFrames = new TextureRegion[SLICES_X * SLICES_Y];
+
+        for (int i = 0; i < SLICES_X * SLICES_Y; i++) {
+            walkFrames[i] = walkSlices[i % SLICES_X][i / SLICES_X];
+            throwFrames[i] = throwSlices[i % SLICES_X][i / SLICES_X];
         }
 
-        Pixmap pixmap = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.ROYAL);
-        pixmap.fillCircle(16, 16, 14);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fillCircle(21,12,3);
+        // create animations
+        walkAnimation = new Animation<TextureRegion>(0.35f, walkFrames);
+        throwAnimation = new Animation<TextureRegion>(0.35f, throwFrames);
 
-        // eye, so the facing is visible.
-        Texture texture = new Texture(pixmap);
-        pixmap.dispose();
-        return texture;
-
+        return walkAnimation.getKeyFrame(0.0f);
     }
 
     // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
     private static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
+    }
+
+    private static float hitboxRadius(TextureRegion textureRegion) {
+        return Math.min(textureRegion.getRegionWidth(), textureRegion.getRegionHeight()) * HITBOX_SCALE * 0.5f;
     }
 
 }
