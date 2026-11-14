@@ -4,7 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -21,6 +23,11 @@ public class HiddenEvent {
     private static final float BOSS_TIME_LIMIT = 30.0f;
     private static final int BOSS_BREAD_GIVEN = BOSS_HEALTH + 1;
     private static final float BOSS_SCALE = 5.0f; // make goose bigggg
+    private static final float HINT_RANGE = 96.0f;
+    private static final int SPARKLE_COUNT = 6;
+
+    private float hintStrength;
+    private float hintTime;
 
     private Rectangle triggerArea;
     private EventType eventType;
@@ -49,6 +56,7 @@ public class HiddenEvent {
     // triggers the event.
     public void triggerEvent(Student student) {
         triggered = true;
+        hintStrength = 0.0f;
 
         if (eventType == EventType.BREAD_STASH) {
             student.changeSanity(25.0f);
@@ -78,6 +86,7 @@ public class HiddenEvent {
     }
 
     public void update(float dt, Student student, Array<Projectile> projectiles) {
+        updateHint(dt, student);
         if (bossGoose == null) return;
 
         bossTimer -= dt;
@@ -130,10 +139,38 @@ public class HiddenEvent {
         if (bossGoose != null) bossGoose.draw(batch);
     }
 
-    //TODO: i want to make it glow where the hidden event is but idk how to do
-    public void drawGlow(Texture glow) {
-        // if trigger then return ofc
-        // draw the glow texture make it pulse nicely prob can use some fucntion to make it look smooth   
+    private void updateHint(float dt, Student student) {
+        hintStrength = 0.0f;
+        if (triggered) return;
+
+        // this just makes sure the hint is == from each side
+        Vector2 position = student.getCentre();
+        float nearestX = MathUtils.clamp(position.x, triggerArea.x, triggerArea.x + triggerArea.width);
+        float nearestY = MathUtils.clamp(position.y, triggerArea.y, triggerArea.y + triggerArea.height);
+        float distance = Math.max(0.0f, position.dst(nearestX, nearestY) - student.getCollision().radius);
+        hintStrength = MathUtils.clamp(1.0f - distance / HINT_RANGE, 0.0f, 1.0f);
+        hintTime = (hintTime + dt) % 60.0f;
+    }
+
+    // put the glowing rectangle around the hidden event area 
+    public void drawGlow(ShapeRenderer shape) {
+        if (triggered || hintStrength <= 0.0f) return;
+
+        float pulse = 0.5f + 0.5f * MathUtils.sin(hintTime * MathUtils.PI2);
+        shape.setColor(1.0f, 0.8f, 0.25f, hintStrength * (0.12f + 0.1f * pulse));
+        shape.rect(triggerArea.x, triggerArea.y, triggerArea.width, triggerArea.height);
+
+        for (int i = 0; i < SPARKLE_COUNT; i++) {
+            float phase = (hintTime * 0.5f + i / (float) SPARKLE_COUNT) % 1.0f;
+            float twinkle = MathUtils.sin(phase * MathUtils.PI);
+            float x = triggerArea.x + triggerArea.width * (0.15f + 0.7f * ((i * 0.618f) % 1.0f));
+            float y = triggerArea.y + triggerArea.height * (0.15f + 0.7f * ((i * 0.382f) % 1.0f))
+                + phase * 6.0f;
+            float size = 1.0f + 2.5f * twinkle;
+            shape.setColor(1.0f, 0.94f, 0.6f, hintStrength * twinkle);
+            shape.rect(x - size, y - 0.5f, size * 2.0f, 1.0f);
+            shape.rect(x - 0.5f, y - size, 1.0f, size * 2.0f);
+        }
     }
 
 
@@ -146,6 +183,8 @@ public class HiddenEvent {
         message = "";
         bossHealth = 0;
         bossTimer = 0.0f;
+        hintStrength = 0.0f;
+        hintTime = 0.0f;
     }
 
     public void dispose() {
