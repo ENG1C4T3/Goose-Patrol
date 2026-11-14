@@ -44,8 +44,8 @@ public class GameManager {
     // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
     private final GameMap gameMap = new GameMap(MapSettings.getMapFile(), spriteBatch);
     private final Student student = new Student(new Vector2(
-        150.0f,
-        200.0f
+        464.0f,
+        448.0f
     ));
     private final StudentController studentController = new StudentController(student, viewport);
 
