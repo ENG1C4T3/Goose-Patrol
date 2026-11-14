@@ -176,14 +176,14 @@ public class GameScreen extends ScreenAdapter{
         delta = Math.min(delta, 1f / 30f);
         if (gameManager.isRunning()) {
             gameManager.tick(delta);
-            float elapsedTime = gameManager.getRemainingTime();
-            int minutes = (int) elapsedTime/60;
-            int seconds = (int) elapsedTime%60;
+        }
+            float remainingTime = gameManager.getRemainingTime();
+            int minutes = (int) remainingTime / 60;
+            int seconds = (int) remainingTime % 60;
             timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
             bar.setValue(gameManager.getStudent().getSanity());
-        }
-        // update even while paused
-        updateCounters();
+            updateCounters();
+    
         pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
         // bringing back the UI after game is rendered
