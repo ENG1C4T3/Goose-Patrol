@@ -93,6 +93,8 @@ public class GameManager {
 
     private boolean isRunning = false;
 
+    private boolean started = false;
+
     public GameManager() {
         // add evets
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
@@ -101,6 +103,11 @@ public class GameManager {
     }
 
     public void startGame() {
+        if (started) {
+            return;
+        }
+        started = true;
+
         elapsedTime = 0f;
 
         waveManager.start();
