@@ -3,6 +3,7 @@ package io.mapjhak.goosepatrol.managers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -334,6 +335,15 @@ public class GameManager {
 
         camera.update();
         gameMap.render(camera);
+
+        // set it ontop
+        shape.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shape.begin(ShapeType.Filled);
+        hiddenEventManager.drawGlows(shape);
+        shape.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();

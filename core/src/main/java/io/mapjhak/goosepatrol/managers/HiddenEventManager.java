@@ -1,6 +1,7 @@
 package io.mapjhak.goosepatrol.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 
 import io.mapjhak.goosepatrol.components.HiddenEvent;
@@ -54,6 +55,12 @@ public class HiddenEventManager {
                 score += event.getPoints();
                 showMessage(event.getMessage());
             }
+        }
+    }
+
+    public void drawGlows(ShapeRenderer shape) {
+        for (HiddenEvent event : events) {
+            event.drawGlow(shape);
         }
     }
 
