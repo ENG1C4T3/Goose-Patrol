@@ -25,7 +25,26 @@ public class EndScreen extends ScreenAdapter {
         System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount()); 
         System.out.println("Event score: " + gameManager.getEventScore()); 
 
-        // TODO: can u please make it so it goes to the screen and not just in debug thging
+        // TODO:  pls check this stuff adding it in github editor LMAO 
+        Label itemsLabel = new Label("Items used: " + gameManager.getItemsUsed(), skin);
+        itemsLabel.setPosition(500, 500);
+        stage.addActor(itemsLabel);
+        
+        Label breadLabel = new Label("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD), skin);
+        breadLabel.setPosition(500, 460);
+        stage.addActor(breadLabel);
+        
+        Label item2Label = new Label("Item 2 used: " + gameManager.getItemsUsed(ItemType.ITEM_2), skin);
+        item2Label.setPosition(500, 420);
+        stage.addActor(item2Label);
+        
+        Label eventsLabel = new Label("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount(), skin);
+        eventsLabel.setPosition(500, 360);
+        stage.addActor(eventsLabel);
+        
+        Label scoreLabel = new Label("Event score: " + gameManager.getEventScore(), skin);
+        scoreLabel.setPosition(500, 320);
+        stage.addActor(scoreLabel);
     }
 
     @Override
