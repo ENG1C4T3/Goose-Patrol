@@ -1,6 +1,7 @@
 package io.mapjhak.goosepatrol.entities;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
 
@@ -11,7 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Goose extends Entity {
 
     // what the goose doing rn
-    enum State {
+    public enum State {
         CHASING, // walking towards the student 
         DISTRACTED, // walking towards food on the ground
         FLEEING, // running awat from something scary
@@ -47,6 +48,9 @@ public class Goose extends Entity {
     private float stateTimer = 0.0f; // counts down while FLEEING or LEAVING
     private float eatTimer = 0.0f;
 
+    public float attackTimer = 0.0f;
+    public float walkTimer = 0.0f;
+
     private final Vector2 foodPosition = new Vector2();
     private final Vector2 scarePosition = new Vector2();
 
@@ -55,8 +59,8 @@ public class Goose extends Entity {
 
     // the texture comes from GooseManager so all geese can share one
     // geese keep spawning during the game and loading a new texture for every goose would waste memory
-    public Goose(Texture texture, Vector2 spawnPoint, Student target) {
-        super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
+    public Goose(TextureRegion textureRegion, Vector2 spawnPoint, Student target) {
+        super(textureRegion, spawnPoint.cpy(), 0.0f, hitboxRadius(textureRegion));
         this.target = target;
     }
 
@@ -78,6 +82,12 @@ public class Goose extends Entity {
         if (state == State.DISTRACTED) {
             state = State.CHASING;
         }
+    }
+
+    // attacks player (for visuals only)
+    public void attack() {
+        attackTimer = 0.0f;
+        walkTimer = 0.0f;
     }
 
 
@@ -166,6 +176,8 @@ public class Goose extends Entity {
 
         // tracks the goose eating time
         eatTimer = 0.0f;
+        attackTimer += dt;
+        walkTimer += dt * getSpeed() / 100.0f;
 
         if (digestTimer > 0.0f) {
             digestTimer = Math.max(0.0f, digestTimer - dt);
@@ -173,7 +185,7 @@ public class Goose extends Entity {
 
         switch (state) {
             case CHASING:
-                moveTowards(target.getCentre(), CHASE_SPEED, dt);                
+                moveTowards(target.getCentre(), CHASE_SPEED, dt);       
                 break;
         
             case DISTRACTED:
@@ -197,6 +209,16 @@ public class Goose extends Entity {
                 stateTimer -= dt;
                 break;
 
+        }
+    }
+
+    public float getSpeed() {
+        switch (state) {
+            case CHASING: return CHASE_SPEED;
+            case DISTRACTED: return CHASE_SPEED;
+            case FLEEING: return FLEE_SPEED;
+            case LEAVING: return LEAVE_SPEED;
+            default: return 0.0f;
         }
     }
 
@@ -234,7 +256,7 @@ public class Goose extends Entity {
     // goose.png should face right
     private void applyMovement() {
         moveCentre(movement);
-        if (movement.x != 0.0f) {
+        if (!movement.isZero()) {
             getSprite().setRotation(movement.angleDeg());
         }
     }
@@ -242,7 +264,10 @@ public class Goose extends Entity {
 
     // a hitbox a bit smaller than the sprite feels fair
     private static float hitboxRadius(Texture texture) {
-        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE;
+        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
     }
 
+    private static float hitboxRadius(TextureRegion textureRegion) {
+        return Math.min(textureRegion.getRegionWidth(), textureRegion.getRegionHeight()) * HITBOX_SCALE * 0.5f;
+    }
 }

@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
@@ -27,9 +29,8 @@ import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 import io.mapjhak.goosepatrol.components.MapSettings;
 
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-
+// import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+// import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 
 
 public class GameManager {
@@ -43,8 +44,8 @@ public class GameManager {
     // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
     private final GameMap gameMap = new GameMap(MapSettings.getMapFile(), spriteBatch);
     private final Student student = new Student(new Vector2(
-        150.0f,
-        200.0f
+        464.0f,
+        448.0f
     ));
     private final StudentController studentController = new StudentController(student, viewport);
 
@@ -74,16 +75,18 @@ public class GameManager {
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
-    private final OrthographicCamera hudCamera = new OrthographicCamera();
-
+    // private final OrthographicCamera hudCamera = new OrthographicCamera();
+    
 
     // Tracks gameplay time
     private float elapsedTime = 0f;
     private final float timeLimit = 300f;
 
-    private int itemsUsed = 0;
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
+
+    private final Vector2 aimPoint = new Vector2();
+    private static final float AIM_DOT_GAP = 6.0f;
 
     private boolean gameOver = false;
 
@@ -98,7 +101,6 @@ public class GameManager {
 
     public void startGame() {
         elapsedTime = 0f;
-        itemsUsed = 0;
 
         waveManager.start();
 
@@ -116,8 +118,6 @@ public class GameManager {
     }
 
     public void useItem() {
-        itemsUsed = itemsUsed + 1;
-
         Item item = student.getSelectedItem();
 
         if (item.data.isConsumable) {
@@ -163,6 +163,7 @@ public class GameManager {
     }
 
 
+    // the student counts every item it throws or eats, so the number is kept in one place
     public int getItemsUsed() {
         return student.getItemsUsed();
     }
@@ -186,7 +187,7 @@ public class GameManager {
         return hiddenEventManager.getTriggeredCount();
     }
 
-    // getter
+    // how many hidden events there are on the map in total
     public int getEventCount() {
         return hiddenEventManager.getEventCount();
     }
@@ -208,6 +209,8 @@ public class GameManager {
 
 
     public void tick(float dt) {
+        dt = dt * DebugManager.speedFactor;
+
         if (elapsedTime < timeLimit) {
             elapsedTime += dt;
 
@@ -227,6 +230,7 @@ public class GameManager {
             float newX = student.getCentre().x;
             float newY = student.getCentre().y;
             student.setCentre(new Vector2(newX, oldY));
+
             if (!gameMap.collidesWith(student.getCollision())) {
                 student.setCentre(new Vector2(oldX, newY));
                 if (!gameMap.collidesWith(student.getCollision())) {
@@ -285,6 +289,9 @@ public class GameManager {
 
             if (projectiles.get(idx).lifetime < 0.0f) {
                 groundItems.add(new Item(projectiles.get(idx)));
+                if (projectiles.get(idx).data.type == ItemType.RUBBER_CHICKEN) {
+                    SfxMusic.rubber.play();
+                }
                 projectiles.removeIndex(idx);
                 SfxMusic.itemLand.play(0.5f);
             }
@@ -292,11 +299,13 @@ public class GameManager {
 
         //debug stuff
         // cheetos code to skip waves
-        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N) && DebugManager.geeseRemoveKeyEnabled) {
             gooseManager.getGeese().clear();
         }
 
         waveManager.update(dt);
+
+        if (DebugManager.debugMode) DebugManager.enqueue_dt(dt);
 
 
         if (elapsedTime >= timeLimit || waveManager.isFinished() || student.getSanity() == 0) {
@@ -352,39 +361,74 @@ public class GameManager {
             }
         spriteBatch.end();
 
+        drawAimMarker(camera);
         drawEventHud();
         drawInventory();
-        drawSanityBar();
+
+        if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
 
-        // sanity bar
-    private void drawSanityBar() {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
-        Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
-        hudCamera.setToOrtho(false, screenW, screenH);
-        hudCamera.update();
-    // sanity bar pos (used shape rendering )
-        float barX = 20.0f;
-        float barY = 120.0f;
-        float barWidth = 200.0f;
-        float barHeight = 20.0f;
-        float sanityRatio = student.getSanity() / student.getMaxSanity() ;
-
-        shape.setProjectionMatrix(hudCamera.combined) ;
-        shape.begin(ShapeType.Line);
-        shape.setColor(Color.WHITE);
-        shape.rect(barX, barY, barWidth, barHeight);
-        shape.end();
-        shape.begin(ShapeType.Filled);
-        if (student.isFlustered()) {
-            shape.setColor(Color.RED);
-        } else {
-            shape.setColor(Color.GREEN);
+    private void drawAimMarker(OrthographicCamera camera) {
+        if (!isRunning || !studentController.isAiming() || !student.getLandingPoint(aimPoint)) {
+            return;
         }
-        shape.rect(barX, barY, barWidth * sanityRatio, barHeight); //
+
+        Item item = student.getSelectedItem();
+        boolean scary = item.data.gooseScareRadius > 0.0f;
+        Color colour = scary ? Color.RED : Color.YELLOW;
+
+        float pulse = 5.0f + 1.5f * MathUtils.sin(elapsedTime * 6.0f);
+
+        Vector2 start = student.getCentre();
+        int dots = (int) (start.dst(aimPoint) / AIM_DOT_GAP);
+
+        shape.setProjectionMatrix(camera.combined);
+
+        shape.begin(ShapeType.Filled);
+        shape.setColor(colour);
+        for (int i = 1; i < dots; i++) {
+            float t = (float) i / dots;
+            float x = start.x + (aimPoint.x - start.x) * t;
+            float y = start.y + (aimPoint.y - start.y) * t;
+            shape.circle(x, y, 1.0f);
+        }
+        shape.circle(aimPoint.x, aimPoint.y, 1.5f);
+        shape.end();
+
+        shape.begin(ShapeType.Line);
+        shape.setColor(colour);
+        shape.circle(aimPoint.x, aimPoint.y, pulse);
         shape.end();
     }
+
+        // sanity bar 
+    // private void drawSanityBar() {
+    //     float screenW = Gdx.graphics.getWidth();
+    //     float screenH = Gdx.graphics.getHeight();
+    //     Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
+    //     hudCamera.setToOrtho(false, screenW, screenH);
+    //     hudCamera.update();
+    // // sanity bar pos (used shape rendering )
+    //     float barX = 20.0f;
+    //     float barY = 120.0f;
+    //     float barWidth = 200.0f;
+    //     float barHeight = 20.0f;
+    //     float sanityRatio = student.getSanity() / student.getMaxSanity() ;
+
+    //     shape.setProjectionMatrix(hudCamera.combined) ;
+    //     shape.begin(ShapeType.Line);
+    //     shape.setColor(Color.WHITE);
+    //     shape.rect(barX, barY, barWidth, barHeight);
+    //     shape.end();
+    //     shape.begin(ShapeType.Filled);
+    //     if (student.isFlustered()) {
+    //         shape.setColor(Color.RED);
+    //     } else {
+    //         shape.setColor(Color.GREEN);
+    //     }
+    //     shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
+    //     shape.end();
+    // }
 
     // draws the inventory on the screen
     private void drawInventory() {
@@ -468,6 +512,6 @@ public class GameManager {
     public void dispose() {
         hiddenEventManager.dispose();
         hudFont.dispose();
-        shape.dispose();
+        // shape.dispose();
     }
 }

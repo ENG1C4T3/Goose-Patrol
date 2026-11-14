@@ -3,6 +3,7 @@ package io.mapjhak.goosepatrol.entities;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.MathUtils;
@@ -33,6 +34,24 @@ public class Entity {
         float radius
     ) {
         sprite = new Sprite(texture);
+        
+        // Note for future editors. If you need to edit a sprite,
+        // It may make more sense for you to set its centre
+        // The Sprite.setPosition method bases itself off of the lower right corner.
+        sprite.setCenter(centre.x, centre.y);
+        collision = new Circle(centre, radius);
+
+        this.centre = centre;
+        this.rotation = rotation;
+    }
+
+    public Entity(
+        TextureRegion textureRegion,
+        Vector2 centre,
+        float rotation,
+        float radius
+    ) {
+        sprite = new Sprite(textureRegion);
         
         // Note for future editors. If you need to edit a sprite,
         // It may make more sense for you to set its centre
@@ -109,9 +128,6 @@ public class Entity {
     public boolean collidesWith(Entity otherEntity) {
         return
         collision.overlaps(
-            otherEntity.collision
-        ) ||
-        collision.contains(
             otherEntity.collision
         );
     }

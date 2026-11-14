@@ -2,10 +2,10 @@
 2026 ENG1 Project @ York Uni
 
 ## Authors 
-- Ainsworth Coultart
 - Michael Tahiroğlu
+- Ainsworth Coultart
 - Pritam Lokanathan
-- Alex Hutchcroft
-- Hasnain Naqvi
 - Jawed Yari
+- Hasnain Naqvi
+- Alex Hutchcroft
 - Kaan Barlas

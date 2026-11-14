@@ -29,6 +29,10 @@ public class HiddenEventManager {
         events.add(event);
     }
 
+    public Array<HiddenEvent> getHiddenEvents() {
+        return events;
+    }
+
     // check if the player can trigger an event then ++ count
     // and check for ongoing event
     public void checkEvents(float dt, Student student, Array<Projectile> projectiles) {

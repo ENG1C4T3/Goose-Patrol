@@ -3,7 +3,9 @@ package io.mapjhak.goosepatrol.managers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -22,26 +24,38 @@ import io.mapjhak.goosepatrol.entities.Student;
 // the game screen only needs to call update(), draw() and dispose()
 public class GooseManager {
     // spawning
-    private static final int START_GEESE = 3;
-    private static final int MAX_GEESE = 8;
-    private static final float SPAWN_INTERVAL = 6.0f; // seconds between new geese
     private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
     private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
+    private static final float[][] LAKE_SPAWN_POINTS = {
+        { 136.0f, 88.0f }, { 168.0f, 56.0f }, { 216.0f, 40.0f },
+        { 728.0f, 104.0f }, { 776.0f, 136.0f }, { 1000.0f, 88.0f }
+    };
+    private static final float SPAWN_JITTER = 6.0f;
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
     private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
-    private static final FileHandle TEXTURE_PATH = Gdx.files.internal("goose.png");
 
     private final Array<Goose> geese = new Array<>();
-    private final Texture gooseTexture;
     private final Student student;
     private final Rectangle bounds;
 
-    private float spawnTimer = 0.0f;
     private int dispersedCount = 0;
 
     // reused when picking a spawn point so no new objects each time
     private final Vector2 candidate = new Vector2();
     private final Vector2 bestSpawn = new Vector2();
+
+    // animation parameters
+    private static final String WALK_ANIM_PATH = "animations/goose/walk.png";
+    private static final String THROW_ANIM_PATH = "animations/goose/attack.png";
+    private static final int SLICE_SIZE = 25;
+    private static final int SLICES_X = 2;
+    private static final int SLICES_Y = 2;
+
+    // animation
+    private static final float WALK_FRAME_T = 0.1f;
+    private static final float ATTACK_FRAME_T = 0.15f;
+    private static Animation<TextureRegion> walkAnimation;
+    private static Animation<TextureRegion> attackAnimation;
 
     private final Array<Long> soundInstanceIDs = new Array<>();
 
@@ -49,11 +63,8 @@ public class GooseManager {
     GooseManager(Student student, Rectangle mapbounds) {
         this.student = student;
         this.bounds = new Rectangle(mapbounds);
-        gooseTexture = new Texture(TEXTURE_PATH);
-
-        for (int i = 0; i < START_GEESE; i++) {
-            spawnGoose();
-        }
+        
+        loadTextures();
     }
 
 
@@ -61,13 +72,6 @@ public class GooseManager {
     // groundItems are the items lying on the map, eaten food is removed from array. it can be null if there are no items yet
     // returns true if the student lost sanity this frame so the caller can play a sound
     boolean update(float dt, Array<Item> groundItems) {
-        // the timer keeps counting while there are 8 geese so new one comes in as soon as there is space again
-        spawnTimer += dt;
-        if (spawnTimer >= SPAWN_INTERVAL && geese.size < MAX_GEESE) {
-            spawnTimer = 0.0f;
-            spawnGoose();
-        }
-
         boolean studentHit = false;
 
         // going backwards means removing a goose doesn't skip the next one
@@ -89,11 +93,15 @@ public class GooseManager {
                 if (student.onGooseContact()) {
                     SfxMusic.studentHit.play(0.5f);
                     studentHit = true;
+                    goose.attack();
                 }
             }
 
+            updateAnimations();
+
             if (goose.isDispersed()) {
                 geese.removeIndex(i);
+                removeSound(i);
                 dispersedCount++;
             }
         }
@@ -142,14 +150,19 @@ public class GooseManager {
         return geese.size == 0;
     }
 
+    void clearGeese() {
+        geese.clear();
+        stopSounds();
+    }
+
     // frees the shared goose texture, call this when the game screen is disposed
     void dispose() {
-        gooseTexture.dispose();
+        
     }
 
     // Private Helpers
     
-// did this cuz alll the geese just walk to the student and accumulate in one particualr spot 
+// did this cuz all the geese just walk to the student and accumulate in one particualr spot 
 // as the game progresses and makes it seems like theres one goose only 
 // this just checks every pair and if they are to close  and pushes them apart a bit
 
@@ -269,7 +282,7 @@ public class GooseManager {
         float minDist2 = MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE;
 
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
-            randomEdgePoint(candidate);
+            randomLakePoint(candidate);
             float dist2 = candidate.dst2(student.getCentre());
             if (dist2 > bestDist2) {
                 bestSpawn.set(candidate);
@@ -281,7 +294,7 @@ public class GooseManager {
         }
 
         // goose copies the spawn point so passing bestSpawn is safe
-        geese.add(new Goose(gooseTexture, bestSpawn, student));
+        geese.add(new Goose(walkAnimation.getKeyFrame(0.0f), bestSpawn, student));
 
         // add a sound instance for the spawned goose and set it to loop.
         long gooseSoundInstance = SfxMusic.honk.play(0.2f);
@@ -305,10 +318,15 @@ public class GooseManager {
 
     // stop all the sounds
     public void stopSounds() {
-        for (long soundID : soundInstanceIDs) {
-            SfxMusic.honk.stop(soundID);
-            soundInstanceIDs.removeRange(0, soundInstanceIDs.size - 1);
+        for (int i = 0; i < soundInstanceIDs.size; i++) {
+            SfxMusic.honk.stop(soundInstanceIDs.get(i));
         }
+        soundInstanceIDs.clear();
+    }
+
+    private void removeSound(int index) {
+        SfxMusic.honk.stop(soundInstanceIDs.get(index));
+        soundInstanceIDs.removeIndex(index);
     }
 
     // pause all the sounds
@@ -322,6 +340,32 @@ public class GooseManager {
     public void resumeSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.resume(soundID);
+        }
+    }
+
+    // updates all texture regions
+    public void updateAnimations() {
+        for (Goose goose : geese) {
+            if (goose.attackTimer > ATTACK_FRAME_T * SLICES_X * SLICES_Y) {
+                goose.getSprite().setRegion(
+                    walkAnimation.getKeyFrame(goose.walkTimer, true)
+                );
+            }
+            else {
+                goose.getSprite().setRegion(
+                    attackAnimation.getKeyFrame(goose.attackTimer, false)
+                );
+            }
+        }
+    }
+    
+    private void randomLakePoint(Vector2 out) {
+        int index = MathUtils.random(LAKE_SPAWN_POINTS.length - 1);
+        out.set(LAKE_SPAWN_POINTS[index][0], LAKE_SPAWN_POINTS[index][1]);
+        out.add(MathUtils.random(-SPAWN_JITTER, SPAWN_JITTER), MathUtils.random(-SPAWN_JITTER, SPAWN_JITTER));
+
+        if (!bounds.contains(out)) {
+            randomEdgePoint(out);
         }
     }
 
@@ -348,6 +392,27 @@ public class GooseManager {
         }
     }
 
-    // updates the sounds played for each goose.
+    // loads the textureRegions for the goose animation
+    private static void loadTextures() {
+        // load sheet textures
+        Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
+        Texture attackSheet = new Texture(Gdx.files.internal(THROW_ANIM_PATH));
 
+        // split sheet into slices
+        TextureRegion[][] walkSlices = TextureRegion.split(walkSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] attackSlices = TextureRegion.split(attackSheet, SLICE_SIZE, SLICE_SIZE);
+
+        // flatten two-dimensional slice arrays into one-dimensional frame arrays
+        TextureRegion[] walkFrames = new TextureRegion[SLICES_X * SLICES_Y];
+        TextureRegion[] attackFrames = new TextureRegion[SLICES_X * SLICES_Y];
+
+        for (int i = 0; i < SLICES_X * SLICES_Y; i++) {
+            walkFrames[i] = walkSlices[i % SLICES_X][i / SLICES_X];
+            attackFrames[i] = attackSlices[i % SLICES_X][i / SLICES_X];
+        }
+
+        // create animations
+        walkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, walkFrames);
+        attackAnimation = new Animation<TextureRegion>(ATTACK_FRAME_T, attackFrames);
+    }
 }

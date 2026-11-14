@@ -60,7 +60,7 @@ public class ItemData {
         this.gooseScareRadius = gooseScareRadius;
     }
 
-    public static ItemData item_1 = new ItemData(
+    public static ItemData sliceOfBread = new ItemData(
         new Texture(Gdx.files.internal("bread-slice.png")),
         "Slice of Bread",
         ItemType.SLICE_OF_BREAD,
@@ -75,10 +75,10 @@ public class ItemData {
         0.0f
     );
 
-    public static ItemData item_2 = new ItemData(
-        new Texture(Gdx.files.internal("item2_test.png")),
-        "Item II",
-        ItemType.ITEM_2,
+    public static ItemData rubberChicken = new ItemData(
+        new Texture(Gdx.files.internal("rubber-chicken.png")),
+        "Rubber Chicken",
+        ItemType.RUBBER_CHICKEN,
         100.0f,
         true,
         false,
@@ -92,7 +92,7 @@ public class ItemData {
 
     // missing item. this is returned by ItemData.getFromType
     // if it can't find the given item type.
-    public static ItemData item_missing = new ItemData(
+    public static ItemData missingItem = new ItemData(
         new Texture(Gdx.files.internal("item_missing.png")),
         "MISSING ITEM",
         ItemType.MISSING_ITEM,
@@ -109,9 +109,9 @@ public class ItemData {
 
     public static ItemData getFromType(ItemType type) {
         switch (type) {
-            case SLICE_OF_BREAD: return item_1;
-            case ITEM_2: return item_2;
-            default: return item_missing;
+            case SLICE_OF_BREAD: return sliceOfBread;
+            case RUBBER_CHICKEN: return rubberChicken;
+            default: return missingItem;
         }
     }
 }

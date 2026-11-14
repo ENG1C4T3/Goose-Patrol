@@ -6,11 +6,13 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameManager;
+import com.badlogic.gdx.graphics.Color;
 
 
 public class GameScreen extends ScreenAdapter{
@@ -20,6 +22,11 @@ public class GameScreen extends ScreenAdapter{
     boolean isRunning;
 
     Label timerLabel;
+    Label itemsLabel;
+    Label eventsLabel;
+
+    ProgressBar bar;
+    ProgressBar.ProgressBarStyle barStyle;
 
     public GameScreen(Main game){
         super(game);
@@ -54,6 +61,28 @@ public class GameScreen extends ScreenAdapter{
         timerLabel = new Label("Time: 05:00", skin);
         timerLabel.setPosition(stage.getWidth() /2, stage.getHeight()-50);
         stage.addActor(timerLabel);
+
+        itemsLabel = new Label("", skin);
+        itemsLabel.setPosition(20, 755);
+        stage.addActor(itemsLabel);
+
+        eventsLabel = new Label("", skin);
+        eventsLabel.setPosition(20, 730);
+        stage.addActor(eventsLabel);
+
+        updateCounters();
+
+        //Sanity bar 
+
+        barStyle = new ProgressBar.ProgressBarStyle(skin.newDrawable("white", Color.DARK_GRAY), skin.newDrawable("white", Color.GREEN));
+        barStyle.knobBefore = barStyle.knob;
+        barStyle.knob.setMinSize(0, 20);
+        barStyle.background.setMinSize(0, 20);
+        //0 to max sanity and apears upper left of the screen 
+        bar = new ProgressBar(0, gameManager.getStudent().getMaxSanity(), 0.5f, false, barStyle);
+        bar.setPosition(20, 790);
+        bar.setSize(200, bar.getPrefHeight());
+        stage.addActor(bar);
 
         TextButton pauseButton = new TextButton("||", skin);
         pauseButton.setSize(40, 40);
@@ -151,13 +180,21 @@ public class GameScreen extends ScreenAdapter{
             int minutes = (int) elapsedTime/60;
             int seconds = (int) elapsedTime%60;
             timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
+            bar.setValue(gameManager.getStudent().getSanity());
         }
+        // update even while paused
+        updateCounters();
         pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
         // bringing back the UI after game is rendered
         stage.getViewport().apply();
         super.render(delta);
 
+    }
+
+    private void updateCounters() {
+        itemsLabel.setText("Items used: " + gameManager.getItemsUsed());
+        eventsLabel.setText("Events found: " + gameManager.getEventsTriggered() + "/" + gameManager.getEventCount());
     }
 
     @Override
