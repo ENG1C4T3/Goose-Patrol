@@ -82,7 +82,6 @@ public class GameManager {
     private float elapsedTime = 0f;
     private final float timeLimit = 300f;
 
-    private int itemsUsed = 0;
     private Array<Item> groundItems = new Array<>();
     private Array<Projectile> projectiles = new Array<>();
 
@@ -102,7 +101,6 @@ public class GameManager {
 
     public void startGame() {
         elapsedTime = 0f;
-        itemsUsed = 0;
 
         waveManager.start();
 
@@ -120,8 +118,6 @@ public class GameManager {
     }
 
     public void useItem() {
-        itemsUsed = itemsUsed + 1;
-
         Item item = student.getSelectedItem();
 
         if (item.data.isConsumable) {
@@ -167,8 +163,9 @@ public class GameManager {
     }
 
 
+    // the student counts every item it throws or eats, so the number is kept in one place
     public int getItemsUsed() {
-        return itemsUsed;
+        return student.getItemsUsed();
     }
 
 
@@ -183,6 +180,11 @@ public class GameManager {
     // retrieves event count from HiddenEventManager
     public int getEventsTriggered() {
         return hiddenEventManager.getTriggeredCount();
+    }
+
+    // how many hidden events there are on the map in total
+    public int getEventCount() {
+        return hiddenEventManager.getEventCount();
     }
 
     // getter
