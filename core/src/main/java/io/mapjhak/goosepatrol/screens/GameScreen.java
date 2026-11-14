@@ -78,7 +78,7 @@ public class GameScreen extends ScreenAdapter{
         barStyle.knobBefore = barStyle.knob;
         barStyle.knob.setMinSize(0, 20);
         barStyle.background.setMinSize(0, 20);
-        //0 to max sanity and apears bottom left of the screen 
+        //0 to max sanity and apears upper left of the screen 
         bar = new ProgressBar(0, gameManager.getStudent().getMaxSanity(), 0.5f, false, barStyle);
         bar.setPosition(20, 790);
         bar.setSize(200, bar.getPrefHeight());
@@ -187,7 +187,7 @@ public class GameScreen extends ScreenAdapter{
     }
 
     private void updateCounters() {
-        itemsLabel.setText("Item used: " + gameManager.getItemsUsed());
+        itemsLabel.setText("Items used: " + gameManager.getItemsUsed());
         eventsLabel.setText("Events found: " + gameManager.getEventsTriggered() + "/" + gameManager.getEventCount());
     }
 
