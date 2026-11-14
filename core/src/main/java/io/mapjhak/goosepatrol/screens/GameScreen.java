@@ -22,6 +22,8 @@ public class GameScreen extends ScreenAdapter{
     boolean isRunning;
 
     Label timerLabel;
+    Label itemsLabel;
+    Label eventsLabel;
 
     ProgressBar bar;
     ProgressBar.ProgressBarStyle barStyle;
@@ -60,15 +62,25 @@ public class GameScreen extends ScreenAdapter{
         timerLabel.setPosition(stage.getWidth() /2, stage.getHeight()-50);
         stage.addActor(timerLabel);
 
+        itemsLabel = new Label("", skin);
+        itemsLabel.setPosition(20, 755);
+        stage.addActor(itemsLabel);
+
+        eventsLabel = new Label("", skin);
+        eventsLabel.setPosition(20, 730);
+        stage.addActor(eventsLabel);
+
+        updateCounters();
+
         //Sanity bar 
 
         barStyle = new ProgressBar.ProgressBarStyle(skin.newDrawable("white", Color.DARK_GRAY), skin.newDrawable("white", Color.GREEN));
         barStyle.knobBefore = barStyle.knob;
         barStyle.knob.setMinSize(0, 20);
         barStyle.background.setMinSize(0, 20);
-        //0 to max sanity and apears bottom left of the screen 
+        //0 to max sanity and apears upper left of the screen 
         bar = new ProgressBar(0, gameManager.getStudent().getMaxSanity(), 0.5f, false, barStyle);
-        bar.setPosition(20, 120);
+        bar.setPosition(20, 790);
         bar.setSize(200, bar.getPrefHeight());
         stage.addActor(bar);
 
@@ -164,12 +176,19 @@ public class GameScreen extends ScreenAdapter{
             timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
             bar.setValue(gameManager.getStudent().getSanity());
         }
+        // update even while paused
+        updateCounters();
         pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
         // bringing back the UI after game is renderd
         stage.getViewport().apply();
         super.render(delta);
 
+    }
+
+    private void updateCounters() {
+        itemsLabel.setText("Items used: " + gameManager.getItemsUsed());
+        eventsLabel.setText("Events found: " + gameManager.getEventsTriggered() + "/" + gameManager.getEventCount());
     }
 
     @Override
