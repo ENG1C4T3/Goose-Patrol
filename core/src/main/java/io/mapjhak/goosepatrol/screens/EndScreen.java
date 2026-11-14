@@ -1,6 +1,7 @@
 package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
@@ -21,7 +22,7 @@ public class EndScreen extends ScreenAdapter {
         // remove this when uve done the full thing
         System.out.println("Items used: " + gameManager.getItemsUsed()); 
         System.out.println("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD)); 
-        System.out.println("Item 2 used: " + gameManager.getItemsUsed(ItemType.ITEM_2));
+        System.out.println("Item 2 used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
         System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount()); 
         System.out.println("Event score: " + gameManager.getEventScore()); 
 
@@ -34,7 +35,7 @@ public class EndScreen extends ScreenAdapter {
         breadLabel.setPosition(500, 460);
         stage.addActor(breadLabel);
         
-        Label item2Label = new Label("Item 2 used: " + gameManager.getItemsUsed(ItemType.ITEM_2), skin);
+        Label item2Label = new Label("Item 2 used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN), skin);
         item2Label.setPosition(500, 420);
         stage.addActor(item2Label);
         
