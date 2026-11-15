@@ -60,24 +60,25 @@ public class WaveManager {
 
             waveCleared = true;
             message = "Wave " + getWaveNumber() + " Completed!";
-            messageTimer = COMPLETED_COUNTDOWN;
+            messageTimer = Math.min(COMPLETED_COUNTDOWN, WAVE_DURATION - timePassed);
             showCountdown = true;
         }
 
+        
         // next wave only ever starts on schedule, cleared or not
-        if (timePassed < WAVE_DURATION) {
+        boolean countdownOver = waveCleared && messageTimer <= 0f;
+        if (timePassed < WAVE_DURATION && !countdownOver) {
             return;
         }
 
         // cap @ 5
         if (currentWave == waves.length - 1) {
-            gameFinished = true;
             return;
         }
 
         // go to next wave
         currentWave++;
-        timePassed -= WAVE_DURATION; // keeps waves lined up with the main timer
+        timePassed = 0.f;
         waveCleared = false;
         message = "Wave " + getWaveNumber() + " Incoming!";
         messageTimer = INCOMING_DURATION;
