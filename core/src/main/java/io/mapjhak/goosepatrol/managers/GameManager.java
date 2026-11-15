@@ -72,7 +72,7 @@ public class GameManager {
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(960.0f, 448.0f, 32.0f, 32.0f);
 
     // hidden events messages
-    private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("default_ui/lilita-hud.fnt"));
+    private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("goose-skin/lilita-hud.fnt"));
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
