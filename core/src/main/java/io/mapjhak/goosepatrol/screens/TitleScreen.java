@@ -67,6 +67,17 @@ public class TitleScreen extends ScreenAdapter{
         });
         stage.addActor(settingsButton);
 
+        TextButton quitButton = new TextButton("Quit", skin);
+        quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        quitButton.setPosition((stage.getWidth() - BUTTON_WIDTH) / 2f, (stage.getHeight() - BUTTON_HEIGHT) / 2f - BUTTON_HEIGHT -20);
+        quitButton.addListener(new ClickListener() {
+            @Override 
+            public void clicked(InputEvent event, float x, float y) {
+                Gdx.app.exit();
+            }
+        });
+        stage.addActor(quitButton);
+
     }
 
     @Override
