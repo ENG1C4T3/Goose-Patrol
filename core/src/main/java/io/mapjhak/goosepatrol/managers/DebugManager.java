@@ -10,15 +10,37 @@ import com.badlogic.gdx.utils.Array;
 import io.mapjhak.goosepatrol.components.HiddenEvent;
 import io.mapjhak.goosepatrol.entities.Goose;
 
+/**
+ * DebugManager is a tool created specifically for development to keep track of
+ * collisions, add debugs tools to speed up testing, and track performance
+ */
+
 public class DebugManager {
+    /**
+     * If true, debug mode is enabled.
+     */
     public static final boolean debugMode = false;
+
+    /**
+     * Controls gameplay speed in debug mode
+     */
     public static final float speedFactor = 1.0f;
+
+    /**
+     * Controls if there is a geese removal key within debug mode
+     */
     public static final boolean geeseRemoveKeyEnabled = false;
 
     private static final ShapeRenderer renderer = new ShapeRenderer();
 
+    /**
+     * Used to keep track of the last ten frame times
+     */
     private static final float[] dt_queue = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 
+    /**
+     * @return the largest frame time out of the values in the queue
+     */
     private static final float dt_queue_max() {
         float dt_max = -1.0f;
         for (float dt : dt_queue) if (dt_max < dt) dt_max = dt;
@@ -26,13 +48,22 @@ public class DebugManager {
         return dt_max;
     }
 
-    private  static final float dt_queue_avg() {
+    /**
+     * @return the average frame time out of the values in the queue
+     */
+    private static final float dt_queue_avg() {
         float dt_avg = 0.0f;
         for (float dt : dt_queue) dt_avg += dt * 0.1f;
 
         return dt_avg;
     }
 
+    /**
+     * Draws four circles around one {@link com.badlogic.gdx.math.Circle}
+     * using the {@link com.badlogic.gdx.graphics.glutils.ShapeRenderer}.
+     * This makes the lines a little bit easier to see.
+     * @param circle the circle to draw
+     */
     private static final void drawCircle(Circle circle) {
         for (int i = 0; i < 4; i++) {
             int x = i % 2;
@@ -47,6 +78,12 @@ public class DebugManager {
         }
     }
 
+    /**
+     * Draws four rectangles around one {@link com.badlogic.gdx.math.Rectangle}
+     * usong the {@link com.badlogic.gdx.graphics.glutils.ShapeRenderer}.
+     * This makes the lines a little bit easier to see.
+     * @param rectangle
+     */
     private static final void drawRect(Rectangle rectangle) {
         for (int i = 0; i < 4; i++) {
             int x = i % 2;
@@ -56,6 +93,10 @@ public class DebugManager {
 
     }
 
+    /**
+     * Adds the most recent frame time to the frame queue
+     * @param dt frame time to add
+     */
     public static final void enqueue_dt(float dt) {
         for (int i = 0; i < dt_queue.length - 1; i++) {
             dt_queue[i + 1] = dt_queue[i];
@@ -64,6 +105,12 @@ public class DebugManager {
         dt_queue[0] = dt;
     }
 
+    /**
+     * Each tick, does the debug steps it has to do
+     * @param game game statistics
+     * @param hiddenEventManager hidden events
+     * @param gameWalls the collision rectangles for game walls
+     */
     public static final void tick(
         GameManager game,
         HiddenEventManager hiddenEventManager,

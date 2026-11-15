@@ -11,14 +11,34 @@ import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.managers.DebugManager;
 import io.mapjhak.goosepatrol.managers.GameManager;
 
+/**
+ * Screen displayed at the end of the game.
+ * Shows the player's items used and score and gives the option to
+ * Play again or return to the main menu.
+ */
 public class EndScreen extends ScreenAdapter {
+
+    /**
+     * {@link io.mapjhak.goosepatrol.managers.GooseManager} to extract the data from.
+     */
     GameManager gameManager;
 
+
+    /**
+     * Constructs the End Screen
+     *
+     * @param game          The {@link io.mapjhak.goosepatrol.Main} instance, used for screen transitions
+     * @param gameManager   The {@link io.mapjhak.goosepatrol.managers.GooseManager} with all the data to show
+     */
     public EndScreen(Main game, GameManager gameManager) {
         super(game);
         this.gameManager = gameManager;
     }
 
+    /**
+     * Called when this screen becomes the current screen of the game.
+     * Initialises the UI stage including game over message, game stats and nav buttons
+     */
     @Override
     public void show() {
         super.show();
@@ -65,18 +85,32 @@ public class EndScreen extends ScreenAdapter {
         stage.addActor(menuButton);
     }
 
+    /**
+     * Helper Method to add a horizontally centred label
+     * @param text  The Text to display.
+     * @param y     The y-cord of the label.
+     */
     private void addCentredLabel(String text, float y) {
         Label label = new Label(text, skin);
         label.setPosition((stage.getWidth() - label.getWidth()) / 2f, y);
         stage.addActor(label);
     }
 
+    /**
+     * Renders the screen.
+     * Clears the background to black before rendering ui
+     *
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.BLACK);
         super.render(delta);
     }
 
+    /**
+     * Cleans up of resources used by this scene
+     */
     @Override
     public void dispose() {
         super.dispose();
