@@ -1,12 +1,5 @@
 package io.mapjhak.goosepatrol.entities;
 
-// Student Class, implements the controllable protagonist of the game.
-
-// The student class is the player character.
-// It stores the inventory, the sanity bar, handles movement, aiming and item use.
-// It does not read the keyboard or mouse itself,
-// StudentController does it, so this class stays easy to test and reuse.
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -18,6 +11,11 @@ import com.badlogic.gdx.math.Vector2;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 
+/**
+ * Student class. Stores the player character, its inventory and sanity.
+ * Handles movement, aiming and item use. Inputs are managed by
+ * {@link io.mapjhak.goosepatrol.components.StudentController}
+ */
 public class Student extends Entity {
 
     // pixels per second at full sanity
@@ -44,7 +42,7 @@ public class Student extends Entity {
     // sprite flickers oer second while startled
     private static final float FLICKER_RATE = 10.0f;
 
-    // items
+     // How many items the student can carry
     public static final int MAX_INVENTORY_SIZE = 10;
 
     // pixels per second
@@ -96,10 +94,19 @@ public class Student extends Entity {
 
     private boolean flusteredCheck = false;
 
+    /**
+     * Creates this student with full sanity and starting items
+     * @param spawnPoint where the student starts, copied into its centre
+     */
      public Student(Vector2 spawnPoint) {
         this(loadTextures(), spawnPoint);
     }
 
+    /**
+     * Creates this student with an initial animation frame
+     * @param texture to use for the student
+     * @param spawnPoint where the student starts, copied into its centre
+     */
     private Student(TextureRegion texture, Vector2 spawnPoint) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
@@ -110,7 +117,10 @@ public class Student extends Entity {
 
     // Movement and Aiming
 
-    // sets the direction the student wants to walk in(0. 0) means stand still.
+    /**
+     * Sets movement direction. Normalised so diagonal movement is not faster
+     * @param pos direction to move in, (0, 0) to stop
+     */
     public void setMoveDirection(Vector2 pos) {
         moveDirection.set(pos);
 
@@ -120,13 +130,18 @@ public class Student extends Entity {
         }
     }
 
+    /**
+     * @return movement direction, not a copy
+     */
     public Vector2 getMoveDirection() {
         return moveDirection;
     }
 
 
-    // turns the student towards a point in world coordinates.
-    // rotation is in radians, 0 = right, counter-clockwise like libGDX.
+    /**
+     * Turns the student towards a point, keeping its aim if the point is very close
+     * @param aim point to face in world coordinates
+     */
     public void aimAt(Vector2 aim) {
         // the cursor is exactly on the student so keep the old aim.
         if (aim.epsilonEquals(getCentre(), 2.0f)) {
@@ -138,12 +153,17 @@ public class Student extends Entity {
         );
     }
 
-    // Set the student's movement bounds. pass null to remove bound.
+    /**
+     * Sets the area the student can move within
+     * @param bounds to copy for movement, null to remove bounds
+     */
     public void setMovementBounds(Rectangle bounds) {
         movementBounds = (bounds == null) ? null : new Rectangle(bounds);
     }
 
-    // the speed drops as sanity drops so getting mobbed has a cost without a "game over" health bar.
+    /**
+     * @return movement speed in px/s, reduced when sanity is low
+     */
     public float getCurrentSpeed() {
         float sanityRatio = sanity / MAX_SANITY;
         return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
@@ -151,35 +171,51 @@ public class Student extends Entity {
 
     // Sanity
 
+    //getter
     public float getSanity() {
         return sanity;
     }
 
+    //getter
     public float getMaxSanity() {
         return MAX_SANITY;
 
     }
 
-    // keeps sanity between 0 and MAX_SANITY
+    /**
+     * Sets sanity keeping it between 0 and the maximum
+     * @param newSanity to set
+     */
     public void setSanity(float newSanity) {
         sanity = MathUtils.clamp(newSanity, 0.0f, MAX_SANITY);
     }
 
+    /**
+     * Changes sanity keeping it between 0 and the maximum
+     * @param deltaSanity amount to add, negative to reduce sanity
+     */
     public void changeSanity(float deltaSanity) {
         setSanity(sanity + deltaSanity);
     }
 
+    /**
+     * @return true if sanity is below the flustered threshold
+     */
     public boolean isFlustered() {
         return sanity < FLUSTERED_THRESHOLD;
     }
 
+    /**
+     * @return true while the student is startled and ignores any more goose contact
+     */
     public boolean isStartled() {
         return startledTimer > 0.0f;
     }
 
-    // call this when a goose touches the student.
-    // returns true if sanity was lost so the caller can play a sound.
-    // while startled more contact is ignored. this stops a crowd of geese from draining all sanity in a single frame.
+    /**
+     * Reduces sanity on goose contact and starts a short safe window
+     * @return true if contact was handled, false if already startled
+     */
     public boolean onGooseContact() {
         if (isStartled()) {
             return false;
@@ -191,7 +227,11 @@ public class Student extends Entity {
 
     // Item Methods
 
-    // returns false if the inventory is full or the item is null.
+    /**
+     * Adds an item to the first empty slot
+     * @param item to add to the inventory
+     * @return true if added, false if item is null or inventory is full
+     */
     public boolean addItem(Item item) {
         if (item == null) {
             return false;
@@ -205,7 +245,11 @@ public class Student extends Entity {
         return false; // every slot is full
     }
 
-    // returns null if there is no item at that index.
+    /**
+     * Gets an item from the inventory
+     * @param index of the inventory slot, starting from 0
+     * @return item in that slot, null if empty or invalid
+     */
     public Item getItem(int index) {
         if (!isValidSlot(index)) {
             return null;
@@ -213,10 +257,17 @@ public class Student extends Entity {
         return items[index];
     }
 
+    /**
+     * @return inventory array directly null for empty slots
+     */
     public Item[] getItems() {
         return items;
     }
 
+    /**
+     * Removes an item and shifts later items left. Moves selection back if empty
+     * @param index of the slot to remove, starting from 0. Invalid indices are ignored
+     */
     public void removeItem(int index) {
         if (!isValidSlot(index)) {
             return ;
@@ -232,31 +283,46 @@ public class Student extends Entity {
         while (getSelectedItem() == null && selectedSlot > 0) selectedSlot--;
     }
 
-    // selects an inventory slot, ignores slots that hold no item.
+    /**
+     * Selects an inventory slot, even if empty. Invalid indices are ignored
+     * @param index of the slot to select starting from 0
+     */
     public void selectedSlot(int index) {
         if (isValidSlot(index)) {
             selectedSlot = index;
         }
     }
 
+    // getter
     public int getSelectedSlot() {
         return selectedSlot;
     }
 
-    // gets the item selected by the player.
+     // gets the item selected by the player.
     public Item getSelectedItem() {
         return getItem(selectedSlot);
     }
 
+    /**
+     * @return total number of items thrown or consumed
+     */
     public int getItemsUsed() {
         return itemsUsed;
     }
 
-    // this one is used for the end screen
+    /**
+     * @param type of item to count, must not be null
+     * @return number of that item type thrown or consumed
+     */
     public int getItemsUsed(ItemType type) {
         return itemsUsedByType[type.ordinal()];
     }
 
+    /**
+     * Calculates where the selected projectile would land, it ignores collisions
+     * @param out to store the landing point, unchanged if it cannot be calculated
+     * @return true if the selected item is a projectile and the point was calculated
+     */
     public boolean getLandingPoint(Vector2 out) {
         Item item = getSelectedItem();
         if (item == null || !item.data.isProjectile) {
@@ -269,8 +335,11 @@ public class Student extends Entity {
         return true;
     }
 
-    // throws the selected item in the aim direction.
-    // returns the new Projectile or null if the item cannot be thrown.
+    /**
+     * Throws the selected item in the aim direction and removes it from inventory.
+     * Updates use counts, starts the throw animation and plays a sound
+     * @return projectile if thrown, null if the slot is empty or item cannot be thrown
+     */
     public Projectile throwSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isProjectile) {
@@ -295,8 +364,11 @@ public class Student extends Entity {
     }
 
 
-    // eats or uses the selected item for its sanity gain.
-    // returns true if an item was consumed.
+    /**
+     * Uses the selected item for its sanity gain and removes it from inventory.
+     * Updates use counts and plays a sound
+     * @return true if an item was consumed
+     */
     public boolean consumeSelectedItem() {
         Item item = getSelectedItem();
         if (item == null || !item.data.isConsumable) {
@@ -312,7 +384,12 @@ public class Student extends Entity {
     }
 
 
-    // tick for the Student class. moves the student and updates to look.
+    /**
+     * Moves the student and updates timers, animations and appearance.
+     * Plays a sound when the student becomes flustered
+     * @param dt time since last frame in seconds
+     * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
+     */
     @Override
     public void tick(float dt) {
         if (startledTimer > 0.0f) {
@@ -357,13 +434,17 @@ public class Student extends Entity {
     }
 
     // private helpers.
+    /**
+     * @param index of the slot to check
+     * @return true if the index is within the inventory even if the slot is empty
+     */
     private boolean isValidSlot(int index) {
         return index >= 0 && index < MAX_INVENTORY_SIZE;
     }
 
-    // gives visual feedback for the student's state. the customer asked for,
-    // every event to use more than one medium so this pairs with,
-    // the sound that the caller plays when onGooseContact returns true.
+    /**
+     * Updates animation tints the student red when flustered and flickers when startled
+     */
     private void updateAppearance() {
         float green = 1.0f;
         float blue = 1.0f;
@@ -395,8 +476,10 @@ public class Student extends Entity {
         getSprite().setColor(1.0f, green, blue, alpha);
     }
 
-    // loads the walking and throwing animations.
-
+    /**
+     * Loads the walking and throwing animations
+     * @return first walking frame for the student sprite
+     */
     private static TextureRegion loadTextures() {
         // load sheet textures
         Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
@@ -426,11 +509,21 @@ public class Student extends Entity {
         return walkAnimation.getKeyFrame(0.0f);
     }
 
-    // a hitbox a bit smaller than the sprite feels fair in a bullet hell style game.
+    /**
+     * Provides a hitbox radius for the items
+     * @param texture to calculate the radius from
+     * @return radius scaled down from half the shorter texture dimension
+     */
     private static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
     }
 
+    /**
+     * Alternative hitbox radius calculation for animations tehy are stored as
+     * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
+     * @param textureRegion to calculate the radius from
+     * @return radius scaled down from half the shorter frame dimension
+     */
     private static float hitboxRadius(TextureRegion textureRegion) {
         return Math.min(textureRegion.getRegionWidth(), textureRegion.getRegionHeight()) * HITBOX_SCALE * 0.5f;
     }
