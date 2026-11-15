@@ -122,6 +122,7 @@ public class GameScreen extends ScreenAdapter{
                 game.setScreen(new GameScreen(game));
                 SfxMusic.gameMusic.stop();
                 SfxMusic.gameMusic.play();
+                SfxMusic.gameMusic.pause();
             }
         });
         pauseMenu.addActor(restartButton);
