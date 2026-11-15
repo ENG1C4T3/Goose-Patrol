@@ -8,25 +8,47 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.mapjhak.goosepatrol.Main;
 
-/** Top Level Screen class. Used so we don't need to implement the empty functions in all other screens
- * Extend this class for new game screens*/
+/** Top Level Screen class that implements LibGDX's {@link Screen} interface.
+ * Used as a base class so we don't need to implement the empty functions in
+ * all other screens. Provides standard UI {@link Stage}, a {@link Skin} shared
+ * across all screens, and a fixed virtual viewport for consistent scaling
+ *
+ * Extend this class when adding new screens
+ */
 public class ScreenAdapter implements Screen {
+
+    /** Main game class to handle screen transitions and game state */
     final Main game;
+    /** Standardised width for buttons across all screens */
     int BUTTON_WIDTH = 150;
+    /** Standardised height for buttons across all screens */
     int BUTTON_HEIGHT = 50;
 
     // the menus are layed out for a 1200x900 window same as the launcher
     // FitViewport scales that to the size
+    /** Virtual width for the UI  */
     static final float UI_WIDTH = 1200f;
+    /** Virtual height for the UI */
     static final float UI_HEIGHT = 900f;
 
+    /** The Scene2D stage used for managing and drawing UI actors. */
     Stage stage;
+    /** The Scene2D Skin containing textures, fonts and styles */
     Skin skin;
 
+    /**
+     * Constructs a new screen adapter
+     * @param game The main game instance
+     */
     public ScreenAdapter(Main game) {
         this.game = game;
     }
 
+    /**
+     * Called when this screen becomes the current screen for the game.
+     * Initializes the UI {@link Stage} with a {@link FitViewport}, sets the input processor,
+     * and loads the default UI {@link Skin} with linear texture filtering for smooth fonts.
+     */
     @Override
     public void show() {
         // Prepare your screen here.
@@ -37,6 +59,11 @@ public class ScreenAdapter implements Screen {
         skin.getFont("LilitaOne20px").getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
     }
 
+    /**
+     * Renders the screen and updates the UI stage.
+     *
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         // Draw your screen here. "delta" is the time since last render in seconds.
@@ -45,7 +72,14 @@ public class ScreenAdapter implements Screen {
 
         stage.draw();
     }
-
+    /**
+     * Called when the application is resized.
+     * Updates the stage's viewport to ensure UI elements scale correctly and
+     * click coordinates remain accurate (cause they didn't for the longest time).
+     *
+     * @param width  The new width of the window in pixels.
+     * @param height The new height of the window in pixels.
+     */
     @Override
     public void resize(int width, int height) {
         // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
@@ -57,22 +91,34 @@ public class ScreenAdapter implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Invoked when your application is unfocused
+     */
     @Override
     public void pause() {
-        // Invoked when your application is paused.
     }
 
+    /**
+     * Invoked when the application is refocused
+     */
     @Override
     public void resume() {
-        // Invoked when your application is resumed after pause.
     }
 
+    /**
+     * Called when this screen is no longer the current screen for the game.
+     * Clears the active input processor to stop hidden screens  intercepting inputs.
+     */
     @Override
     public void hide() {
         // This method is called when another screen replaces this one.
         Gdx.input.setInputProcessor(null);
     }
 
+    /**
+     * Disposes of all resources allocated by this screen, such as the UI stage and skin.
+     * Should be called when the screen is permanently destroyed.
+     */
     @Override
     public void dispose() {
         // Destroy screen's assets here.
