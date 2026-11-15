@@ -37,7 +37,7 @@ public class Goose extends Entity {
     /**
      * How full a goose gets with each food item
      */
-    private static final float FOOD_SATIETY = 50.0f;
+    private static final float FOOD_SATIETY = 40.0f;
 
 
     /**
@@ -78,11 +78,15 @@ public class Goose extends Entity {
     private final Vector2 foodPosition = new Vector2();
     private final Vector2 scarePosition = new Vector2();
 
-    // reused every frame for the movemnt step so no noew objects each tick
+    // reused every frame for the movemnt step so no new objects each tick
     private final Vector2 movement = new Vector2();
 
-    // the texture comes from GooseManager so all geese can share one
-    // geese keep spawning during the game and loading a new texture for every goose would waste memory
+    /**
+     * Creates this goose
+     * @param textureRegion to use for this goose, for animated textures
+     * @param spawnPoint where the goose exists
+     * @param target sets its target as the student
+     */
     public Goose(TextureRegion textureRegion, Vector2 spawnPoint, Student target) {
         super(textureRegion, spawnPoint.cpy(), 0.0f, hitboxRadius(textureRegion));
         this.target = target;
@@ -90,8 +94,10 @@ public class Goose extends Entity {
 
     // Reactions
 
-    // tell the goose there is food at this point
-    // it only cares if it is chasing and not still digesting
+    /**
+     * Distracts this goose to a piece of food if it's not full
+     * @param food to distract it
+     */
     public void distractTo(Vector2 food) {
         if (state != State.CHASING || isDigesting()) {
             return;
@@ -100,27 +106,36 @@ public class Goose extends Entity {
         state = State.DISTRACTED;
     }
 
-
-    // the food it was walking to is gone(e.g. another goose at it)
+    /**
+     * Forgets the food this goose was chasing when it disappears
+     */
     public void forgetFood() {
         if (state == State.DISTRACTED) {
             state = State.CHASING;
         }
     }
 
-    // attacks player (for visuals only)
+    /**
+     * Sets attach timers, this is a visual-only method used for timing the
+     * attack animation
+     */
     public void attack() {
         attackTimer = 0.0f;
         walkTimer = 0.0f;
     }
 
-
+    /**
+     * @return true if the goose wants food (chasing or distracted and not digesting)
+     */
     public boolean wantsFood() {
         return (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
     }
 
-    // idk if this is best practise but i call this every frame 
-    // the goose is touching food it wants instead of tick()
+    /**
+     * Called every frame to eat some food
+     * @param dt time since last frame
+     * @return result of feed()
+     */
     public boolean eat(float dt) {
         eatTimer += dt;
         if (eatTimer < EAT_DURATION) {
@@ -129,7 +144,10 @@ public class Goose extends Entity {
         return feed();
     }
 
-    // removes the food
+    /**
+     * Feeds food to the goose and updates its state accordingly
+     * @return true if the goose consumed the food
+     */
     public boolean feed() {
         if (!wantsFood()) {
             return false;
@@ -150,8 +168,10 @@ public class Goose extends Entity {
 
     }
 
-    // something scary happened at this point, a full goose doesn't care
-    // getting scared again while fleeing starts the timer again
+    /**
+     * Scares this goose away from a certain point
+     * @param point to scare this goose away from
+     */
     public void scareFrom(Vector2 point) {
         if (state == State.LEAVING) {
             return;
@@ -184,14 +204,15 @@ public class Goose extends Entity {
         return state == State.LEAVING;
     }
 
-
     // true once a leaving foose has walked away, GooseManager then removes it
     public boolean isDispersed() {
         return state == State.LEAVING && stateTimer <= 0.0f;
     }
 
-
-    // tick for the Goose class, moves the goose based on its state
+    /**    (non-Javadoc)
+     * A goose tick
+     * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
+     */
     @Override 
     public void tick(float dt) {
         if (isDispersed()) {
@@ -249,7 +270,13 @@ public class Goose extends Entity {
     // Private Helpers
 
 
-    // walks straight towards a point, returns true once it gets there
+    /**
+     * Move this goose to a point
+     * @param point to move toward
+     * @param speed to move with
+     * @param dt time since last frame
+     * @return true if goose has arrived at that point
+     */
     private boolean moveTowards(Vector2 point, float speed, float dt) {
         float step = speed *dt;
         movement.set(point).sub(getCentre());
@@ -262,7 +289,12 @@ public class Goose extends Entity {
     }
 
 
-    // walks straight away from a point
+    /**
+     * Move this goose away from a point
+     * @param point to move away from
+     * @param speed to move with
+     * @param dt time since last frame
+     */
     private void moveAwayFrom(Vector2 point, float speed,float dt) {
         movement.set(getCentre()).sub(point);
         if (movement.isZero()) {
