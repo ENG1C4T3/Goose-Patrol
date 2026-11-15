@@ -41,7 +41,7 @@ public class HiddenEvent {
     /**
      * How much larger to make the boss goose.
      */
-    private static final float BOSS_SCALE = 5.0f; // make goose bigggg
+    private static final float BOSS_SCALE = 3.0f; // make goose bigggg
     private static final float HINT_RANGE = 96.0f;
     private static final int SPARKLE_COUNT = 6;
 
