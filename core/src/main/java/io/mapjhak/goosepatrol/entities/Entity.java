@@ -77,9 +77,12 @@ public class Entity {
         this.rotation = rotation;
     }
 
-    // Entity with texture and centre only.
-    // Rotation is set to 0.0f, and the collision body is generated from
-    // the sprite.
+    /**
+     * Rotation is set to 0.0f and colliision geometry circle is set to a
+     * size automatically
+     * @param texture for the sprite of this entity
+     * @param centre of this entity
+     */
     public Entity(
         Texture texture,
         Vector2 centre
@@ -96,9 +99,11 @@ public class Entity {
         );
     }
 
-    // Texture only.
-    // Rotation is set to 0.0f, and the collision body is generated from
-    // the sprite. The position is set to (0, 0).
+    /**
+     * Rotation is set to 0.0f, positioned at (0.0f, 0.0f) and colliision geometry circle is set to a
+     * size automatically
+     * @param texture for the sprite of this entity
+     */
     public Entity(
         Texture texture
     ) {
@@ -116,12 +121,14 @@ public class Entity {
     }
 
     // Getters
+
     public Sprite getSprite()    { return sprite; }
     public Circle getCollision() { return collision; }
     public Vector2 getCentre()   { return centre; }
     public float getRotation()   { return rotation; }
 
     // Setters
+
     public void setCentre(Vector2 newCentre) {
         centre = newCentre;
         sprite.setCenter(newCentre.x, newCentre.y);
@@ -138,7 +145,10 @@ public class Entity {
 
     // Entity Methods
 
-    // Check if Entity collides with another given Entity
+    /**
+     * @param otherEntity to check collision with
+     * @return true if this entity collides with otherEntity
+     */
     public boolean collidesWith(Entity otherEntity) {
         return
         collision.overlaps(
@@ -146,12 +156,18 @@ public class Entity {
         );
     }
 
-    // Draw the Entity's corresponding Sprite to a SpriteBatch.
+    /**
+     * Draw this entity
+     * @param batch to draw this entity into
+     */
     public void draw(SpriteBatch batch) {
         sprite.draw(batch);
     }
 
-    // Moves in the current rotation by a given amount
+    /**
+     * Move in the rotation direction
+     * @param distance to move along
+     */
     public void moveFacing(float distance) {
         setCentre(centre.add(
             distance * MathUtils.cos(this.rotation),
@@ -159,15 +175,20 @@ public class Entity {
         ));
     }
 
-    // Moves the centre by a given Vector2
+    /**
+     * Moves centre
+     * @param dv move vector
+     */
     public void moveCentre(Vector2 dv) {
         setCentre(
             centre.add(dv)
         );
     }
 
-    // Tick class. does nothing for the entity class.
-    // inheriting classes @Override tick to do their own actions.
-    // Takes in a parameter dt, describing time since last frame (in seconds)
+    /**
+     * Run every frame for any entity class. Nothing happens for the base Entity,
+     * but each class @Override's tick() do their actions.
+     * @param dt time since last frame in seconds
+     */
     public void tick(float dt) {};
 }
