@@ -306,10 +306,9 @@ public class Goose extends Entity {
     }
 
 
-    // moves by the movemnt vector and turns the sprite to face the way it walks
-    // moveCentre keeps the sprite and hitbox in the same place
-    // the sprite is flipped, not rotated so the goose never turns upside down
-    // goose.png should face right
+    /**
+     * Moves by the movement vector and turns the sprite to face that way.
+     */
     private void applyMovement() {
         moveCentre(movement);
         if (!movement.isZero()) {
@@ -318,11 +317,21 @@ public class Goose extends Entity {
     }
 
 
-    // a hitbox a bit smaller than the sprite feels fair
+    /**
+     * Provides a hitbox radius for the goose
+     * @param texture
+     * @return
+     */
     private static float hitboxRadius(Texture texture) {
         return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
     }
 
+    /**
+     * Alternatve hitbox radius calculation for a
+     * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
+     * @param textureRegion
+     * @return
+     */
     private static float hitboxRadius(TextureRegion textureRegion) {
         return Math.min(textureRegion.getRegionWidth(), textureRegion.getRegionHeight()) * HITBOX_SCALE * 0.5f;
     }
