@@ -1,7 +1,10 @@
 package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
@@ -21,34 +24,51 @@ public class EndScreen extends ScreenAdapter {
         super.show();
 
         if (DebugManager.debugMode) {
-            System.out.println("Items used: " + gameManager.getItemsUsed()); 
-            System.out.println("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD)); 
-            System.out.println("Item 2 used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
-            System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount()); 
-            System.out.println("Event score: " + gameManager.getEventScore()); 
+            System.out.println("Items used: " + gameManager.getItemsUsed());
+            System.out.println("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD));
+            System.out.println("Rubber chickens used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
+            System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount());
+            System.out.println("Event score: " + gameManager.getEventScore());
         }
-        
 
-        // TODO:  pls check this stuff adding it in github editor LMAO 
-        Label itemsLabel = new Label("Items used: " + gameManager.getItemsUsed(), skin);
-        itemsLabel.setPosition(500, 500);
-        stage.addActor(itemsLabel);
-        
-        Label breadLabel = new Label("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD), skin);
-        breadLabel.setPosition(500, 460);
-        stage.addActor(breadLabel);
-        
-        Label item2Label = new Label("Item 2 used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN), skin);
-        item2Label.setPosition(500, 420);
-        stage.addActor(item2Label);
-        
-        Label eventsLabel = new Label("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount(), skin);
-        eventsLabel.setPosition(500, 360);
-        stage.addActor(eventsLabel);
-        
-        Label scoreLabel = new Label("Event score: " + gameManager.getEventScore(), skin);
-        scoreLabel.setPosition(500, 320);
-        stage.addActor(scoreLabel);
+        Label.LabelStyle titleStyle = new Label.LabelStyle(skin.getFont("LilitaOne32px"), Color.WHITE);
+        Label titleLabel = new Label(gameManager.getEndMessage(), titleStyle);
+        titleLabel.setPosition((stage.getWidth() - titleLabel.getWidth()) / 2f, 650);
+        stage.addActor(titleLabel);
+
+        addCentredLabel("Items used: " + gameManager.getItemsUsed(), 560);
+        addCentredLabel("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD), 520);
+        addCentredLabel("Rubber chickens used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN), 480);
+        addCentredLabel("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount(), 440);
+        addCentredLabel("Event score: " + gameManager.getEventScore(), 400);
+
+        TextButton playAgainButton = new TextButton("Play Again", skin);
+        playAgainButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        playAgainButton.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 280);
+        playAgainButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new GameScreen(game));
+            }
+        });
+        stage.addActor(playAgainButton);
+
+        TextButton menuButton = new TextButton("Main Menu", skin);
+        menuButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        menuButton.setPosition(stage.getWidth() / 2f + 10, 280);
+        menuButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new TitleScreen(game));
+            }
+        });
+        stage.addActor(menuButton);
+    }
+
+    private void addCentredLabel(String text, float y) {
+        Label label = new Label(text, skin);
+        label.setPosition((stage.getWidth() - label.getWidth()) / 2f, y);
+        stage.addActor(label);
     }
 
     @Override
