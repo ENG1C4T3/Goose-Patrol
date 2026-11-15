@@ -13,6 +13,7 @@ import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameManager;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Vector2;
 
 
 public class GameScreen extends ScreenAdapter{
@@ -173,6 +174,8 @@ public class GameScreen extends ScreenAdapter{
 
         delta = Math.min(delta, 1f / 30f);
         if (gameManager.isRunning()) {
+            Vector2 mouse = stage.screenToStageCoordinates(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
+            gameManager.setMouseOverUi(stage.hit(mouse.x, mouse.y, true) != null);
             gameManager.tick(delta);
         }
             float remainingTime = gameManager.getRemainingTime();

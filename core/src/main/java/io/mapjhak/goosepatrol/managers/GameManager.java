@@ -95,6 +95,8 @@ public class GameManager {
 
     private boolean started = false;
 
+    private boolean mouseOverUi = false;
+
     public GameManager() {
         // add evets
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
@@ -153,6 +155,10 @@ public class GameManager {
     public boolean isRunning() {return isRunning;}
 
     public void setRunning(boolean running) {isRunning = running;}
+
+    public void setMouseOverUi(boolean overUi) {
+        mouseOverUi = overUi;
+    }
 
     public void toggleRunning() {
         isRunning = !isRunning;
@@ -237,7 +243,7 @@ public class GameManager {
             }
         }
 
-        Projectile possibleProjectile = studentController.update();
+        Projectile possibleProjectile = studentController.update(mouseOverUi);
 
         // student movement with bounds checking
         float oldX = student.getCentre().x;
