@@ -43,6 +43,10 @@ public class GameManager {
 
     public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
 
+    /**
+     * The {@link com.badlogic.gdx.graphics.g2d.SpriteBatch} used for rendering everything
+     * in the game
+     */
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
     // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
@@ -386,6 +390,9 @@ public class GameManager {
 
     }
 
+    /**
+     * Renders the current state of the game into the spritebatch.
+     */
     public void render() {
         ScreenUtils.clear(Color.ORANGE);
         viewport.apply();
@@ -448,6 +455,10 @@ public class GameManager {
         if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
 
+    /**
+     * Draws the aiming markers displayed when holding right click
+     * @param camera the camera to set the marker positioning
+     */
     private void drawAimMarker(OrthographicCamera camera) {
         if (!isRunning || !studentController.isAiming() || !student.getLandingPoint(aimPoint)) {
             return;
@@ -481,42 +492,15 @@ public class GameManager {
         shape.end();
     }
 
-        // sanity bar 
-    // private void drawSanityBar() {
-    //     float screenW = Gdx.graphics.getWidth();
-    //     float screenH = Gdx.graphics.getHeight();
-    //     Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
-    //     hudCamera.setToOrtho(false, screenW, screenH);
-    //     hudCamera.update();
-    // // sanity bar pos (used shape rendering )
-    //     float barX = 20.0f;
-    //     float barY = 120.0f;
-    //     float barWidth = 200.0f;
-    //     float barHeight = 20.0f;
-    //     float sanityRatio = student.getSanity() / student.getMaxSanity() ;
-
-    //     shape.setProjectionMatrix(hudCamera.combined) ;
-    //     shape.begin(ShapeType.Line);
-    //     shape.setColor(Color.WHITE);
-    //     shape.rect(barX, barY, barWidth, barHeight);
-    //     shape.end();
-    //     shape.begin(ShapeType.Filled);
-    //     if (student.isFlustered()) {
-    //         shape.setColor(Color.RED);
-    //     } else {
-    //         shape.setColor(Color.GREEN);
-    //     }
-    //     shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
-    //     shape.end();
-    // }
-
-    // draws the inventory on the screen
+    /**
+     * Part of rendering that draws inventory items to screen
+     */
     private void drawInventory() {
         float screenW = Gdx.graphics.getWidth();
         float screenH = Gdx.graphics.getHeight();
         hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
 
-        // need this to stop the text being stupid
+        // need this to stop the text being off
         Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
         spriteBatch.setProjectionMatrix(hudMatrix);
         spriteBatch.begin();
@@ -538,8 +522,9 @@ public class GameManager {
         spriteBatch.end();
     }
 
-    // putting the event info on the screen
-    // if this is too messy we can remove just a rudementry thing for now
+    /**
+     * Part of rendering that puts events onto the screen
+     */
     private void drawEventHud() {
         String message = hiddenEventManager.getMessage();
         String bossStatus = hiddenEventManager.getBossStatus();
@@ -577,18 +562,30 @@ public class GameManager {
         spriteBatch.end();
     }
 
+    /**
+     * Pauses game
+     */
     public void pause() {
         gooseManager.pauseSounds();
     }
 
+    /**
+     * Resumes game
+     */
     public void resume() {
         gooseManager.resumeSounds();
     }
 
+    /**
+     * Stops game
+     */
     public void stop() {
         gooseManager.stopSounds();
     }
 
+    /**
+     * Disposes of memory it no longer needs
+     */
     public void dispose() {
         hiddenEventManager.dispose();
         hudFont.dispose();
