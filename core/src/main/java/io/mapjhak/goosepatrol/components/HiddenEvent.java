@@ -22,14 +22,7 @@ import io.mapjhak.goosepatrol.entities.Student;
  */
 public class HiddenEvent {
 
-    /**
-     * Health of the boss goose
-     */
     private static final int BOSS_HEALTH = 5;
-
-    /**
-     * How much time the student has to defeat the boss goose
-     */
     private static final float BOSS_TIME_LIMIT = 30.0f;
 
     /**
@@ -41,7 +34,11 @@ public class HiddenEvent {
     /**
      * How much larger to make the boss goose.
      */
-    private static final float BOSS_SCALE = 3.0f; // make goose bigggg
+    private static final float BOSS_SCALE = 3.0f;
+
+    /**
+     * How close the student has to this event get for the sparkle hint to appear
+     */
     private static final float HINT_RANGE = 96.0f;
     private static final int SPARKLE_COUNT = 6;
 
@@ -49,30 +46,48 @@ public class HiddenEvent {
     private float hintTime;
 
     private Rectangle triggerArea;
+    /**
+     * The type of this event
+     */
     private EventType eventType;
+
+    /**
+     * Set to true when this event is triggered as to not trigger it again
+     */
     private boolean triggered;
     private boolean finished;
     private int points;
     private String message;
 
-    // only used for the boss goose event
     private Goose bossGoose;
     private int bossHealth;
     private float bossTimer;
 
+    /**
+     * Creates a hidden event
+     * @param triggerArea Area where this event will trigger
+     * @param eventType The type of event (eg. bread stash, goose boss)
+     */
     public HiddenEvent(Rectangle triggerArea, EventType eventType) {
         this.triggerArea = triggerArea;
         this.eventType = eventType;
         reset();
     }
 
-    // Checks if the student can trigger an event.
+    /**
+     * @param student
+     * @return true if the student can trigger this event
+     */
     public boolean canTrigger(Student student) {
         // is player in the hidden event area? and has he never used that event before?
         return Intersector.overlaps(student.getCollision(), triggerArea) && !triggered;
     }
 
-    // triggers the event.
+    /**
+     * Triggers this event for a given
+     * {@link io.mapjhak.goosepatrol.entities.Student}
+     * @param student
+     */
     public void triggerEvent(Student student) {
         triggered = true;
         hintStrength = 0.0f;
@@ -87,12 +102,12 @@ public class HiddenEvent {
             Vector2 spawn = new Vector2(triggerArea.x + triggerArea.width, triggerArea.y + triggerArea.height);
             bossGoose = new Goose(new TextureRegion(new Texture(Gdx.files.internal("goose.png"))), spawn, student);
 
-            // make goose big and evil 
+            // set boss scaling
             bossGoose.getSprite().setScale(BOSS_SCALE);
             bossGoose.getSprite().setColor(1.0f, 0.45f, 0.45f, 1.0f);
             bossGoose.getCollision().setRadius(bossGoose.getCollision().radius * BOSS_SCALE);
 
-            // give bread icl i think we should have bread regen in inventory aswell
+            // give bread to the student to fight goose boss
             for (int i = 0; i < BOSS_BREAD_GIVEN; i++) {
                 student.addItem(new Item(ItemType.SLICE_OF_BREAD));
             }
@@ -104,6 +119,12 @@ public class HiddenEvent {
         }
     }
 
+    /**
+     * Updates this event
+     * @param dt time since last tick
+     * @param student to apply events to
+     * @param projectiles for the boss goose to react to
+     */
     public void update(float dt, Student student, Array<Projectile> projectiles) {
         updateHint(dt, student);
         if (bossGoose == null) return;
@@ -153,11 +174,18 @@ public class HiddenEvent {
         }
     }
 
-    // put big goose on screen
+    /**
+     * Draws this boss goose
+     * @param batch to draw goose into
+     */
     public void draw(SpriteBatch batch) {
         if (bossGoose != null) bossGoose.draw(batch);
     }
 
+    /**
+     * @param dt time since last frame
+     * @param student to check hints for
+     */
     private void updateHint(float dt, Student student) {
         hintStrength = 0.0f;
         if (triggered) return;
@@ -171,7 +199,10 @@ public class HiddenEvent {
         hintTime = (hintTime + dt) % 60.0f;
     }
 
-    // put the glowing rectangle around the hidden event area 
+    /**
+     * Draws the glow around events as hints
+     * @param shape renderer for the glow shapes
+     */
     public void drawGlow(ShapeRenderer shape) {
         if (triggered || hintStrength <= 0.0f) return;
 
@@ -193,7 +224,9 @@ public class HiddenEvent {
     }
 
 
-    // resets the event.
+    /**
+     * Resets the event, and sets it to being untriggered.
+     */
     public void reset() {
         disposeBoss();
         triggered = false;
@@ -211,7 +244,6 @@ public class HiddenEvent {
     }
 
     // getters
-    // h: i followed your interesting convention of writing code
     public boolean isTriggered()  { return triggered; }
     public boolean isFinished()   { return finished; }
     public int getPoints()        { return points; }
@@ -219,12 +251,14 @@ public class HiddenEvent {
     public EventType getType()    { return eventType; }
     public Rectangle getTriggerArea() { return triggerArea; }
 
-    // hud stuff needs this
+    // HUD methods
     public boolean isBossActive() { return bossGoose != null; }
     public int getBossHealth()    { return bossHealth; }
     public float getBossTimer()   { return Math.max(0.0f, bossTimer); }
 
-    // EventType enum stores the possible types of events.
+    /**
+     * EventType stores the types of events possible
+     */
     public enum EventType {
         BREAD_STASH,
         BOSS_GOOSE
