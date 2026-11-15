@@ -22,7 +22,7 @@ public class Goose extends Entity {
 
     // how full the goose is. every goose starts hungry at 0
     private static final float MAX_SATIETY = 100.0f;
-    private static final float FOOD_SATIETY = 40.0f; // 3 pieces of food fill a goose
+    private static final float FOOD_SATIETY = 50.0f; // 3 pieces of food fill a goose
 
 
     // speed is pixels per second. the student walks at 90 to 150,

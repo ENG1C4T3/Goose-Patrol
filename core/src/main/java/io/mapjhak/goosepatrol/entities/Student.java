@@ -56,6 +56,8 @@ public class Student extends Entity {
         ItemType.RUBBER_CHICKEN,
         ItemType.SLICE_OF_BREAD,
         ItemType.SLICE_OF_BREAD,
+        ItemType.SLICE_OF_BREAD,
+        ItemType.SLICE_OF_BREAD,
         ItemType.SLICE_OF_BREAD
     };
 
