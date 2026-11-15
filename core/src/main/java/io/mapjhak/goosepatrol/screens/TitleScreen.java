@@ -10,14 +10,27 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
 
+/**
+ * THe Title screen displayed when the application first launches, or when returning from a game.
+ * Shows Game logo and navigation menu
+ */
 public class TitleScreen extends ScreenAdapter{
+
+    /** Texture loaded for the logo */
     private Texture logoTexture;
 
-
+    /**
+     * Constucts the title screen
+     * @param game  The main game instance, used for screen transitions
+     */
     public TitleScreen(Main game) {
         super(game);
     }
 
+    /**
+     * Called when this screen becomes the current screen of the application.
+     * Initialises stage: the logo and menu buttons
+     */
     @Override
     public void show() {
         super.show();
@@ -71,7 +84,7 @@ public class TitleScreen extends ScreenAdapter{
         quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         quitButton.setPosition((stage.getWidth() - BUTTON_WIDTH) / 2f, (stage.getHeight() - BUTTON_HEIGHT) / 2f - BUTTON_HEIGHT -20);
         quitButton.addListener(new ClickListener() {
-            @Override 
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 Gdx.app.exit();
             }
@@ -80,12 +93,19 @@ public class TitleScreen extends ScreenAdapter{
 
     }
 
+    /**
+     * Renders the title screen, clears background to black before drawing UI
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.BLACK);
         super.render(delta);
     }
 
+    /**
+     * Cleans up resources used by this screen
+     */
     @Override
     public void dispose() {
         super.dispose();
