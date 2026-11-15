@@ -37,7 +37,7 @@ public class Goose extends Entity {
     /**
      * How full a goose gets with each food item
      */
-    private static final float FOOD_SATIETY = 40.0f;
+    private static final float FOOD_SATIETY = 50.0f;
 
 
     /**
