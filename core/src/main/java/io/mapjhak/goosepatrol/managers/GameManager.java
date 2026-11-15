@@ -30,16 +30,23 @@ import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 import io.mapjhak.goosepatrol.components.MapSettings;
 
-// import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-// import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-
+/**
+ * GameManager is the class that manages most aspects of the gameplay itself,
+ * keeping track of Geese through {@link io.mapjhak.goosepatrol.managers.GooseManager},
+ * the student using {@link io.mapjhak.goosepatrol.entities.Student}, etc.
+ * 
+ * It is used by {@link io.mapjhak.goosepatrol.screens.GameScreen} which properly
+ * adds all the UI elements to it
+ */
 
 public class GameManager {
 
-    //this removes those nasty oragne bars
     public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
-    //old viewport code incase u wanna keep those bars
-    //public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
+
+    /**
+     * The {@link com.badlogic.gdx.graphics.g2d.SpriteBatch} used for rendering everything
+     * in the game
+     */
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
     // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
@@ -60,50 +67,76 @@ public class GameManager {
     )
     );
 
-    // geese wave manager
     private final WaveManager waveManager = new WaveManager(gooseManager);
 
     private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
 
-    // idk if there is a better way to do this w/o uusing fixed values
     // the bread stash is in bottom right corner near that orange tiles cluster area
-    // the boss goose is in the bottom right, more up bottom of the lake but like closer to the edge
+    // the boss goose is in the bottom right, more up bottom of the lake but closer to the edge
+
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(960.0f, 448.0f, 32.0f, 32.0f);
 
-    // hidden events messages
+    // creates some fonts and layouts for the HUD text
+
     private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("goose-skin/lilita-hud.fnt"));
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
+
     // private final OrthographicCamera hudCamera = new OrthographicCamera();
     
 
-    // Tracks gameplay time
+    /**
+     * Time since the beginning of the game.
+     */
     private float elapsedTime = 0f;
+
+    /**
+     * How much time the player has in total
+     */
     private final float timeLimit = 300f;
 
+    /**
+     * Items that are on the ground.
+     */
     private Array<Item> groundItems = new Array<>();
+
+    /**
+     * Projectiles that are flying through the air.
+     */
     private Array<Projectile> projectiles = new Array<>();
 
+    /**
+     * Where the student is aiming at.
+     */
     private final Vector2 aimPoint = new Vector2();
+
     private static final float AIM_DOT_GAP = 6.0f;
 
     private boolean gameOver = false;
 
+    /**
+     * If false, the game is in it's paused state.
+     */
     private boolean isRunning = false;
 
     private boolean started = false;
 
+    /**
+     * True if the mouse is hovering over the user interface.
+     */
     private boolean mouseOverUi = false;
 
     public GameManager() {
         // add evets
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BOSS_GOOSE_AREA), HiddenEvent.EventType.BOSS_GOOSE));
-
     }
 
+    /**
+     * Begins running the game
+     */
     public void startGame() {
         if (started) {
             return;
@@ -120,6 +153,11 @@ public class GameManager {
         }
     }
 
+    /**
+     * Places an item on the ground.
+     * @param type the type of item to add
+     * @param position where to place the item
+     */
     public void createGroundItem(ItemType type, Vector2 position) {
         Item item = new Item(type);
         item.setCentre(position);
@@ -127,6 +165,9 @@ public class GameManager {
         groundItems.add(item);
     }
 
+    /**
+     * Uses an item based on what needs to be done.
+     */
     public void useItem() {
         Item item = student.getSelectedItem();
 
@@ -138,7 +179,6 @@ public class GameManager {
             projectiles.add(student.throwSelectedItem());
         }
     }
-
 
     public float getElapsedTime() {
         return elapsedTime;
@@ -166,27 +206,34 @@ public class GameManager {
         else pause();
     }
 
-    //h: wave logic
+    /**
+     * @return how many waves it has been
+     */
     public int getWaveNumber() {
         return waveManager.getWaveNumber();
     }
 
-    //h: wave logic
+    /**
+     * @return how much time until this wave is over
+     */
     public float getWaveRemainingTime() {
         return waveManager.getRemainingTime();
     }
 
-
-    // the student counts every item it throws or eats, so the number is kept in one place
+    /**
+     * @return how many items in total were used this game
+     */
     public int getItemsUsed() {
         return student.getItemsUsed();
     }
 
-    // for end screen
+    /**
+     * @param type the type to filter by
+     * @return how many items of the type were used this game
+     */
     public int getItemsUsed(ItemType type) {
         return student.getItemsUsed(type);
     }
-
 
     public Student getStudent() {
         return student;
@@ -196,31 +243,35 @@ public class GameManager {
         return gooseManager.getGeese();
     }
 
-    // retrieves event count from HiddenEventManager
+    /**
+     * @return how many events are triggered
+     */
     public int getEventsTriggered() {
         return hiddenEventManager.getTriggeredCount();
     }
 
-    // how many hidden events there are on the map in total
+    /**
+     * @return how many events there are in total
+     */
     public int getEventCount() {
         return hiddenEventManager.getEventCount();
     }
 
-    // getter
     public int getEventScore() {
         return hiddenEventManager.getScore();
     }
 
-    // getter
     public String getEventMessage() {
         return hiddenEventManager.getMessage();
     }
 
-    // may be moved
     public boolean gameOver() {
         return gameOver;
     }
 
+    /**
+     * @return the appropriate ending message based on how the game ended
+     */
     public String getEndMessage() {
         if (student.getSanity() == 0) {
             return "Your sanity ran out!";
@@ -231,7 +282,10 @@ public class GameManager {
         return "All waves cleared!";
     }
 
-
+    /**
+     * Runs one step (tick) of the game
+     * @param dt time since last rame
+     */
     public void tick(float dt) {
         dt = dt * DebugManager.speedFactor;
 
@@ -321,8 +375,7 @@ public class GameManager {
             }
         }
 
-        //debug stuff
-        // cheetos code to skip waves
+        // debug cheat code to skip waves
         if (Gdx.input.isKeyJustPressed(Input.Keys.N) && DebugManager.geeseRemoveKeyEnabled) {
             gooseManager.getGeese().clear();
         }
@@ -331,14 +384,15 @@ public class GameManager {
 
         if (DebugManager.debugMode) DebugManager.enqueue_dt(dt);
 
-
         if (elapsedTime >= timeLimit || waveManager.isFinished() || student.getSanity() == 0) {
             gameOver = true;
         }
 
-        // todo: play damage sound if student loses sanity
     }
 
+    /**
+     * Renders the current state of the game into the spritebatch.
+     */
     public void render() {
         ScreenUtils.clear(Color.ORANGE);
         viewport.apply();
@@ -401,6 +455,10 @@ public class GameManager {
         if (DebugManager.debugMode) DebugManager.tick(this, hiddenEventManager, gameMap.getWalls());
     }
 
+    /**
+     * Draws the aiming markers displayed when holding right click
+     * @param camera the camera to set the marker positioning
+     */
     private void drawAimMarker(OrthographicCamera camera) {
         if (!isRunning || !studentController.isAiming() || !student.getLandingPoint(aimPoint)) {
             return;
@@ -434,42 +492,15 @@ public class GameManager {
         shape.end();
     }
 
-        // sanity bar 
-    // private void drawSanityBar() {
-    //     float screenW = Gdx.graphics.getWidth();
-    //     float screenH = Gdx.graphics.getHeight();
-    //     Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
-    //     hudCamera.setToOrtho(false, screenW, screenH);
-    //     hudCamera.update();
-    // // sanity bar pos (used shape rendering )
-    //     float barX = 20.0f;
-    //     float barY = 120.0f;
-    //     float barWidth = 200.0f;
-    //     float barHeight = 20.0f;
-    //     float sanityRatio = student.getSanity() / student.getMaxSanity() ;
-
-    //     shape.setProjectionMatrix(hudCamera.combined) ;
-    //     shape.begin(ShapeType.Line);
-    //     shape.setColor(Color.WHITE);
-    //     shape.rect(barX, barY, barWidth, barHeight);
-    //     shape.end();
-    //     shape.begin(ShapeType.Filled);
-    //     if (student.isFlustered()) {
-    //         shape.setColor(Color.RED);
-    //     } else {
-    //         shape.setColor(Color.GREEN);
-    //     }
-    //     shape.rect(barX, barY, barWidth * sanityRatio, barHeight); // 
-    //     shape.end();
-    // }
-
-    // draws the inventory on the screen
+    /**
+     * Part of rendering that draws inventory items to screen
+     */
     private void drawInventory() {
         float screenW = Gdx.graphics.getWidth();
         float screenH = Gdx.graphics.getHeight();
         hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
 
-        // need this to stop the text being stupid
+        // need this to stop the text being off
         Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
         spriteBatch.setProjectionMatrix(hudMatrix);
         spriteBatch.begin();
@@ -491,8 +522,9 @@ public class GameManager {
         spriteBatch.end();
     }
 
-    // putting the event info on the screen
-    // if this is too messy we can remove just a rudementry thing for now
+    /**
+     * Part of rendering that puts events onto the screen
+     */
     private void drawEventHud() {
         String message = hiddenEventManager.getMessage();
         String bossStatus = hiddenEventManager.getBossStatus();
@@ -530,18 +562,30 @@ public class GameManager {
         spriteBatch.end();
     }
 
+    /**
+     * Pauses game
+     */
     public void pause() {
         gooseManager.pauseSounds();
     }
 
+    /**
+     * Resumes game
+     */
     public void resume() {
         gooseManager.resumeSounds();
     }
 
+    /**
+     * Stops game
+     */
     public void stop() {
         gooseManager.stopSounds();
     }
 
+    /**
+     * Disposes of memory it no longer needs
+     */
     public void dispose() {
         hiddenEventManager.dispose();
         hudFont.dispose();

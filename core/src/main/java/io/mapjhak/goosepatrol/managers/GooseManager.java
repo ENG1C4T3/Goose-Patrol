@@ -19,17 +19,27 @@ import io.mapjhak.goosepatrol.entities.Student;
 
 
 
-// GooseManager looks after every goose in the game
-// it spawns them, tells them about food and scary items, checks if they touch the student and removes the ones that have walked away
-// the game screen only needs to call update(), draw() and dispose()
+/**
+ * GooseManager manages the geese that appear in the game, storing them as an
+ * {@link com.badlogic.gdx.utils.Array} of {@link io.mapjhak.goosepatrol.entities.Goose}.
+ */
 public class GooseManager {
     // spawning
+
     private static final float MIN_SPAWN_DISTANCE = 200.0f; // a goose never appears right next to the student
-    private static final int SPAWN_ATTEMPTS = 10; // random tries before using the best one found
+    /**
+     * How many times the goose spawning attempts to spawn a goose
+     */
+    private static final int SPAWN_ATTEMPTS = 10;
+
+    /**
+     * What points the geese could spawn in
+     */
     private static final float[][] LAKE_SPAWN_POINTS = {
         { 136.0f, 88.0f }, { 168.0f, 56.0f }, { 216.0f, 40.0f },
         { 728.0f, 104.0f }, { 776.0f, 136.0f }, { 1000.0f, 88.0f }
     };
+    
     private static final float SPAWN_JITTER = 6.0f;
     // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
     private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
@@ -44,22 +54,30 @@ public class GooseManager {
     private final Vector2 candidate = new Vector2();
     private final Vector2 bestSpawn = new Vector2();
 
-    // animation parameters
+    // goose animation parameters
     private static final String WALK_ANIM_PATH = "animations/goose/walk.png";
     private static final String THROW_ANIM_PATH = "animations/goose/attack.png";
+    
     private static final int SLICE_SIZE = 25;
     private static final int SLICES_X = 2;
     private static final int SLICES_Y = 2;
 
-    // animation
     private static final float WALK_FRAME_T = 0.1f;
     private static final float ATTACK_FRAME_T = 0.15f;
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> attackAnimation;
 
+    /**
+     * A list of sound instances that helps the game keep track of which geese
+     * are honking.
+     */
     private final Array<Long> soundInstanceIDs = new Array<>();
 
-    // mapBounds is the area geese spawn around. it is copied so later changes to the caller's rectangle don't move the spawn area.
+    /**
+     * Creates a new manager
+     * @param student the student the geese will target
+     * @param mapbounds the bounds of the map
+     */
     GooseManager(Student student, Rectangle mapbounds) {
         this.student = student;
         this.bounds = new Rectangle(mapbounds);
@@ -68,9 +86,12 @@ public class GooseManager {
     }
 
 
-    // call once per frame while the game is not paused
-    // groundItems are the items lying on the map, eaten food is removed from array. it can be null if there are no items yet
-    // returns true if the student lost sanity this frame so the caller can play a sound
+    /**
+     * Called once per frame when the game is playing
+     * @param dt time since last frame
+     * @param groundItems items on the ground
+     * @return true if the student lost sanity this frame
+     */
     boolean update(float dt, Array<Item> groundItems) {
         boolean studentHit = false;
 
@@ -112,7 +133,11 @@ public class GooseManager {
         return  studentHit;
     }
 
-    // scares every goose within the radius of a point, when the student uses an item that scares geese around them
+    /**
+     * Scares all geese within a radius away from a point
+     * @param point
+     * @param radius
+     */
     void scareAt(Vector2 point, float radius) {
         for (int i = 0; i < geese.size; i++) {
             Goose goose = geese.get(i);
@@ -122,7 +147,10 @@ public class GooseManager {
         }
     }
 
-    // draws all geese, call between batch.begin() and batch.end()
+    /**
+     * Drwas all geese
+     * @param batch to draw on
+     */
     void draw(SpriteBatch batch) {
         for (int i = 0; i < geese.size; i++){
             geese.get(i).draw(batch);
@@ -138,34 +166,33 @@ public class GooseManager {
         return dispersedCount;
     }
     
-    // spawn goose in, keep goose if they didnt get "notKilled"
+    /**
+     * Based on wave, spawn the appropriate amount of geese
+     * @param wave
+     */
     void spawnWave(Wave wave) {
         for (int i = 0; i < wave.gooseCount; i++) {
             spawnGoose();
         }
     }
 
-    // using this for now, could maybe work it into isDispersed() but im too lazy
     boolean isClear() {
         return geese.size == 0;
     }
 
+    /**
+     * Removes all geese from game
+     */
     void clearGeese() {
         geese.clear();
         stopSounds();
     }
 
-    // frees the shared goose texture, call this when the game screen is disposed
-    void dispose() {
-        
-    }
-
     // Private Helpers
     
-// did this cuz all the geese just walk to the student and accumulate in one particualr spot 
-// as the game progresses and makes it seems like theres one goose only 
-// this just checks every pair and if they are to close  and pushes them apart a bit
-
+    /**
+     * Maintains a certain distance between each goose
+     */
     private void maintainGooseGap () { 
         for (int i= 0; i< geese.size; i++) {
             for (int j = i+1; j< geese.size; j++) {
@@ -189,9 +216,14 @@ public class GooseManager {
         }
 
     }
-    // one goose checks the items on the ground, in this order:
-    // scary items first then food nearby then eating
-    // changed to bool cuz it needs to retrun if th gooose it eating
+    
+    /**
+     * Makes a goose react to the ground items
+     * @param goose to react
+     * @param groundItems for the goose to reach to
+     * @param dt time since last frame
+     * @return tryToEat(goose, groundItems, dt);
+     */
     private boolean reactToItems(Goose goose, Array<Item> groundItems, float dt) {
         Item scary = findNearestInRange(goose, groundItems, true);
         if (scary != null) {
@@ -206,7 +238,14 @@ public class GooseManager {
         return tryToEat(goose, groundItems, dt);
     }
 
-    // finds the nearest active item that has the goose inside its scare radius or its attraction radius returns null if there is none
+    /**
+     * Find either an attracting item within range or a scaring item within
+     * range
+     * @param goose the goose to find an item for
+     * @param items the list of items on the ground
+     * @param scary whether the item is scary or not
+     * @return the item, if found, null otherwise
+     */
     private Item findNearestInRange(Goose goose, Array<Item> items, boolean scary) {
         Item nearest = null;
         float nearestDist2 = Float.MAX_VALUE;
@@ -232,18 +271,21 @@ public class GooseManager {
         return nearest;
     }
 
-    // if the goose touches food and wants it. it will stand still until the food is gone
-    // a goose eats at most one piece of food at a time
-    // returns true while the goose is eating
+    /**
+     * Tries for a given goose to eat the food
+     * @param goose
+     * @param groundItems the list of items on the floor
+     * @param dt time since last frame
+     * @return true if the goose is currently eating
+     */
     private boolean tryToEat(Goose goose, Array<Item> groundItems, float dt) {
+        if (!goose.wantsFood()) {
+            return false;
+        }
         for (int i = 0; i < groundItems.size; i++) {
             Item item = groundItems.get(i);
             if (!isFood(item) || !goose.collidesWith(item)) {
                 continue;
-            }
-
-            if (!goose.wantsFood()) {
-                return false;
             }
 
             // eat() says yes once the goose has finished the food
@@ -269,14 +311,19 @@ public class GooseManager {
         return item.active && item.data.gooseAttractionRadius > 0.0f;
     }
 
+    /**
+     * Makes all geese forget their food
+     */
     private void forgetFoodForAll() {
         for (int i = 0; i < geese.size; i++) {
             geese.get(i).forgetFood();
         }
     }
 
-    // spawns a goose at a random point on the edge of the map, at least MIN_SPAWN_DISTANCE away from the student
-    // on a very small map that may not be possible so it uses the furthest point it found
+    /**
+     * Spawns a goose at a random point on the edge of the map, at least MIN_SPAWN_DISTANCE away from the student
+     * on a very small map that may not be possible so it uses the furthest point it found
+     */
     private void spawnGoose() {
         float bestDist2 = -1.0f;
         float minDist2 = MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE;
@@ -303,7 +350,9 @@ public class GooseManager {
         SfxMusic.honk.setLooping(gooseSoundInstance, true);
     }
 
-    // updates sounds for each goose
+    /**
+     * updates sounds for each goose
+     */
     public void updateSounds() {
         for (int i = 0; i < geese.size; i++) {
             float gooseDist = geese.get(i).getCentre().dst(student.getCentre());
@@ -316,7 +365,9 @@ public class GooseManager {
         }
     }
 
-    // stop all the sounds
+    /**
+     * Stops all goose sounds
+     */
     public void stopSounds() {
         for (int i = 0; i < soundInstanceIDs.size; i++) {
             SfxMusic.honk.stop(soundInstanceIDs.get(i));
@@ -324,26 +375,36 @@ public class GooseManager {
         soundInstanceIDs.clear();
     }
 
+    /**
+     * Removes a specific sound at index
+     * @param index to remove
+     */
     private void removeSound(int index) {
         SfxMusic.honk.stop(soundInstanceIDs.get(index));
         soundInstanceIDs.removeIndex(index);
     }
 
-    // pause all the sounds
+    /**
+     * Pause all goose sounds
+     */
     public void pauseSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.pause(soundID);
         }
     }
 
-    // resumes all the sounds
+    /**
+     * Resume all goose sounds
+     */
     public void resumeSounds() {
         for (long soundID : soundInstanceIDs) {
             SfxMusic.honk.resume(soundID);
         }
     }
 
-    // updates all texture regions
+    /**
+     * Updates all texture regions to animate the geese
+     */
     public void updateAnimations() {
         for (Goose goose : geese) {
             if (goose.attackTimer > ATTACK_FRAME_T * SLICES_X * SLICES_Y) {
@@ -369,7 +430,10 @@ public class GooseManager {
         }
     }
 
-    // puts a random point on one of the four edges of the map into out
+    /**
+     * Puts a random edge from the map into out
+     * @param out the Vector to put the value into
+     */
     private void randomEdgePoint(Vector2 out) {
         float left = bounds.x;
             float right = bounds.x + bounds.width;
@@ -392,7 +456,9 @@ public class GooseManager {
         }
     }
 
-    // loads the textureRegions for the goose animation
+    /**
+     * Loads the texture regions for the geese animations
+     */
     private static void loadTextures() {
         // load sheet textures
         Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
