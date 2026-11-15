@@ -40,7 +40,7 @@ public class StudentController {
     // student.tick(dt) and do not call it while the game is paused.
     // returns a Projectile if the student threw, something else null.
 
-    public Projectile update() {
+    public Projectile update(boolean mouseOverUi) {
         readMovement();
         readAim();
         readSlotKeys();
@@ -49,7 +49,9 @@ public class StudentController {
             student.consumeSelectedItem();
         }
 
-        if (Gdx.input.isButtonJustPressed(Buttons.LEFT) || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
+        boolean clicked = Gdx.input.isButtonJustPressed(Buttons.LEFT) && !mouseOverUi;
+        if (clicked || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
+
             return student.throwSelectedItem();
         }
         return null;
