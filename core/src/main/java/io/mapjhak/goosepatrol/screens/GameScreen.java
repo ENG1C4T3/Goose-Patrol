@@ -12,35 +12,58 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameManager;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector2;
 
 
+/**
+ * Screen displayed during the main loop of the game.
+ * Manages UI, pause, game loop ticking and audio playback
+ * leaves core gameplay logic to {@link io.mapjhak.goosepatrol.managers.GameManager}
+ */
 public class GameScreen extends ScreenAdapter{
+
+    /** Group containing UI elements for the pause menu. */
     Group pauseMenu;
+
+    /** The manager responsible for updating game state, logic and rendering game entities. */
     GameManager gameManager;
 
-    boolean isRunning;
-
+    /** UI Element displaying the time remaining. */
     Label timerLabel;
+    /** UI Element displaying the number of items used by the player. */
     Label itemsLabel;
+    /** UI Element displaying the number of  {@link io.mapjhak.goosepatrol.components.HiddenEvent} triggered out of the number available. */
     Label eventsLabel;
 
+    /** Progress bar representing the student's current sanity level */
     ProgressBar bar;
-    ProgressBar.ProgressBarStyle barStyle;
 
+    /** Constructs a new {@link GameScreen} and initialises a new {@link GameManager}
+     *
+     * @param game The Main game instance, used for screen transitions.
+     */
     public GameScreen(Main game){
         super(game);
         pauseMenu = new Group();
         gameManager = new GameManager();
     }
 
+    /** Constructs a new {@link GameScreen} using an existing {@link GameManager}
+     *
+     * @param game          The Main game instance, used for screen transitions.
+     * @param gameManager   The existing {@link GameScreen}
+     */
     public GameScreen(Main game, GameManager gameManager){
         super(game);
         pauseMenu = new Group();
         this.gameManager = gameManager;
     }
 
+    /**
+     * Called when this screen becomes the current screen of the game.
+     * Initialises the UI stage including stage UI, timers, sanity bar, buttons, pause menu,
+     * sets up input processing and music.
+     */
     @Override
     public void show() {
         super.show();
@@ -73,8 +96,8 @@ public class GameScreen extends ScreenAdapter{
 
         updateCounters();
 
-        //Sanity bar 
-        //0 to max sanity and apears upper left of the screen 
+        //Sanity bar
+        //0 to max sanity and appears upper left of the screen
         bar = new ProgressBar(0, gameManager.getStudent().getMaxSanity(), 0.5f, false, skin);
         bar.setPosition(20, 790);
         bar.setSize(200, bar.getPrefHeight());
@@ -162,6 +185,10 @@ public class GameScreen extends ScreenAdapter{
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * Renders the game screen.
+     * Handles game over transition, UI updates and pause menu,
+     * leaves ticks and drawing to the {@link GameManager}*/
     @Override
     public void render(float delta) {
 
@@ -184,7 +211,7 @@ public class GameScreen extends ScreenAdapter{
             timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
             bar.setValue(gameManager.getStudent().getSanity());
             updateCounters();
-    
+
         pauseMenu.setVisible(!gameManager.isRunning());
         gameManager.render();
         // bringing back the UI after game is rendered
@@ -193,11 +220,19 @@ public class GameScreen extends ScreenAdapter{
 
     }
 
+    /**
+     * Updates text labels displaying current count of items used and events triggered
+     */
     private void updateCounters() {
         itemsLabel.setText("Items used: " + gameManager.getItemsUsed());
         eventsLabel.setText("Events found: " + gameManager.getEventsTriggered() + "/" + gameManager.getEventCount());
     }
 
+    /**
+     * Called when application is resized, updates viewport of the {@link GameManager}
+     * @param width     New width in pixels
+     * @param height    New height in pixels
+     */
     @Override
     public void resize(int width, int height) {
         if (width <= 0 || height <= 0) return;
@@ -205,12 +240,18 @@ public class GameScreen extends ScreenAdapter{
         gameManager.viewport.update(width, height, true);
     }
 
+    /**
+     * Called when the application is minimised, pauses music
+     */
     @Override
     public void pause() {
         super.pause();
         SfxMusic.gameMusic.pause();
     }
 
+    /**
+     * Called when the application is refocused, resumes music
+     */
     @Override
     public void resume() {
         super.resume();
