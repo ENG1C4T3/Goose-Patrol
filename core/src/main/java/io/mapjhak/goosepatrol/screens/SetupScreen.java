@@ -13,16 +13,35 @@ import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.MapSettings;
 import io.mapjhak.goosepatrol.managers.DebugManager;
 
+/**
+ * The Setup screen for the game where the user selects difficulty and day/night mode
+ * Also shows the tutorial infographic
+ */
 public class SetupScreen extends ScreenAdapter{
+
+    /** Group containing difficulty selection buttons */
     Group difficultyMenu;
+
+    /** The texture loaded for the tutorial graphic */
     private Texture tutorialTexture;
+
+    /** The UI image actor used to display the tutorial graphic on stage */
     private Image tutorialImage;
 
+    /**
+     * Constructs the setup screen.
+     * @param game  The Main game instance, used for screen transitions
+     */
     public SetupScreen(final Main game) {
         super(game);
         difficultyMenu = new Group();
     }
 
+    /**
+     * Called when this screen becomes the current screen of the application.
+     * Initialises the UI stage: tutorial graphic, difficulty buttons, day/night
+     * toggle and the main 'play' button.
+     */
     @Override
     public void show() {
         super.show();
@@ -58,7 +77,7 @@ public class SetupScreen extends ScreenAdapter{
         }
 
         lightDarkButton.addListener(new ClickListener() {
-            @Override 
+            @Override
             public void clicked(InputEvent event,float x , float y) {
                 if (MapSettings.nightMode) {
                     MapSettings.nightMode=false;
@@ -69,7 +88,7 @@ public class SetupScreen extends ScreenAdapter{
                     lightDarkButton.setText("Night");
                 }
             }
-            
+
         });
         stage.addActor(lightDarkButton);
         TextButton beginnerButton = new TextButton("Beginner", skin);
@@ -117,15 +136,22 @@ public class SetupScreen extends ScreenAdapter{
         stage.addActor(tutorialImage);
     }
 
+    /**
+     * Render the setting screen, clears background to dark grey before drawing
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         super.render(delta);
-        
-        
+
+
     }
 
+    /**
+     * Cleans up resources used by this screen.
+     */
     @Override
     public void dispose() {
         tutorialTexture.dispose();

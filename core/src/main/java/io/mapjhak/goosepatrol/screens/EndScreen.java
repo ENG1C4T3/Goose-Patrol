@@ -107,13 +107,4 @@ public class EndScreen extends ScreenAdapter {
         ScreenUtils.clear(Color.BLACK);
         super.render(delta);
     }
-
-    /**
-     * Cleans up of resources used by this scene
-     */
-    @Override
-    public void dispose() {
-        super.dispose();
-    }
-
 }

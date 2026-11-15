@@ -70,7 +70,7 @@ public class SettingsScreen extends ScreenAdapter{
     }
 
     /**
-     * Render the setting screen, clears background to dark grey before drawring
+     * Render the setting screen, clears background to dark grey before drawing
      * @param delta The time in seconds since the last render.
      */
     @Override
