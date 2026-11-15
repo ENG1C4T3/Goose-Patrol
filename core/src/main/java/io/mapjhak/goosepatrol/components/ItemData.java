@@ -66,11 +66,11 @@ public class ItemData {
         ItemType.SLICE_OF_BREAD,
         0.0f,
         true,
-        false,
+        true,
         0.8f,
         5.0f,
         20.0f,
-        0.0f,
+        10.0f,
         80.0f,
         0.0f
     );
