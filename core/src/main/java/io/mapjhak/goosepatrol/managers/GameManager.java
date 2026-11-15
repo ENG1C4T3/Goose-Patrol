@@ -215,6 +215,16 @@ public class GameManager {
         return gameOver;
     }
 
+    public String getEndMessage() {
+        if (student.getSanity() == 0) {
+            return "Your sanity ran out!";
+        }
+        if (elapsedTime >= timeLimit) {
+            return "You survived!";
+        }
+        return "All waves cleared!";
+    }
+
 
     public void tick(float dt) {
         dt = dt * DebugManager.speedFactor;

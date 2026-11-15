@@ -165,8 +165,10 @@ public class GameScreen extends ScreenAdapter{
     public void render(float delta) {
 
         if (gameManager.gameOver()) {
+            gameManager.stop();
+            SfxMusic.gameMusic.stop();
             game.setScreen(new EndScreen(game, gameManager));
-            SfxMusic.gameMusic.pause();
+            return;
         }
 
         delta = Math.min(delta, 1f / 30f);
