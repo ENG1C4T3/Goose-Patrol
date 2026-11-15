@@ -36,7 +36,7 @@ public class WaveManager {
         }
 
         currentWave = 0;
-        System.out.println("Current wave: " + getWaveNumber()); // debug
+        if (DebugManager.debugMode) System.out.println("Current wave: " + getWaveNumber());
         gooseManager.spawnWave(waves[currentWave]);
     }
 
@@ -82,7 +82,7 @@ public class WaveManager {
         message = "Wave " + getWaveNumber() + " Incoming!";
         messageTimer = INCOMING_DURATION;
         showCountdown = false;
-        System.out.println("Current wave: " + getWaveNumber()); // debug
+        if (DebugManager.debugMode) System.out.println("Current wave: " + getWaveNumber()); // debug
         gooseManager.spawnWave(waves[currentWave]);
     }
 

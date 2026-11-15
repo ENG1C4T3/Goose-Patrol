@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.mapjhak.goosepatrol.Main;
 
 import io.mapjhak.goosepatrol.components.MapSettings;
+import io.mapjhak.goosepatrol.managers.DebugManager;
 
 public class SetupScreen extends ScreenAdapter{
     Group difficultyMenu;
@@ -77,7 +78,7 @@ public class SetupScreen extends ScreenAdapter{
         beginnerButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Set difficulty to Beginner");
+                if (DebugManager.debugMode) System.out.println("Set difficulty to Beginner");
             }
         });
         difficultyMenu.addActor(beginnerButton);
@@ -88,7 +89,7 @@ public class SetupScreen extends ScreenAdapter{
         normalButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Set difficulty to Normal");
+                if (DebugManager.debugMode) System.out.println("Set difficulty to Normal");
             }
         });
         difficultyMenu.addActor(normalButton);
@@ -99,7 +100,7 @@ public class SetupScreen extends ScreenAdapter{
         ExpertButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Set difficulty to Expert");
+                if (DebugManager.debugMode) System.out.println("Set difficulty to Expert");
             }
         });
         difficultyMenu.addActor(ExpertButton);

@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.managers.DebugManager;
 import io.mapjhak.goosepatrol.managers.GameManager;
 
 public class EndScreen extends ScreenAdapter {
@@ -19,12 +20,14 @@ public class EndScreen extends ScreenAdapter {
     public void show() {
         super.show();
 
-        // remove this when uve done the full thing
-        System.out.println("Items used: " + gameManager.getItemsUsed()); 
-        System.out.println("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD)); 
-        System.out.println("Item 2 used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
-        System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount()); 
-        System.out.println("Event score: " + gameManager.getEventScore()); 
+        if (DebugManager.debugMode) {
+            System.out.println("Items used: " + gameManager.getItemsUsed()); 
+            System.out.println("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD)); 
+            System.out.println("Item 2 used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
+            System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount()); 
+            System.out.println("Event score: " + gameManager.getEventScore()); 
+        }
+        
 
         // TODO:  pls check this stuff adding it in github editor LMAO 
         Label itemsLabel = new Label("Items used: " + gameManager.getItemsUsed(), skin);
