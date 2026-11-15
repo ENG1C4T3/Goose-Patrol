@@ -3,10 +3,10 @@ package io.mapjhak.goosepatrol.components;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 
-// ItemData is a class specifically for storing information about items and
-// retrieving them. This way, each item's data is neatly contained and doesn't
-// have to be generated for each possible case. It also neatly contains the data
-// transfer from items to projectiles
+/**
+ * ItemData stores information about items as a single contained unit to make
+ * transfer of item data easier.
+ */
 
 public class ItemData {
     // all members are public as this is a data storage class
@@ -14,22 +14,50 @@ public class ItemData {
 
     // getters and setters here wouldn't be sensible to implement.
 
-    // basic information
     public Texture texture;
     public String name;
     public ItemType type;
-    public float rarityPercent; // a rarity percentage from 0 to 100.
+    /**
+     * A rarity percentage
+     */
+    public float rarityPercent;
 
     // information about how the item is used
-    public boolean isProjectile; // if true, item is throwable (can turn to projectile)
-    public boolean isConsumable; // if true, item can be consumed (for some sanity gain)
-    public float projectileLifetime; // how long it takes for the projectile to land back as an (active) item. !! set to a negative value to never land.
-    public float pickUpRadius; // sets the radius at which item will get "picked up" by student
-    public float itemLifetime; // the lifetime of the item after its activated (throwable + landing items only)
-    public float sanityGain; // if consumed, how much does this item increase your sanity?
+
+    /**
+     * If true, the student can throw this item through the map
+     */
+    public boolean isProjectile;
+    /**
+     * If true, the student can consume this item to gain sanity
+     */
+    public boolean isConsumable;
+    /**
+     * How long it takes this projectile to land on the ground again once thrown,
+     * If negative this projectile never lands. Thrown items get activated and have a
+     * limited lifespan thereon
+     */
+    public float projectileLifetime;
+    /**
+     * How close the student has to get to pick up this item
+     */
+    public float pickUpRadius;
+    /**
+     * Once active, how long this item takes to disappear
+     */
+    public float itemLifetime;
+    /**
+     * When consumed (if consumable), how much sanity the student gains from this
+     */
+    public float sanityGain;
     
-    // how the item affects geese
+    /**
+     * How close a goose has to get to this item to be attracted toward it
+     */
     public float gooseAttractionRadius;
+    /**
+     * How close a goose has to get to this item to be scared away from it
+     */
     public float gooseScareRadius;
 
     public ItemData(
@@ -90,8 +118,10 @@ public class ItemData {
         100.0f
     );
 
-    // missing item. this is returned by ItemData.getFromType
-    // if it can't find the given item type.
+    /**
+     * Missing item type should never appear in game, but acts as a stand-in
+     * to prevent crashes if a missing item does exist
+     */
     public static ItemData missingItem = new ItemData(
         new Texture(Gdx.files.internal("item_missing.png")),
         "MISSING ITEM",
@@ -107,6 +137,11 @@ public class ItemData {
         0.0f
     );
 
+    /**
+     * @param the {@link io.mapjhak.goosepatrol.components.ItemType} to pull
+     * item data for
+     * @return the item data for the given item type
+     */
     public static ItemData getFromType(ItemType type) {
         switch (type) {
             case SLICE_OF_BREAD: return sliceOfBread;
