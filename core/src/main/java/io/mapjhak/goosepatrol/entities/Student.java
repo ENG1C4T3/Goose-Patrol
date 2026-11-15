@@ -18,8 +18,6 @@ import com.badlogic.gdx.math.Vector2;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 
-// Movement
-
 public class Student extends Entity {
 
     // pixels per second at full sanity
