@@ -22,9 +22,9 @@ public class Goose extends Entity {
      * State is a list of the states a goose can be in
      */
     public enum State {
-        CHASING, // walking towards the student 
+        CHASING, // walking towards the student
         DISTRACTED, // walking towards food on the ground
-        FLEEING, // running awat from something scary
+        FLEEING, // running away from something scary
         LEAVING, // full and calm, walking away before it disappears
     }
 
@@ -54,7 +54,7 @@ public class Goose extends Entity {
     private static final float FLEE_DURATION = 3.0f;
     private static final float LEAVE_DURATION = 3.0f;
     private static final float EAT_DURATION = 3.0f;
-    
+
     /**
      * The size difference between the collision geometry and the sprite size.
      * This is typical of bullet hell games
@@ -213,7 +213,7 @@ public class Goose extends Entity {
      * A goose tick
      * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
      */
-    @Override 
+    @Override
     public void tick(float dt) {
         if (isDispersed()) {
             return; // already gone, waiting to be removed
@@ -230,11 +230,11 @@ public class Goose extends Entity {
 
         switch (state) {
             case CHASING:
-                moveTowards(target.getCentre(), CHASE_SPEED, dt);       
+                moveTowards(target.getCentre(), CHASE_SPEED, dt);
                 break;
-        
+
             case DISTRACTED:
-                // it touches the food (and eats it) before reaching the middle, 
+                // it touches the food (and eats it) before reaching the middle,
                 // so getting to the middle while still distracted means the food is gone
                 if (moveTowards(foodPosition, CHASE_SPEED, dt)) {
                     state = State.CHASING;
