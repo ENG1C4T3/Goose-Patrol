@@ -90,7 +90,7 @@ public class HiddenEventManager {
     public String getBossStatus() {
         for (HiddenEvent event : events) {
             if (event.isBossActive()) {
-                return "Bigg Boss goose: feed it " + event.getBossHealth() + " more | "
+                return "Boss goose needs " + event.getBossHealth() + " more bread | "
                     + (int) Math.ceil(event.getBossTimer()) + "s left";
             }
         }

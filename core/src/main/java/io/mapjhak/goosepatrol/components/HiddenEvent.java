@@ -112,12 +112,12 @@ public class HiddenEvent {
 
         if (bossHealth <= 0) {
             points = 500;
-            message = "The boss goose is notKilled +500 points";
+            message = "Bread wins! The boss goose is too full to chase you. +500 points";
             endBossFight();
         }
         else if (bossTimer <= 0.0f) {
             points = -250;
-            message = "The boss goose won, ur cooked buddy -250 points";
+            message = "Too slow! The boss goose honks in victory. -250 points";
             endBossFight();
         }
     }
