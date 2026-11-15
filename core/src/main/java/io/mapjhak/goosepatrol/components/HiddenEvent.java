@@ -16,12 +16,31 @@ import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 
+/**
+ * HiddenEvent stores a single instance of a secret event in the map, Each
+ * instance is managed together by the {@link io.mapjhak.goosepatrol.managers.HiddenEventManager}
+ */
 public class HiddenEvent {
 
-    // boss goose settings
+    /**
+     * Health of the boss goose
+     */
     private static final int BOSS_HEALTH = 5;
+
+    /**
+     * How much time the student has to defeat the boss goose
+     */
     private static final float BOSS_TIME_LIMIT = 30.0f;
+
+    /**
+     * How much bread is given to {@link io.mapjhak.goosepatrol.entities.Student}
+     * when the boose is triggered.
+     */
     private static final int BOSS_BREAD_GIVEN = BOSS_HEALTH + 1;
+    
+    /**
+     * How much larger to make the boss goose.
+     */
     private static final float BOSS_SCALE = 5.0f; // make goose bigggg
     private static final float HINT_RANGE = 96.0f;
     private static final int SPARKLE_COUNT = 6;
@@ -93,8 +112,8 @@ public class HiddenEvent {
 
         bossGoose.tick(dt);
 
-        if (bossGoose.collidesWith(student) && student.onGooseContact()) {
-            SfxMusic.studentHit.play(0.5f);
+        if (bossGoose.collidesWith(student)) {
+            student.onGooseContact();
         }
 
         // check hitbox

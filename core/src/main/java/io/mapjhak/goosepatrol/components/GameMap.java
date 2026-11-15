@@ -169,7 +169,9 @@ public class GameMap {
         return tiledMap;
     }
 
-    //remove the map once we done using it (libGDX said this important)
+    /**
+     * Disposes of resources used by the map once it's done being used
+     */
     public void dispose() {
         if (mapRenderer != null) {
             mapRenderer.dispose();
