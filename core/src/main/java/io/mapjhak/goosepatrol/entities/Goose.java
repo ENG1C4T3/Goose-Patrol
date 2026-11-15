@@ -9,9 +9,18 @@ import com.badlogic.gdx.math.Vector2;
 // Geese never get hurt. they get fed instead and a full goose calms down and walk away.
 // GooseManager creates the geese and tells them about food and scares so this class only decides how goose reacts.
 
+/**
+ * Goose class. Stores one instance of a goose, the main "enemy" of the game.
+ * They can be fed or scared away.
+ * {@link io.mapjhak.goosepatrol.managers.GooseManager} manages an
+ * {@link com.badlogic.gdx.utils.Array} of geese.
+ */
+
 public class Goose extends Entity {
 
-    // what the goose doing rn
+    /**
+     * State is a list of the states a goose can be in
+     */
     public enum State {
         CHASING, // walking towards the student 
         DISTRACTED, // walking towards food on the ground
@@ -20,26 +29,41 @@ public class Goose extends Entity {
     }
 
 
-    // how full the goose is. every goose starts hungry at 0
+    /**
+     * How full a goose needs to get for it to disperse
+     */
     private static final float MAX_SATIETY = 100.0f;
-    private static final float FOOD_SATIETY = 50.0f; // 3 pieces of food fill a goose
+
+    /**
+     * How full a goose gets with each food item
+     */
+    private static final float FOOD_SATIETY = 40.0f;
 
 
-    // speed is pixels per second. the student walks at 90 to 150,
-    // so a calm student can get away but a flustered one gets caught.
-    private static final float CHASE_SPEED = 100.0f; // also used for walking to food
+    /**
+     * Speed in px/s. Faster when fleeing and slower when leaving disinterested
+     */
+    private static final float CHASE_SPEED = 100.0f; // also for walking to food
     private static final float FLEE_SPEED = 160.0f;
     private static final float LEAVE_SPEED = 80.0f;
 
-    // timers in seconds
-    private static final float DIGEST_DURATION = 4.0f; // ignores food for this long after eating
+    // timers
+
+
+    private static final float DIGEST_DURATION = 4.0f;
     private static final float FLEE_DURATION = 3.0f;
     private static final float LEAVE_DURATION = 3.0f;
     private static final float EAT_DURATION = 3.0f;
-    // hitbox radius compared to the sprite size, same as the student
+    
+    /**
+     * The size difference between the collision geometry and the sprite size.
+     * This is typical of bullet hell games
+     */
     private static final float HITBOX_SCALE = 0.35f;
 
-
+    /**
+     * The student that the geese target
+     */
     private final Student target;
     private State state = State.CHASING;
     private float satiety = 0.0f;
