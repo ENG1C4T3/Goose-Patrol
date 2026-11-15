@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
@@ -17,27 +16,41 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
-
-
-// GameMap manages information about the map. This includes the tiledMap that
-// is displayed, the bounds of the map, the location where the player spawns,
-// and an array of collision rectangles as obstacles.
+/**
+ * GameMap manages the tile map, detects collisions checks for
+ * {@link com.badlogic.gdx.math.Circle}s, holds collision information via an
+ * array of {@link com.badlogic.gdx.math.Rectangle}s, and decides were the
+ * {@link io.mapjhak.goosepatrol.entities.Student} appears at spawn
+ */
 
 public class GameMap {
+    /**
+     * Global scaling factor for the tilemap
+     */
     public static final float UNIT_SCALE = 1f;
 
     private TiledMap tiledMap;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private Rectangle hitbox = new Rectangle();
+
+    /**
+     * The bounds of the map
+     */
     private Rectangle bounds;
     private Vector2 playerSpawn;
 
+    /**
+     * An array, where each element is a rectangle that takes good
+     */
     private Array<Rectangle> obstacles = new Array<>();
 
-    public GameMap(float width, float height) {
-        bounds = new Rectangle(0, 0, width, height);
-    }
 
+    /**
+     * GameMap constructor that creates a tilemap and collision
+     * boxes from a tile map file.
+     * @param fileName the file where the tilemap is stored, given as an internal
+     * name
+     * @param batch used to create the tilemap renderer
+     */
     public GameMap(String fileName, SpriteBatch batch) {
         tiledMap = new TmxMapLoader().load(fileName);
         mapRenderer = new OrthogonalTiledMapRenderer(tiledMap, UNIT_SCALE, batch);
@@ -72,6 +85,11 @@ public class GameMap {
         }
     }
 
+    
+    /** 
+     * Renders the tile map.
+     * @param camera the camera to be used for rendering
+     */
     public void render(OrthographicCamera camera) {
         if (mapRenderer != null) {
             mapRenderer.setView(camera);
@@ -79,41 +97,52 @@ public class GameMap {
         }
     }
 
-    public boolean hitsWall(Sprite sprite) {
-        float spriteWidth = sprite.getWidth();
-        float spriteHeight = sprite.getHeight();
-        hitbox.set(sprite.getX(), sprite.getY(), spriteWidth, spriteHeight);
-
-        for (Rectangle obstacle : obstacles) {
-            if (hitbox.overlaps(obstacle)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
+    /** 
+     * @return the bounds width
+     */
     public float getWidth() {
         return bounds.width;
     }
 
+    /** 
+     * @return the bounds height
+     */
     public float getHeight() {
         return bounds.height;
     }
 
+    /** 
+     * @return The
+     * {@link com.badlogic.gdx.utils.Array} of
+     * {@link com.badlogic.gdx.math.Rectangle}s used as
+     * obstacles.
+     */
     public Array<Rectangle> getWalls() {
         return obstacles;
     }
 
+    /** 
+     * @return The location where the student spawns
+     */
     //getterr
     public Vector2 getPlayerSpawn() {
         return playerSpawn;
     }
 
+    /** 
+     * @param hitbox the collision shape to check against
+     * @return true if hitbox was within bounds
+     */
     // if anything is in bounds?
     public boolean isWithinBounds(Circle hitbox){
         return bounds.contains(hitbox);
     }
 
+    /** 
+     * @param hitbox the collision shape to check against.
+     * @return true if the player is in bounds and colliding with a collision
+     * {@link com.badlogic.gdx.math.Rectangle}
+     */
     // Check if a given Circle collides with anything in the map
     public boolean collidesWith(Circle hitbox) {
 
@@ -132,6 +161,9 @@ public class GameMap {
         return true;
     } 
 
+    /** 
+     * @return TiledMap
+     */
     //getter
     public TiledMap getTiledMap(){
         return tiledMap;
