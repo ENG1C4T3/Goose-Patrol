@@ -9,28 +9,32 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 
-// StudentController turns keyboard and mouse input into actions on a Student.
-// Keeping here means the Student class has no direct dependency on Gdx.input, which makes it much easier to unit test.
-// Controls:
-// WASD / Arrow keys - Move
-// Mouse - Aim
-// Left click / Space - Throw selected item
-// E - Consume selected item
-// 1-9, 0 - Select inventory slot
+/**
+ * StudentController manages inputs for a given {@link io.mapjhak.goosepatrol.entities.Student}
+ */
 
 public class StudentController {
-    // slot 0 is key 1, ..., slot 9 is key 0, like a game hotbar.
+    /**
+     * Maps each integer to a slot key, so 1-9 and 0 manages slots
+     */
     private static final int[] SLOT_KEYS = {
         Keys.NUM_1, Keys.NUM_2, Keys.NUM_3, Keys.NUM_4, Keys.NUM_5, Keys.NUM_6, Keys.NUM_7, Keys.NUM_8, Keys.NUM_9, Keys.NUM_0
     };
 
+    /**
+     * The student that this manages
+     */
     private final Student student;
     private final Viewport viewport;
 
     // reused every frame so no mew objects are created each tick
-
     private final Vector2 mouseWorld = new Vector2();
 
+    /**
+     * Creates a controller
+     * @param student to be controlled
+     * @param viewport to manage view
+     */
     public StudentController(Student student, Viewport viewport) {
         this.student = student;
         this.viewport = viewport;
@@ -40,6 +44,13 @@ public class StudentController {
     // student.tick(dt) and do not call it while the game is paused.
     // returns a Projectile if the student threw, something else null.
 
+    /**
+     * Reads inputs for this frame. Call once before
+     * {@link io.mapjhak.goosepatrol.entities.Student}.tick() and don't call
+     * while game is paused
+     * @param mouseOverUi whether or not the mouse is hovering over an UI element
+     * @return projectile if the student has thrown one, null otherwise
+     */
     public Projectile update(boolean mouseOverUi) {
         readMovement();
         readAim();
@@ -57,6 +68,9 @@ public class StudentController {
         return null;
     }
 
+    /**
+     * Reads the movement keys and sets move direction appropriately
+     */
     private void readMovement() {
         float x = 0.0f;
         float y = 0.0f;
@@ -72,15 +86,20 @@ public class StudentController {
 
     }
 
-    // the mouse gives screen pixels, the viewport converts them to world
-    // coordinates, which also works after the windows is resized.
-
+    /**
+     * Reads the aiming position of the mouse cursor
+     */
     private void readAim() {
+        // the mouse gives screen pixels, the viewport converts them to world
+        // coordinates, which also works after the windows is resized.
         mouseWorld.set(Gdx.input.getX(), Gdx.input.getY());
         viewport.unproject(mouseWorld);
         student.aimAt(mouseWorld);
     }
 
+    /**
+     * Reads inputs for changing inventory slots
+     */
     private void readSlotKeys() {
         for (int i = 0; i < SLOT_KEYS.length; i++) {
             if (Gdx.input.isKeyJustPressed((SLOT_KEYS[i]))) {
@@ -89,6 +108,9 @@ public class StudentController {
         }
     }
 
+    /**
+     * @return true if the student is aiming (holding right-click)
+     */
     public boolean isAiming() {
         return Gdx.input.isButtonPressed(Buttons.RIGHT);
     }
