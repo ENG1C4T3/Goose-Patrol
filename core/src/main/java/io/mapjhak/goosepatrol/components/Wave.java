@@ -1,7 +1,9 @@
 package io.mapjhak.goosepatrol.components;
 
 
-// added placeholder number for now
+/**
+ * Wave stores information about each wave.
+ */
 public enum Wave {
     ONE(3),
     TWO(5),

@@ -8,13 +8,14 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.MathUtils;
 
-// Entity Class
-    // Entity stores a sprite, a collision Shape2D (canonically a circle), and
-    // its position and rotation.
-    // It is a generic class for any kind of object that requires a texture and
-    // collision detection.
-    // The other classes (Goose, Item, Projectile, and Student) extend Entity to
-    // implement their features.
+/**
+ * Entity stores a
+ * {@link com.badlogic.gdx.graphics.g2d.Sprite}, a
+ * collision geometry {@link com.badlogic.gdx.math.Circle}, and its centre,
+ * and rotation.
+ * 
+ * It is a generic class for any object with a texture and collision detection.
+ */
 
 public class Entity {
 
@@ -26,7 +27,12 @@ public class Entity {
     // Java doesn't support default values for parameters
     // Thus, a polymorphic solution is used instead
 
-    // All parameters available
+    /**
+     * @param texture for the sprite of this entity
+     * @param centre of this entity
+     * @param rotation of this entity
+     * @param radius of the collision geometry circle of this entity
+     */
     public Entity(
         Texture texture,
         Vector2 centre,
@@ -45,6 +51,14 @@ public class Entity {
         this.rotation = rotation;
     }
 
+    /**
+     * Alternative constructor with a {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
+     * for animated sprites
+     * @param textureRegion for the sprite of this entity
+     * @param centre of this entity
+     * @param rotation of this entity
+     * @param radius of the collision geometry circle of this entity
+     */
     public Entity(
         TextureRegion textureRegion,
         Vector2 centre,
