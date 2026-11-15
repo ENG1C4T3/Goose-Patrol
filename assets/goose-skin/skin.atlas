@@ -50,20 +50,24 @@ button-normal
   orig: 32, 32
   offset: 0, 0
   index: -1
-progbar
+healthback
   rotate: false
   xy: 35, 73
   size: 32, 32
-  split: 12, 12, 12, 12
   orig: 32, 32
   offset: 0, 0
   index: -1
-proghealth
+healthedge
+  rotate: false
+  xy: 1, 5
+  size: 13, 32
+  orig: 13, 32
+  offset: 0, 0
+  index: -1
+healthfront
   rotate: false
   xy: 69, 107
   size: 32, 32
-  split: 11, 10, 11, 10
-  pad: 16, 15, 16, 15
   orig: 32, 32
   offset: 0, 0
   index: -1

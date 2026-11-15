@@ -32,9 +32,9 @@ public class ScreenAdapter implements Screen {
         // Prepare your screen here.
         stage = new Stage(new FitViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
-        skin = new Skin(Gdx.files.internal("default_ui/uiskin.json"));
+        skin = new Skin(Gdx.files.internal("goose-skin/skin.json"));
         // smooths the font when the window is stretched bigger, otherwise the edges go jagged
-        skin.getFont("default-font").getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
+        skin.getFont("LilitaOne20px").getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
     }
 
     @Override

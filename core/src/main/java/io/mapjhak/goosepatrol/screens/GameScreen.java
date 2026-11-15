@@ -73,13 +73,8 @@ public class GameScreen extends ScreenAdapter{
         updateCounters();
 
         //Sanity bar 
-
-        barStyle = new ProgressBar.ProgressBarStyle(skin.newDrawable("white", Color.DARK_GRAY), skin.newDrawable("white", Color.GREEN));
-        barStyle.knobBefore = barStyle.knob;
-        barStyle.knob.setMinSize(0, 20);
-        barStyle.background.setMinSize(0, 20);
         //0 to max sanity and apears upper left of the screen 
-        bar = new ProgressBar(0, gameManager.getStudent().getMaxSanity(), 0.5f, false, barStyle);
+        bar = new ProgressBar(0, gameManager.getStudent().getMaxSanity(), 0.5f, false, skin);
         bar.setPosition(20, 790);
         bar.setSize(200, bar.getPrefHeight());
         stage.addActor(bar);
