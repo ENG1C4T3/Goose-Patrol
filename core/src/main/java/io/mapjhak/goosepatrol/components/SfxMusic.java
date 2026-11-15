@@ -4,6 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 
+/**
+ * SfxMusic stores {@link com.badlogic.gdx.audio.Sound} objects for sound effects,
+ * and a {@link com.badlogic.gdx.audio.Music} object for the music
+ */
 public class SfxMusic {
     public static final Sound honk = Gdx.audio.newSound(Gdx.files.internal("sfx/honk.wav"));
     public static final Sound itemLand = Gdx.audio.newSound(Gdx.files.internal("sfx/item-land.wav"));

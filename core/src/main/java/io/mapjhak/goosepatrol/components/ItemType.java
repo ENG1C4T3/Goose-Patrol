@@ -1,7 +1,8 @@
 package io.mapjhak.goosepatrol.components;
 
-// Java is quite strict about "one public class/enum per file".
-// So I have to put the ItemType enum into its own file.
+/**
+ * ItemType enumerates possible items (including a "missing item" type).
+ */
 
 public enum ItemType {
     MISSING_ITEM,
