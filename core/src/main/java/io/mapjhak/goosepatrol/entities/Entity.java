@@ -24,8 +24,7 @@ public class Entity {
     private Vector2 centre;
     private float rotation;
 
-    // Java doesn't support default values for parameters
-    // Thus, a polymorphic solution is used instead
+    // Java has no default parameter values, the constructors are overloaded instead
 
     /**
      * @param texture for the sprite of this entity
@@ -67,9 +66,7 @@ public class Entity {
     ) {
         sprite = new Sprite(textureRegion);
         
-        // Note for future editors. If you need to edit a sprite,
-        // It may make more sense for you to set its centre
-        // The Sprite.setPosition method bases itself off of the lower right corner.
+        // setCenter is used because Sprite.setPosition works from the bottom left corner
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, radius);
 
@@ -94,6 +91,7 @@ public class Entity {
         this.centre = centre;
         rotation = 0.0f;
 
+        // hitbox radius is half of the smaller side of the sprite
         collision.setRadius(
             Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f
         );
@@ -130,12 +128,14 @@ public class Entity {
     // Setters
 
     public void setCentre(Vector2 newCentre) {
+        // stores the given vector itself, not a copy
         centre = newCentre;
         sprite.setCenter(newCentre.x, newCentre.y);
         collision.setPosition(newCentre);
     }
     public void setRotation(float newRotation) {
         rotation = newRotation;
+        // rotation is kept in radians but sprite wants degrees
         sprite.setRotation(newRotation * MathUtils.radiansToDegrees);
     }
     
@@ -169,6 +169,7 @@ public class Entity {
      * @param distance to move along
      */
     public void moveFacing(float distance) {
+        // rotation is in radians, cos and sin turn it into x and y step
         setCentre(centre.add(
             distance * MathUtils.cos(this.rotation),
             distance * MathUtils.sin(this.rotation)
@@ -180,6 +181,8 @@ public class Entity {
      * @param dv move vector
      */
     public void moveCentre(Vector2 dv) {
+        // centre.add() changes centre itself, 
+        // setCentre then moves the sprite and hitbox with it
         setCentre(
             centre.add(dv)
         );
