@@ -516,15 +516,6 @@ public class Student extends Entity {
     }
 
     /**
-     * Provides a hitbox radius for the items
-     * @param texture to calculate the radius from
-     * @return radius scaled down from half the shorter texture dimension
-     */
-    private static float hitboxRadius(Texture texture) {
-        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
-    }
-
-    /**
      * Alternative hitbox radius calculation for animations tehy are stored as
      * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
      * @param textureRegion to calculate the radius from

@@ -1,6 +1,5 @@
 package io.mapjhak.goosepatrol.entities;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
@@ -316,16 +315,6 @@ public class Goose extends Entity {
         if (!movement.isZero()) {
             getSprite().setRotation(movement.angleDeg());
         }
-    }
-
-
-    /**
-     * Provides a hitbox radius for the goose
-     * @param texture
-     * @return
-     */
-    private static float hitboxRadius(Texture texture) {
-        return Math.min(texture.getWidth(), texture.getHeight()) * HITBOX_SCALE * 0.5f;
     }
 
     /**
