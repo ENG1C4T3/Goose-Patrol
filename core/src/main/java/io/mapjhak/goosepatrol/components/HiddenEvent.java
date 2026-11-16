@@ -150,6 +150,7 @@ public class HiddenEvent {
             }
         }
 
+        // The fight ends when the boss if fed enough times or time runs out
         if (bossHealth <= 0) {
             points = 500;
             message = "Bread wins! The boss goose is too full to chase you. +500 points";
@@ -190,12 +191,14 @@ public class HiddenEvent {
         hintStrength = 0.0f;
         if (triggered) return;
 
-        // this just makes sure the hint is == from each side
+        // Measure from the closest point of the area, the hint grows
+        // the same way from every side
         Vector2 position = student.getCentre();
         float nearestX = MathUtils.clamp(position.x, triggerArea.x, triggerArea.x + triggerArea.width);
         float nearestY = MathUtils.clamp(position.y, triggerArea.y, triggerArea.y + triggerArea.height);
         float distance = Math.max(0.0f, position.dst(nearestX, nearestY) - student.getCollision().radius);
         hintStrength = MathUtils.clamp(1.0f - distance / HINT_RANGE, 0.0f, 1.0f);
+        // Wrap the timer at 60 secondsi the animations still loop smoothly
         hintTime = (hintTime + dt) % 60.0f;
     }
 
@@ -206,13 +209,16 @@ public class HiddenEvent {
     public void drawGlow(ShapeRenderer shape) {
         if (triggered || hintStrength <= 0.0f) return;
 
+        // pulse goes from 0 to 1 and back once every second
         float pulse = 0.5f + 0.5f * MathUtils.sin(hintTime * MathUtils.PI2);
         shape.setColor(1.0f, 0.8f, 0.25f, hintStrength * (0.12f + 0.1f * pulse));
         shape.rect(triggerArea.x, triggerArea.y, triggerArea.width, triggerArea.height);
 
+        // Small plus shaped sparkles that drift upwards and twinkle
         for (int i = 0; i < SPARKLE_COUNT; i++) {
             float phase = (hintTime * 0.5f + i / (float) SPARKLE_COUNT) % 1.0f;
             float twinkle = MathUtils.sin(phase * MathUtils.PI);
+            // 0.618 and 0.382 spread the sparkles around the area without lining them up
             float x = triggerArea.x + triggerArea.width * (0.15f + 0.7f * ((i * 0.618f) % 1.0f));
             float y = triggerArea.y + triggerArea.height * (0.15f + 0.7f * ((i * 0.382f) % 1.0f))
                 + phase * 6.0f;
