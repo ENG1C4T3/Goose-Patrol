@@ -27,19 +27,19 @@ public class Student extends Entity {
     private static final float ACCELERATION_RATE = 10f;
     private static final float DECCELERATION_RATE = 25f;
 
-    // sanity(no health bar)
+    // sanity works as the student's health
     private static final float MAX_SANITY = 100.0f;
 
     // below this the student is "flustered"
     private static final float FLUSTERED_THRESHOLD = 30.0f;
 
-    // short safe windows after a goose bumps into the student
+    // sanity lost each time a goose touches the student
     private static final float GOOSE_CONTACT_SANITY_LOSS = 5.0f;
 
-    // seconds
+    // short safe window after a goose touches the student, in seconds
     private static final float STARTLED_DURATION = 1.0f;
 
-    // sprite flickers oer second while startled
+    // sprite flickers per second while startled
     private static final float FLICKER_RATE = 10.0f;
 
      // How many items the student can carry
@@ -71,6 +71,8 @@ public class Student extends Entity {
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> throwAnimation;
     private static float walkTimer = 0.0f;
+    // starts above the throw animation length, the student
+    // starts with walk animation and not a throw
     private static float throwTimer = WALK_FRAME_T * WALK_SLICES_X * WALK_SLICES_Y + 0.1f;
 
     // hitbox radius relative to sprite size
@@ -82,7 +84,7 @@ public class Student extends Entity {
     private int selectedSlot = 0;
     private int itemsUsed = 0;
 
-    // how much times each item type is used
+    // how many times each item type is used
     private final int[] itemsUsedByType = new int[ItemType.values().length];
 
     private float sanity = MAX_SANITY;
@@ -176,7 +178,6 @@ public class Student extends Entity {
         return sanity;
     }
 
-    //getter
     public float getMaxSanity() {
         return MAX_SANITY;
 
@@ -293,7 +294,6 @@ public class Student extends Entity {
         }
     }
 
-    // getter
     public int getSelectedSlot() {
         return selectedSlot;
     }
@@ -329,6 +329,7 @@ public class Student extends Entity {
             return false;
         }
 
+        // the item flies at THROW_SPEED until its lifetime runs out, that is where it lands
         float distance = THROW_SPEED * item.data.projectileLifetime;
         out.set(MathUtils.cos(getRotation()), MathUtils.sin(getRotation()));
         out.scl(distance).add(getCentre());
@@ -350,7 +351,8 @@ public class Student extends Entity {
         throwTimer = 0.0f;
         walkTimer = 0.0f;
 
-        // inventory items sit at (0, 0) move it to the student first because Projectile copies its start position from the item.
+        // inventory items sit at (0, 0) move it to the student first, 
+        // because Projectile copies its start position from the item.
         // cpy() makes sure the projectile never moves the student.
         item.setCentre(getCentre().cpy());
         item.setRotation(getRotation());
@@ -398,6 +400,8 @@ public class Student extends Entity {
 
         Vector2 targetVelocity = new Vector2(moveDirection).scl(getCurrentSpeed());
 
+        // the student stops faster than they speed up,
+        // which makes stopping feel sharp
         float frictionRate = moveDirection.isZero() ? DECCELERATION_RATE : ACCELERATION_RATE;
 
         moveVelocity.lerp(targetVelocity, Math.min(1.0f, frictionRate*dt));
@@ -417,6 +421,7 @@ public class Student extends Entity {
         setCentre(new Vector2(newX, newY));
 
         if (!moveVelocity.isZero(0.01f)) {
+            // walk animation plays faster when the student moves faster
             walkTimer += moveVelocity.len() / 20.0f * dt;
         }
         else {
@@ -426,6 +431,7 @@ public class Student extends Entity {
 
         updateAppearance();
 
+        // play the fluster sound only once, at the moment the student becomes flustered
         boolean flustered = isFlustered();
         if (flustered && !flusteredCheck) {
             SfxMusic.studentFluster.play(0.5f);
@@ -456,7 +462,7 @@ public class Student extends Entity {
             blue = 0.55f;
         }
         if (isStartled()) {
-            // flicker on ad off while the safe window lasts.
+            // flicker on and off while the safe window lasts.
             boolean faded = ((int) (startledTimer * FLICKER_RATE)) % 2 == 0;
             alpha = faded ? 0.35f : 1.0f;
         }
