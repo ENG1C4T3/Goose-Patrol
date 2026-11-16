@@ -1,7 +1,6 @@
 package io.mapjhak.goosepatrol.managers;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -372,11 +371,6 @@ public class GameManager {
                 projectiles.removeIndex(idx);
                 SfxMusic.itemLand.play(0.5f);
             }
-        }
-
-        // debug cheat code to skip waves
-        if (Gdx.input.isKeyJustPressed(Input.Keys.N) && DebugManager.geeseRemoveKeyEnabled) {
-            gooseManager.getGeese().clear();
         }
 
         waveManager.update(dt);
