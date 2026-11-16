@@ -50,7 +50,7 @@ public class ItemData {
      * When consumed (if consumable), how much sanity the student gains from this
      */
     public float sanityGain;
-    
+
     /**
      * How close a goose has to get to this item to be attracted toward it
      */
@@ -138,7 +138,7 @@ public class ItemData {
     );
 
     /**
-     * @param the {@link io.mapjhak.goosepatrol.components.ItemType} to pull
+     * @param type the {@link io.mapjhak.goosepatrol.components.ItemType} to pull
      * item data for
      * @return the item data for the given item type
      */
