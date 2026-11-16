@@ -68,9 +68,8 @@ public class GameScreen extends ScreenAdapter{
     public void show() {
         super.show();
         gameManager.startGame();
-        SfxMusic.gameMusic.setVolume(0.3f);
+        SfxMusic.gameMusic.setVolume(0.5f);
         SfxMusic.gameMusic.setLooping(true);
-
 
         timerLabel = new Label("Time: 05:00", skin);
         timerLabel.setPosition(stage.getWidth() /2, stage.getHeight()-50);
