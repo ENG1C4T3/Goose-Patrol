@@ -49,7 +49,6 @@ public class GameManager {
      */
     private final SpriteBatch spriteBatch = new SpriteBatch();
 
-    // private final GameMap gameMap = new GameMap("finalmap5.tmx", spriteBatch);
     private final GameMap gameMap = new GameMap(MapSettings.getMapFile(), spriteBatch);
     private final Student student = new Student(new Vector2(
         464.0f,
@@ -83,8 +82,6 @@ public class GameManager {
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
     private final ShapeRenderer shape = new ShapeRenderer();
-
-    // private final OrthographicCamera hudCamera = new OrthographicCamera();
     
 
     /**
@@ -129,7 +126,7 @@ public class GameManager {
     private boolean mouseOverUi = false;
 
     public GameManager() {
-        // add evets
+        // add the hidden events to the map
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BREAD_STASH_AREA), HiddenEvent.EventType.BREAD_STASH));
         hiddenEventManager.addEvent(new HiddenEvent(new Rectangle(BOSS_GOOSE_AREA), HiddenEvent.EventType.BOSS_GOOSE));
     }
@@ -299,7 +296,9 @@ public class GameManager {
 
         Projectile possibleProjectile = studentController.update(mouseOverUi);
 
-        // student movement with bounds checking
+        // move the student and undo the move if it ends up in a wall
+        // gameMap.collidesWith() returns true when the spot is free,
+        // trying x and y alone lets the student slide along walls
         float oldX = student.getCentre().x;
         float oldY = student.getCentre().y;
         student.tick(dt);
@@ -356,7 +355,7 @@ public class GameManager {
             projectile.tick(dt);
         }
 
-       // trigger
+       // check hidden event triggers and update the boss fight
         hiddenEventManager.checkEvents(dt, student, projectiles);
 
         // check if any projectiles are past their lifetime. if they are
@@ -384,6 +383,7 @@ public class GameManager {
 
         if (DebugManager.debugMode) DebugManager.enqueue_dt(dt);
 
+        // game ends when time runs out, all waves are cleared or sanity reaches 0
         if (elapsedTime >= timeLimit || waveManager.isFinished() || student.getSanity() == 0) {
             gameOver = true;
         }
@@ -413,7 +413,7 @@ public class GameManager {
         camera.update();
         gameMap.render(camera);
 
-        // set it ontop
+        // draw the see through hidden event glow on top of the map
         shape.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -439,6 +439,8 @@ public class GameManager {
 
             // 3. draw projectiles
             for (Projectile projectile : projectiles) {
+                // the item grows and then shrinks in the air,
+                // it looks like it is thrown in an arc
                 float t = projectile.lifetime / projectile.data.projectileLifetime;
                 projectile.getSprite().setAlpha(0.8f);
                 projectile.getSprite().setScale(
@@ -500,7 +502,8 @@ public class GameManager {
         float screenH = Gdx.graphics.getHeight();
         hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
 
-        // need this to stop the text being off
+        // the game viewport is still active, switch back to the
+        // full window before drawing the HUD
         Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
         spriteBatch.setProjectionMatrix(hudMatrix);
         spriteBatch.begin();
@@ -535,7 +538,7 @@ public class GameManager {
         float screenH = Gdx.graphics.getHeight();
         hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
 
-        // need this to stop the text being stupid
+
         Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
         spriteBatch.setProjectionMatrix(hudMatrix);
         spriteBatch.begin();
