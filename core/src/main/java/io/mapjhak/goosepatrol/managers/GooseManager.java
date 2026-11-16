@@ -41,8 +41,7 @@ public class GooseManager {
     };
     
     private static final float SPAWN_JITTER = 6.0f;
-    // one texture shared by all geese. it should face right because Goose flips the sprite when it walks left
-    private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont all come onto the same space
+    private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont stack on the same spot
 
     private final Array<Goose> geese = new Array<>();
     private final Student student;
@@ -96,7 +95,7 @@ public class GooseManager {
         boolean studentHit = false;
 
         // going backwards means removing a goose doesn't skip the next one
-        // index loops are used on prupose: libGDX Arrays reuse their interator so nested for each loops over them can break
+        // index loops are used on purpose: libGDX Arrays reuse their iterator so nested for each loops over them can break
         for (int i = geese.size - 1; i >= 0; i--) {
             Goose goose = geese.get(i);
 
@@ -161,7 +160,7 @@ public class GooseManager {
         return geese;
     }
 
-    // how many geese were fud until full and walked away
+    // how many geese were fed until full and walked away
     int getDispersedCount() {
         return dispersedCount;
     }
@@ -206,6 +205,7 @@ public class GooseManager {
                     continue; 
                 }
 
+            // each goose is pushed away by half of the overlap
             push.setLength((MIN_GOOSE_GAP - dist) * 0.5f);
             goose.moveCentre(push);
             other.moveCentre(push.scl(-1.0f));
@@ -298,7 +298,7 @@ public class GooseManager {
                         geese.get(j).feed();
                     }
                 }
-                groundItems.removeIndex(i); // geese walking to food may have lsot their target. they forgot it and pick the nearest food again next time they're checked
+                groundItems.removeIndex(i); // geese that were walking to this food lose their targer and look for nearest food again
                 forgetFoodForAll();
             }
             return true;
@@ -357,6 +357,7 @@ public class GooseManager {
         for (int i = 0; i < geese.size; i++) {
             float gooseDist = geese.get(i).getCentre().dst(student.getCentre());
 
+            // honks get quieter the further the goose is from student
             SfxMusic.honk.setVolume(soundInstanceIDs.get(i),
             MathUtils.clamp(
                 5.0f / Math.max(gooseDist, 0.1f),
@@ -425,6 +426,7 @@ public class GooseManager {
         out.set(LAKE_SPAWN_POINTS[index][0], LAKE_SPAWN_POINTS[index][1]);
         out.add(MathUtils.random(-SPAWN_JITTER, SPAWN_JITTER), MathUtils.random(-SPAWN_JITTER, SPAWN_JITTER));
 
+        // if the jitter pushed the point off the mapi spawn on a map edge instead
         if (!bounds.contains(out)) {
             randomEdgePoint(out);
         }
@@ -473,6 +475,7 @@ public class GooseManager {
         TextureRegion[] attackFrames = new TextureRegion[SLICES_X * SLICES_Y];
 
         for (int i = 0; i < SLICES_X * SLICES_Y; i++) {
+            // the goose sheets are read column by column, not row by row like student 
             walkFrames[i] = walkSlices[i % SLICES_X][i / SLICES_X];
             attackFrames[i] = attackSlices[i % SLICES_X][i / SLICES_X];
         }
