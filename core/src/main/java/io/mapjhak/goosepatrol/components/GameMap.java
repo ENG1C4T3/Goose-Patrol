@@ -55,13 +55,14 @@ public class GameMap {
         tiledMap = new TmxMapLoader().load(fileName);
         mapRenderer = new OrthogonalTiledMapRenderer(tiledMap, UNIT_SCALE, batch);
 
+        // Map size in pixels is the number of tiles times the tile size
         int width = tiledMap.getProperties().get("width", 0, Integer.class);
         int height = tiledMap.getProperties().get("height", 0, Integer.class);
         int tileWidth = tiledMap.getProperties().get("tilewidth", 0, Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", 0, Integer.class);
         bounds = new Rectangle(0, 0, width * tileWidth * UNIT_SCALE, height * tileHeight * UNIT_SCALE);
         playerSpawn = new Vector2(tileWidth * UNIT_SCALE, tileHeight * UNIT_SCALE);
-
+        // Walls are the rectangles drawn on the "collision" layer in tiled
         MapLayer layer = tiledMap.getLayers().get("collision");
         if (layer != null) {
             for (MapObject mapObject : layer.getObjects()) {
@@ -72,6 +73,7 @@ public class GameMap {
                     float rectW = rectangle.width;
                     float rectH = rectangle.height;
 
+                    // Scale the rectangle from Tiled units to world units
                     float boxX = rectX * UNIT_SCALE;
                     float boxY = rectY * UNIT_SCALE;
                     float boxW = rectW * UNIT_SCALE;
@@ -124,7 +126,6 @@ public class GameMap {
     /** 
      * @return The location where the student spawns
      */
-    //getterr
     public Vector2 getPlayerSpawn() {
         return playerSpawn;
     }
@@ -133,7 +134,6 @@ public class GameMap {
      * @param hitbox the collision shape to check against
      * @return true if hitbox was within bounds
      */
-    // if anything is in bounds?
     public boolean isWithinBounds(Circle hitbox){
         return bounds.contains(hitbox);
     }
@@ -143,7 +143,7 @@ public class GameMap {
      * @return true if the player is in bounds and colliding with a collision
      * {@link com.badlogic.gdx.math.Rectangle}
      */
-    // Check if a given Circle collides with anything in the map
+    // Returns true if the hitbox is inside the map and not touching any wall
     public boolean collidesWith(Circle hitbox) {
 
         // is the hitbox outside the map?
@@ -164,7 +164,6 @@ public class GameMap {
     /** 
      * @return TiledMap
      */
-    //getter
     public TiledMap getTiledMap(){
         return tiledMap;
     }
