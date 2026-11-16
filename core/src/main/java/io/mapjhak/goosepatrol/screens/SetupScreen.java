@@ -62,7 +62,7 @@ public class SetupScreen extends ScreenAdapter{
         });
         stage.addActor(playButton);
 
-        final TextButton lightDarkButton = new TextButton("Day ☀️", skin);
+        final TextButton lightDarkButton = new TextButton("Day", skin);
         lightDarkButton.setSize(BUTTON_WIDTH,BUTTON_HEIGHT);
         lightDarkButton.setPosition(
 
@@ -73,7 +73,7 @@ public class SetupScreen extends ScreenAdapter{
 
         if (MapSettings.nightMode) {
 
-            lightDarkButton.setText("Night 🌙") ;
+            lightDarkButton.setText("Night") ;
         }
 
         lightDarkButton.addListener(new ClickListener() {
