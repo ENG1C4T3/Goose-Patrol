@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.Vector2;
 
 
 // Goose class. one hungry goose, the main "enemy" of the game.
-// Geese never get hurt. they get fed instead and a full goose calms down and walk away.
+// Geese never get hurt. they get fed instead and a full goose calms down and walks away.
 // GooseManager creates the geese and tells them about food and scares so this class only decides how goose reacts.
 
 /**
@@ -78,7 +78,7 @@ public class Goose extends Entity {
     private final Vector2 foodPosition = new Vector2();
     private final Vector2 scarePosition = new Vector2();
 
-    // reused every frame for the movemnt step so no new objects each tick
+    // reused every frame for the movement step so no new objects each tick
     private final Vector2 movement = new Vector2();
 
     /**
@@ -199,12 +199,12 @@ public class Goose extends Entity {
         return digestTimer > 0.0f;
     }
 
-    // a leaving goose is calm so touching it cost no sanity
+    // a leaving goose is calm so touching it costs no sanity
     public boolean isHarmless() {
         return state == State.LEAVING;
     }
 
-    // true once a leaving foose has walked away, GooseManager then removes it
+    // true once a leaving goose has walked away, GooseManager then removes it
     public boolean isDispersed() {
         return state == State.LEAVING && stateTimer <= 0.0f;
     }
@@ -219,9 +219,11 @@ public class Goose extends Entity {
             return; // already gone, waiting to be removed
         }
 
-        // tracks the goose eating time
+        // tick only runs when the goose isn't eating, 
+        // thus eating has to start again from zero
         eatTimer = 0.0f;
         attackTimer += dt;
+        // walk animation plays faster when goose moves faster
         walkTimer += dt * getSpeed() / 100.0f;
 
         if (digestTimer > 0.0f) {
