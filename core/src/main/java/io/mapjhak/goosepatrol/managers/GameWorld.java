@@ -159,8 +159,28 @@ public class GameWorld {
         }
 
         // move each projectile
+        // Check if projectile collides with game map, if so find a suitable place to make it land.
         for (Projectile projectile : projectiles) {
+            float projOldX = projectile.getCentre().x;
+            float projOldY = projectile.getCentre().y;
             projectile.tick(dt);
+
+            if (!gameMap.collidesWith(projectile.getCollision())) {
+                float projNewX = projectile.getCentre().x;
+                float projNewY = projectile.getCentre().y;
+
+                projectile.setCentre(new Vector2(projNewX, projOldY));
+
+                if (!gameMap.collidesWith(projectile.getCollision())) {
+                    projectile.setCentre(new Vector2(projOldX, projNewY));
+
+                    if (!gameMap.collidesWith(projectile.getCollision())) {
+                        projectile.setCentre(new Vector2(projOldX, projOldY));
+                        // In this case the projectile is stuck so must be set for landing
+                        projectile.lifetime = -1.0f; // Ensures next tick it is set to a ground item
+                    }
+                }
+            }
         }
 
         // check hidden event triggers and update the boss fight
