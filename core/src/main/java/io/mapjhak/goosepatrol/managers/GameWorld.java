@@ -36,12 +36,12 @@ public class GameWorld {
     /**
      * Items that are on the ground.
      */
-    private Array<Item> groundItems = new Array<>();
+    private final Array<Item> groundItems = new Array<>();
 
     /**
      * Projectiles that are flying through the air.
      */
-    private Array<Projectile> projectiles = new Array<>();
+    private final Array<Projectile> projectiles = new Array<>();
 
     public GameWorld(GameMap gameMap) {
         this.gameMap = gameMap;
@@ -152,7 +152,7 @@ public class GameWorld {
                 groundItems.removeIndex(idx);
             }
 
-            // ..or remove an item if its lifetime is over
+            // or remove an item if its lifetime is over
             else if (groundItems.get(idx).lifetime < 0.0f) {
                 groundItems.removeIndex(idx);
             }
