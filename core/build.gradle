@@ -7,8 +7,55 @@ dependencies {
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+
+  //Junit
+  testImplementation 'org.junit.jupiter:junit-jupiter'
+  //Cucumber
+  testImplementation platform('io.cucumber:cucumber-bom:7.34.8')
+  testImplementation platform('org.junit:junit-bom:5.14.2')
+  testImplementation 'io.cucumber:cucumber-java'
+  testImplementation 'io.cucumber:cucumber-junit-platform-engine'
+  testImplementation 'org.junit.platform:junit-platform-suite'
+  testImplementation 'org.assertj:assertj-core:3.27.7'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+  testImplementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+  testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
 }
+apply plugin: 'jacoco'
 
 jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+test {
+  useJUnitPlatform()
+  testLogging {
+    showStandardStreams = true
+    events 'passed', 'skipped', 'failed'
+  }
+  finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+  dependsOn test
+  reports {
+    html.required = true
+    xml.required = true
+  }
+  afterEvaluate {
+    classDirectories.setFrom(files(classDirectories.files.collect {
+      fileTree(dir: it, exclude: [  // Packages to exclude from coverage calculations like UI
+        'io/mapjhak/goosepatrol/screens/**'
+      ])
+    }))
+  }
+}
+
+jacocoTestCoverageVerification {
+  violationRules {
+    rule {
+      limit { minimum = 0.60 }   // For CI
+    }
+  }
+}
+check.dependsOn jacocoTestCoverageVerification
