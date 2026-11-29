@@ -1,0 +1,234 @@
+package io.mapjhak.goosepatrol.managers;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+
+import io.mapjhak.goosepatrol.components.GameMap;
+import io.mapjhak.goosepatrol.components.HiddenEvent;
+import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.entities.Item;
+import io.mapjhak.goosepatrol.entities.Projectile;
+import io.mapjhak.goosepatrol.entities.Student;
+
+/**
+ * Holds and updates the entities and gameplay systems in the world.
+ */
+public class GameWorld {
+
+    private final GameMap gameMap;
+    private final Student student = new Student(
+            new Vector2(464.0f, 448.0f));
+
+    private final GooseManager gooseManager;
+    private final WaveManager waveManager;
+
+    private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
+
+    // the bread stash is in bottom right corner near that orange tiles cluster area
+    // the boss goose is in the bottom right, more up bottom of the lake
+    // but closer to the edge
+    private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
+
+    private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(960.0f, 448.0f, 32.0f, 32.0f);
+
+    /**
+     * Items that are on the ground.
+     */
+    private Array<Item> groundItems = new Array<>();
+
+    /**
+     * Projectiles that are flying through the air.
+     */
+    private Array<Projectile> projectiles = new Array<>();
+
+    public GameWorld(GameMap gameMap) {
+        this.gameMap = gameMap;
+
+        gooseManager = new GooseManager(
+                student,
+                new Rectangle(
+                        0.0f,
+                        0.0f,
+                        gameMap.getWidth(),
+                        gameMap.getHeight()));
+
+        waveManager = new WaveManager(gooseManager);
+
+        hiddenEventManager.addEvent(
+                new HiddenEvent(
+                        new Rectangle(BREAD_STASH_AREA),
+                        HiddenEvent.EventType.BREAD_STASH));
+
+        hiddenEventManager.addEvent(
+                new HiddenEvent(
+                        new Rectangle(BOSS_GOOSE_AREA),
+                        HiddenEvent.EventType.BOSS_GOOSE));
+    }
+
+    public void startWaves() {
+        waveManager.start();
+    }
+
+    /**
+     * Places an item on the ground.
+     */
+    public void createGroundItem(ItemType type, Vector2 position) {
+        Item item = new Item(type);
+        item.setCentre(position);
+
+        groundItems.add(item);
+    }
+
+    /**
+     * Uses an item based on what needs to be done.
+     */
+    public void useItem() {
+        Item item = student.getSelectedItem();
+
+        if (item.data.isConsumable) {
+            student.consumeSelectedItem();
+        } else if (item.data.isProjectile) {
+            projectiles.add(student.throwSelectedItem());
+        }
+    }
+
+    /**
+     * Updates the world using the supplied game time.
+     *
+     * @param dt                 time since last frame, after applying the game
+     *                           speed
+     * @param possibleProjectile projectile produced by input handling,
+     *                           or null if none was produced
+     */
+    public void tick(float dt, Projectile possibleProjectile) {
+
+        // move the student and undo the move if it ends up in a wall
+        // gameMap.collidesWith() returns true when the spot is free,
+        // trying x and y alone lets the student slide along walls
+        float oldX = student.getCentre().x;
+        float oldY = student.getCentre().y;
+        student.tick(dt);
+
+        if (!gameMap.collidesWith(student.getCollision())) {
+            float newX = student.getCentre().x;
+            float newY = student.getCentre().y;
+
+            student.setCentre(new Vector2(newX, oldY));
+
+            if (!gameMap.collidesWith(student.getCollision())) {
+                student.setCentre(new Vector2(oldX, newY));
+
+                if (!gameMap.collidesWith(student.getCollision())) {
+                    student.setCentre(new Vector2(oldX, oldY));
+                }
+            }
+        }
+
+        // if there WAS a projectile generated, add it to the list
+        // of active projectiles
+        if (possibleProjectile != null) {
+            projectiles.add(possibleProjectile);
+        }
+
+        gooseManager.update(dt, groundItems);
+
+        // for an array, removing elements explicitly in reverse order is safer.
+        for (int idx = groundItems.size - 1; idx >= 0; --idx) {
+            // if there are no items, break out of this loop
+            if (groundItems.size == 0) {
+                break;
+            }
+
+            groundItems.get(idx).tick(dt);
+
+            // remove item and add it to inventory if student is close enough
+            // to pick up the item
+            if (groundItems.get(idx).getCentre().dst(student.getCentre()) < groundItems.get(idx).data.pickUpRadius
+                    && !groundItems.get(idx).active) {
+
+                student.addItem(groundItems.get(idx));
+                groundItems.removeIndex(idx);
+            }
+
+            // ..or remove an item if its lifetime is over
+            else if (groundItems.get(idx).lifetime < 0.0f) {
+                groundItems.removeIndex(idx);
+            }
+        }
+
+        // move each projectile
+        for (Projectile projectile : projectiles) {
+            projectile.tick(dt);
+        }
+
+        // check hidden event triggers and update the boss fight
+        hiddenEventManager.checkEvents(dt, student, projectiles);
+
+        // check if any projectiles are past their lifetime. if they are
+        // turn them into active items.
+        for (int idx = projectiles.size - 1; idx >= 0; idx--) {
+            if (projectiles.size == 0) {
+                break;
+            }
+
+            if (projectiles.get(idx).lifetime < 0.0f) {
+                groundItems.add(new Item(projectiles.get(idx)));
+
+                if (projectiles.get(idx).data.type == ItemType.RUBBER_CHICKEN) {
+                    SfxMusic.rubber.play();
+                }
+
+                projectiles.removeIndex(idx);
+                SfxMusic.itemLand.play(0.5f);
+            }
+        }
+
+        waveManager.update(dt);
+    }
+
+    public boolean areWavesFinished() {
+        return waveManager.isFinished();
+    }
+
+    public Student getStudent() {
+        return student;
+    }
+
+    public GooseManager getGooseManager() {
+        return gooseManager;
+    }
+
+    public WaveManager getWaveManager() {
+        return waveManager;
+    }
+
+    public HiddenEventManager getHiddenEventManager() {
+        return hiddenEventManager;
+    }
+
+    public Array<Item> getGroundItems() {
+        return groundItems;
+    }
+
+    public Array<Projectile> getProjectiles() {
+        return projectiles;
+    }
+
+    public void pauseSounds() {
+        gooseManager.pauseSounds();
+    }
+
+    public void resumeSounds() {
+        gooseManager.resumeSounds();
+    }
+
+    public void stopSounds() {
+        gooseManager.stopSounds();
+    }
+
+    public void dispose() {
+        hiddenEventManager.dispose();
+    }
+}
