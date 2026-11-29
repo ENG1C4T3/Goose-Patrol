@@ -44,7 +44,7 @@ public class DebugManager {
     /**
      * @return the largest recorded frame time, or zero if there are no samples
      */
-    private static final float dt_queue_max() {
+    private static float dt_queue_max() {
         float dt_max = 0f;
 
         for (int i = 0; i < sampleCount; i++) {
@@ -59,7 +59,7 @@ public class DebugManager {
     /**
      * @return the average frame time out of the values in the queue
      */
-    private static final float dt_queue_avg() {
+    private static float dt_queue_avg() {
         if (sampleCount == 0) {
             return 0f;
         }
@@ -75,10 +75,10 @@ public class DebugManager {
      * Draws four circles around one {@link com.badlogic.gdx.math.Circle}
      * using the {@link com.badlogic.gdx.graphics.glutils.ShapeRenderer}.
      * This makes the lines a little bit easier to see.
-     * 
+     *
      * @param circle the circle to draw
      */
-    private static final void drawCircle(Circle circle) {
+    private static void drawCircle(Circle circle) {
         for (int i = 0; i < 4; i++) {
             int x = i % 2;
             int y = i / 2;
@@ -93,12 +93,12 @@ public class DebugManager {
 
     /**
      * Draws four rectangles around one {@link com.badlogic.gdx.math.Rectangle}
-     * usong the {@link com.badlogic.gdx.graphics.glutils.ShapeRenderer}.
+     * using the {@link com.badlogic.gdx.graphics.glutils.ShapeRenderer}.
      * This makes the lines a little bit easier to see.
-     * 
-     * @param rectangle
+     *
+     * @param rectangle the rectangle to draw
      */
-    private static final void drawRect(Rectangle rectangle) {
+    private static void drawRect(Rectangle rectangle) {
         for (int i = 0; i < 4; i++) {
             int x = i % 2;
             int y = i / 2;
@@ -112,7 +112,7 @@ public class DebugManager {
      *
      * @param dt frame time before gameplay clamping or speed scaling
      */
-    public static final void enqueue_dt(float dt) {
+    public static void enqueue_dt(float dt) {
         if (dt <= 0f) {
             return;
         }
@@ -131,16 +131,16 @@ public class DebugManager {
     }
 
     /**
-     * Each tick, does the debug steps it has to do
-     * 
+     * Each tick, does the debug steps it has to do.
+     *
      * @param game               game statistics
      * @param hiddenEventManager hidden events
      * @param gameWalls          the collision rectangles for game walls
      */
-    public static final void tick(
-            GameManager game,
-            HiddenEventManager hiddenEventManager,
-            Array<Rectangle> gameWalls) {
+    public static void tick(
+        GameManager game,
+        HiddenEventManager hiddenEventManager,
+        Array<Rectangle> gameWalls) {
         renderer.begin(ShapeType.Line);
         renderer.setProjectionMatrix(game.viewport.getCamera().combined);
         // 1. draw collision circles for geese
