@@ -1,4 +1,4 @@
-package io.mapjhak.goosepatrol;
+package io.mapjhak.goosepatrol.example;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -6,12 +6,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Test class for the Main class.
  */
-class MainTest {
+class ExampleUnitTest {
     /**
      * Test method to prove setup works.
      */
     @Test
-    void setupTest() {
+    void exampleTest() {
 
         assertThat(true).isTrue();
     }
