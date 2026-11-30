@@ -29,6 +29,7 @@ jar {
 
 test {
   useJUnitPlatform()
+  workingDir = rootProject.file('assets')  // HeadlessFiles resolves internal paths against the working dir
   testLogging {
     showStandardStreams = true
     events 'passed', 'skipped', 'failed'
