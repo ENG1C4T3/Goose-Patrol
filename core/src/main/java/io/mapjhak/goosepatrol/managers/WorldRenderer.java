@@ -220,6 +220,33 @@ public class WorldRenderer {
             student.getItem(i).getSprite().draw(spriteBatch);
         }
 
+        // Draw the quantity below each occupied slot.
+        float originalScaleX = hudFont.getData().scaleX;
+        float originalScaleY = hudFont.getData().scaleY;
+
+        hudFont.getData().setScale(
+                originalScaleX * 0.5f,
+                originalScaleY * 0.5f);
+
+        for (int i = 0; i < Student.MAX_INVENTORY_SIZE; i++) {
+            if (student.getItem(i) == null) {
+                continue;
+            }
+
+            String quantity = "x" + student.getItemQuantity(i);
+            hudLayout.setText(hudFont, quantity);
+
+            float centreX = 50.0f + 35.0f * i;
+
+            hudFont.draw(
+                    spriteBatch,
+                    hudLayout,
+                    centreX - hudLayout.width / 2.0f,
+                    20.0f);
+        }
+
+        hudFont.getData().setScale(originalScaleX, originalScaleY);
+
         spriteBatch.end();
     }
 

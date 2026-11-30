@@ -42,17 +42,17 @@ public class Student extends Entity {
     // sprite flickers per second while startled
     private static final float FLICKER_RATE = 10.0f;
 
-     // How many items the student can carry
-    public static final int MAX_INVENTORY_SIZE = 10;
+    // How many items the student can carry
+    public static final int MAX_INVENTORY_SIZE = Inventory.MAX_INVENTORY_SIZE;
 
     // pixels per second
     private static final float THROW_SPEED = 100.0f;
 
     private static final ItemType[] STARTING_ITEMS = {
-        ItemType.RUBBER_CHICKEN,
-        ItemType.SLICE_OF_BREAD,
-        ItemType.SLICE_OF_BREAD,
-        ItemType.SLICE_OF_BREAD
+            ItemType.RUBBER_CHICKEN,
+            ItemType.SLICE_OF_BREAD,
+            ItemType.SLICE_OF_BREAD,
+            ItemType.SLICE_OF_BREAD
     };
 
     // visuals
@@ -78,10 +78,7 @@ public class Student extends Entity {
     // hitbox radius relative to sprite size
     private static final float HITBOX_SCALE = 0.35f;
 
-    // regular arrays suffice as student has fixed inventory.
-    private final Item[] items = new Item[MAX_INVENTORY_SIZE];
-
-    private int selectedSlot = 0;
+    private final Inventory inventory = new Inventory();
     private int itemsUsed = 0;
 
     // how many times each item type is used
@@ -98,15 +95,17 @@ public class Student extends Entity {
 
     /**
      * Creates this student with full sanity and starting items
+     * 
      * @param spawnPoint where the student starts, copied into its centre
      */
-     public Student(Vector2 spawnPoint) {
+    public Student(Vector2 spawnPoint) {
         this(loadTextures(), spawnPoint);
     }
 
     /**
      * Creates this student with an initial animation frame
-     * @param texture to use for the student
+     * 
+     * @param texture    to use for the student
      * @param spawnPoint where the student starts, copied into its centre
      */
     private Student(TextureRegion texture, Vector2 spawnPoint) {
@@ -121,6 +120,7 @@ public class Student extends Entity {
 
     /**
      * Sets movement direction. Normalised so diagonal movement is not faster
+     * 
      * @param pos direction to move in, (0, 0) to stop
      */
     public void setMoveDirection(Vector2 pos) {
@@ -139,9 +139,9 @@ public class Student extends Entity {
         return moveDirection;
     }
 
-
     /**
      * Turns the student towards a point, keeping its aim if the point is very close
+     * 
      * @param aim point to face in world coordinates
      */
     public void aimAt(Vector2 aim) {
@@ -151,12 +151,12 @@ public class Student extends Entity {
         }
 
         setRotation(
-            aim.cpy().sub(getCentre()).angleRad()
-        );
+                aim.cpy().sub(getCentre()).angleRad());
     }
 
     /**
      * Sets the area the student can move within
+     * 
      * @param bounds to copy for movement, null to remove bounds
      */
     public void setMovementBounds(Rectangle bounds) {
@@ -168,12 +168,12 @@ public class Student extends Entity {
      */
     public float getCurrentSpeed() {
         float sanityRatio = sanity / MAX_SANITY;
-        return  BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
+        return BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
     }
 
     // Sanity
 
-    //getter
+    // getter
     public float getSanity() {
         return sanity;
     }
@@ -185,6 +185,7 @@ public class Student extends Entity {
 
     /**
      * Sets sanity keeping it between 0 and the maximum
+     * 
      * @param newSanity to set
      */
     public void setSanity(float newSanity) {
@@ -193,6 +194,7 @@ public class Student extends Entity {
 
     /**
      * Changes sanity keeping it between 0 and the maximum
+     * 
      * @param deltaSanity amount to add, negative to reduce sanity
      */
     public void changeSanity(float deltaSanity) {
@@ -215,6 +217,7 @@ public class Student extends Entity {
 
     /**
      * Reduces sanity on goose contact and starts a short safe window
+     * 
      * @return true if contact was handled, false if already startled
      */
     public boolean onGooseContact() {
@@ -227,80 +230,57 @@ public class Student extends Entity {
     }
 
     // Item Methods
-
     /**
-     * Adds an item to the first empty slot
+     * Adds an item to the first empty slot.
+     *
      * @param item to add to the inventory
      * @return true if added, false if item is null or inventory is full
      */
     public boolean addItem(Item item) {
-        if (item == null) {
-            return false;
-        }
-        for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {
-            if (items[idx] == null) {
-                items[idx] = item;
-                return true;
-            }
-        }
-        return false; // every slot is full
+        return inventory.addItem(item);
     }
 
     /**
-     * Gets an item from the inventory
+     * Gets an item from the inventory.
+     *
      * @param index of the inventory slot, starting from 0
      * @return item in that slot, null if empty or invalid
      */
     public Item getItem(int index) {
-        if (!isValidSlot(index)) {
-            return null;
-        }
-        return items[index];
+        return inventory.getItem(index);
     }
 
     /**
-     * @return inventory array directly null for empty slots
+     * @return the number of items in the slot, or zero if empty or invalid
      */
-    public Item[] getItems() {
-        return items;
+    public int getItemQuantity(int index) {
+        return inventory.getQuantity(index);
     }
 
     /**
-     * Removes an item and shifts later items left. Moves selection back if empty
-     * @param index of the slot to remove, starting from 0. Invalid indices are ignored
+     * Removes an item from the slot.
+     * Empty slot will be remove and later slot shift left.
      */
     public void removeItem(int index) {
-        if (!isValidSlot(index)) {
-            return ;
-        }
-
-        for (int i = index; i < MAX_INVENTORY_SIZE - 1; ++i) {
-            items[i] = items[i + 1];
-        }
-
-        items[MAX_INVENTORY_SIZE - 1] = null;
-
-        // move slot back to first slot with an item (or the first slot if there's none)
-        while (getSelectedItem() == null && selectedSlot > 0) selectedSlot--;
+        inventory.removeItem(index);
     }
 
     /**
-     * Selects an inventory slot, even if empty. Invalid indices are ignored
-     * @param index of the slot to select starting from 0
+     * Selects an inventory slot, even if empty.
+     * Invalid indices are ignored.
+     *
+     * @param index of the slot to select, starting from 0
      */
     public void selectedSlot(int index) {
-        if (isValidSlot(index)) {
-            selectedSlot = index;
-        }
+        inventory.selectedSlot(index);
     }
 
     public int getSelectedSlot() {
-        return selectedSlot;
+        return inventory.getSelectedSlot();
     }
 
-     // gets the item selected by the player.
     public Item getSelectedItem() {
-        return getItem(selectedSlot);
+        return inventory.getSelectedItem();
     }
 
     /**
@@ -320,8 +300,10 @@ public class Student extends Entity {
 
     /**
      * Calculates where the selected projectile would land, it ignores collisions
+     * 
      * @param out to store the landing point, unchanged if it cannot be calculated
-     * @return true if the selected item is a projectile and the point was calculated
+     * @return true if the selected item is a projectile and the point was
+     *         calculated
      */
     public boolean getLandingPoint(Vector2 out) {
         Item item = getSelectedItem();
@@ -329,7 +311,8 @@ public class Student extends Entity {
             return false;
         }
 
-        // the item flies at THROW_SPEED until its lifetime runs out, that is where it lands
+        // the item flies at THROW_SPEED until its lifetime runs out, that is where it
+        // lands
         float distance = THROW_SPEED * item.data.projectileLifetime;
         out.set(MathUtils.cos(getRotation()), MathUtils.sin(getRotation()));
         out.scl(distance).add(getCentre());
@@ -337,58 +320,67 @@ public class Student extends Entity {
     }
 
     /**
-     * Throws the selected item in the aim direction and removes it from inventory.
-     * Updates use counts, starts the throw animation and plays a sound
-     * @return projectile if thrown, null if the slot is empty or item cannot be thrown
+     * Throws one selected item in the aim direction.
+     * Updates use counts, starts the throw animation and plays a sound.
+     *
+     * @return projectile if thrown, null if the slot is empty
+     *         or the item cannot be thrown
      */
     public Projectile throwSelectedItem() {
         Item item = getSelectedItem();
+
         if (item == null || !item.data.isProjectile) {
             return null;
         }
+
+        item = inventory.takeItem(getSelectedSlot());
 
         // reset animation timers
         throwTimer = 0.0f;
         walkTimer = 0.0f;
 
-        // inventory items sit at (0, 0) move it to the student first, 
-        // because Projectile copies its start position from the item.
-        // cpy() makes sure the projectile never moves the student.
+        // Projectile copies its start position from this item.
+        // The item has already been removed from the inventory.
         item.setCentre(getCentre().cpy());
         item.setRotation(getRotation());
 
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
-        removeItem(selectedSlot);
+
         itemsUsed++;
         itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.itemThrow.play(0.3f);
+
         return projectile;
     }
 
-
     /**
-     * Uses the selected item for its sanity gain and removes it from inventory.
-     * Updates use counts and plays a sound
+     * Consumes one selected item for its sanity gain.
+     * Updates use counts and plays a sound.
+     *
      * @return true if an item was consumed
      */
     public boolean consumeSelectedItem() {
         Item item = getSelectedItem();
+
         if (item == null || !item.data.isConsumable) {
             return false;
         }
 
+        item = inventory.takeItem(getSelectedSlot());
+
         changeSanity(item.data.sanityGain);
-        removeItem(selectedSlot);
+
         itemsUsed++;
         itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.studentConsume.play(0.5f);
+
         return true;
     }
-
 
     /**
      * Moves the student and updates timers, animations and appearance.
      * Plays a sound when the student becomes flustered
+     * 
      * @param dt time since last frame in seconds
      * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
      */
@@ -404,7 +396,7 @@ public class Student extends Entity {
         // which makes stopping feel sharp
         float frictionRate = moveDirection.isZero() ? DECCELERATION_RATE : ACCELERATION_RATE;
 
-        moveVelocity.lerp(targetVelocity, Math.min(1.0f, frictionRate*dt));
+        moveVelocity.lerp(targetVelocity, Math.min(1.0f, frictionRate * dt));
 
         // usually the convention is to use Vector2 for positions
         // But in this case the code is much cleaner by just using two floats.
@@ -423,8 +415,7 @@ public class Student extends Entity {
         if (!moveVelocity.isZero(0.01f)) {
             // walk animation plays faster when the student moves faster
             walkTimer += moveVelocity.len() / 20.0f * dt;
-        }
-        else {
+        } else {
             walkTimer = 0.0f;
         }
         throwTimer += dt;
@@ -439,17 +430,9 @@ public class Student extends Entity {
         flusteredCheck = flustered;
     }
 
-    // private helpers.
     /**
-     * @param index of the slot to check
-     * @return true if the index is within the inventory even if the slot is empty
-     */
-    private boolean isValidSlot(int index) {
-        return index >= 0 && index < MAX_INVENTORY_SIZE;
-    }
-
-    /**
-     * Updates animation tints the student red when flustered and flickers when startled
+     * Updates animation tints the student red when flustered and flickers when
+     * startled
      */
     private void updateAppearance() {
         float green = 1.0f;
@@ -468,15 +451,12 @@ public class Student extends Entity {
         }
 
         // if throwTimer > total throw time, do a walk animation
-        if (throwTimer > THROW_FRAME_T * THROW_SLICES_X * THROW_SLICES_Y ) {
+        if (throwTimer > THROW_FRAME_T * THROW_SLICES_X * THROW_SLICES_Y) {
             getSprite().setRegion(
-                walkAnimation.getKeyFrame(walkTimer, true)
-            );
-        }
-        else {
+                    walkAnimation.getKeyFrame(walkTimer, true));
+        } else {
             getSprite().setRegion(
-                throwAnimation.getKeyFrame(throwTimer, false)
-            );
+                    throwAnimation.getKeyFrame(throwTimer, false));
         }
 
         getSprite().setColor(1.0f, green, blue, alpha);
@@ -484,6 +464,7 @@ public class Student extends Entity {
 
     /**
      * Loads the walking and throwing animations
+     * 
      * @return first walking frame for the student sprite
      */
     private static TextureRegion loadTextures() {
@@ -498,7 +479,6 @@ public class Student extends Entity {
         // flatten two-dimensional slice arrays into one-dimensional frame arrays
         TextureRegion[] walkFrames = new TextureRegion[WALK_SLICES_X * WALK_SLICES_Y];
         TextureRegion[] throwFrames = new TextureRegion[THROW_SLICES_X * THROW_SLICES_Y];
-
 
         for (int i = 0; i < WALK_SLICES_X * WALK_SLICES_Y; i++) {
             walkFrames[i] = walkSlices[i / WALK_SLICES_X][i % WALK_SLICES_X];
@@ -518,6 +498,7 @@ public class Student extends Entity {
     /**
      * Alternative hitbox radius calculation for animations tehy are stored as
      * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
+     * 
      * @param textureRegion to calculate the radius from
      * @return radius scaled down from half the shorter frame dimension
      */

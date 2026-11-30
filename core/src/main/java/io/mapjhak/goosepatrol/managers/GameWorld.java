@@ -134,32 +134,28 @@ public class GameWorld {
 
         gooseManager.update(dt, groundItems);
 
-        // for an array, removing elements explicitly in reverse order is safer.
+        // Update ground items and try to pick them up.
         for (int idx = groundItems.size - 1; idx >= 0; --idx) {
-            // if there are no items, break out of this loop
-            if (groundItems.size == 0) {
-                break;
-            }
+            Item item = groundItems.get(idx);
+            item.tick(dt);
 
-            groundItems.get(idx).tick(dt);
+            boolean canPickUp = item.getCentre().dst(student.getCentre()) < item.data.pickUpRadius
+                    && !item.active;
 
-            // remove item and add it to inventory if student is close enough
-            // to pick up the item
-            if (groundItems.get(idx).getCentre().dst(student.getCentre()) < groundItems.get(idx).data.pickUpRadius
-                    && !groundItems.get(idx).active) {
-
-                student.addItem(groundItems.get(idx));
+            if (canPickUp && student.addItem(item)) {
                 groundItems.removeIndex(idx);
+                continue;
             }
 
-            // or remove an item if its lifetime is over
-            else if (groundItems.get(idx).lifetime < 0.0f) {
+            // Failed pickups remain on the ground, but expiry still applies.
+            if (item.lifetime < 0.0f) {
                 groundItems.removeIndex(idx);
             }
         }
 
         // move each projectile
-        // Check if projectile collides with game map, if so find a suitable place to make it land.
+        // Check if projectile collides with game map, if so find a suitable place to
+        // make it land.
         for (Projectile projectile : projectiles) {
             float projOldX = projectile.getCentre().x;
             float projOldY = projectile.getCentre().y;
