@@ -35,9 +35,9 @@ public class Item extends Entity {
             ItemData.getFromType(type).texture,
             new Vector2(0.0f, 0.0f),
             0.0f,
-            16.0f
+            ItemData.getFromType(type).textureSize
         );
-        
+
         data = ItemData.getFromType(type);
         lifetime = ItemData.getFromType(type).itemLifetime;
     }
@@ -73,10 +73,10 @@ public class Item extends Entity {
      * Applies tick to item. Simply updates lifetime
      * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
      */
-    @Override 
+    @Override
     public void tick(float dt) {
         if (active) lifetime -= dt;
-        
+
     }
 
 }

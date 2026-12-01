@@ -17,7 +17,7 @@ public class Inventory {
 
     /**
      * Adds bread to its stack, or an item to the first empty slot
-     * 
+     *
      * @param item to add to the inventory
      * @return true if added, false if item is null, bread stack or inventory is
      *         full
@@ -34,6 +34,11 @@ public class Inventory {
                 }
             }
         }
+        // Money does not go into inventory slots
+        else if (item.data.type == ItemType.MONEY) {
+            // TODO: play a sound effect and add to score
+            return true;
+        }
         for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {
             if (items[idx] == null) {
                 items[idx] = new InventorySlot(item);
@@ -45,7 +50,7 @@ public class Inventory {
 
     /**
      * Gets an item from the inventory
-     * 
+     *
      * @param index of the inventory slot, starting from 0
      * @return item in that slot, null if empty or invalid
      */
@@ -68,7 +73,7 @@ public class Inventory {
 
     /**
      * Takes one item out, removing the slot only when empty
-     * 
+     *
      * @return the item taken, null if empty or invalid
      */
     public Item takeItem(int index) {
@@ -84,7 +89,7 @@ public class Inventory {
 
     /**
      * Removes one item. Shifts later slots left if the slot becomes empty
-     * 
+     *
      * @param index of the slot to remove, starting from 0. Invalid indices are
      *              ignored
      */
@@ -106,7 +111,7 @@ public class Inventory {
 
     /**
      * Selects an inventory slot, even if empty. Invalid indices are ignored
-     * 
+     *
      * @param index of the slot to select starting from 0
      */
     public void selectedSlot(int index) {

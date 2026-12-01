@@ -1,5 +1,6 @@
 package io.mapjhak.goosepatrol.managers;
 
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -8,9 +9,12 @@ import io.mapjhak.goosepatrol.components.GameMap;
 import io.mapjhak.goosepatrol.components.HiddenEvent;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.components.MapItemData;
 import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
+
+import java.util.Random;
 
 /**
  * Holds and updates the entities and gameplay systems in the world.
@@ -36,7 +40,7 @@ public class GameWorld {
     /**
      * Items that are on the ground.
      */
-    private final Array<Item> groundItems = new Array<>();
+    public Array<Item> groundItems = new Array<>();
 
     /**
      * Projectiles that are flying through the air.
@@ -69,6 +73,30 @@ public class GameWorld {
 
     public void startWaves() {
         waveManager.start();
+    }
+
+    /**
+     * Places the starting map items randomly on the map (making sure they are reachable)
+     */
+    public void placeStartingMapItems() {
+        Random random = new Random();
+
+        for (int i = 0; i < ItemType.values().length; i++) {
+            for (int j = 0; j < MapItemData.values()[i].getItemCount(); j++) {
+                boolean positionValid = false;
+                while (!positionValid) {
+                    float randomX = random.nextFloat(gameMap.getWidth());
+                    float randomY = random.nextFloat(gameMap.getHeight());
+
+                    Circle itemHitbox = new Circle(randomX, randomY, 10.0f);
+                    if (gameMap.collidesWith(itemHitbox)) {
+                        createGroundItem(ItemType.values()[i], new Vector2(randomX, randomY));
+                        positionValid = true;
+                    }
+                }
+
+            }
+        }
     }
 
     /**

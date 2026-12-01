@@ -14,12 +14,15 @@ import io.mapjhak.goosepatrol.entities.Goose;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 
+
+
+
 /**
  * GameManager is the class that manages most aspects of the gameplay itself,
  * keeping track of Geese through
  * {@link io.mapjhak.goosepatrol.managers.GooseManager},
  * the student using {@link io.mapjhak.goosepatrol.entities.Student}, etc.
- * 
+ *
  * It is used by {@link io.mapjhak.goosepatrol.screens.GameScreen} which
  * properly
  * adds all the UI elements to it
@@ -67,6 +70,9 @@ public class GameManager {
         if (!gameSession.startGame()) {
             return;
         }
+
+        gameWorld.placeStartingMapItems();
+
         gameWorld.startWaves();
 
         if (!gameSession.isRunning()) {
@@ -76,7 +82,7 @@ public class GameManager {
 
     /**
      * Places an item on the ground.
-     * 
+     *
      * @param type     the type of item to add
      * @param position where to place the item
      */
