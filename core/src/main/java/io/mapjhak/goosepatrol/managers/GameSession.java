@@ -1,5 +1,7 @@
 package io.mapjhak.goosepatrol.managers;
 
+import io.mapjhak.goosepatrol.components.ScoreData;
+
 /**
  * Keeps track of the state and timing of one game session.
  */
@@ -22,6 +24,8 @@ public class GameSession {
         FINISHED
     }
 
+    private static int totalScore = 0;
+
     private SessionState state = SessionState.NOT_STARTED;
 
     public boolean startGame() {
@@ -29,6 +33,7 @@ public class GameSession {
             return false;
         }
         state = SessionState.PAUSED;
+        totalScore = 0;
         elapsedTime = 0f;
 
         return true;
@@ -59,6 +64,8 @@ public class GameSession {
         return timeLimit - elapsedTime;
     }
 
+    public static void addScore(int scoreToAdd) { totalScore += scoreToAdd; }
+
     public SessionState getState() {
         return state;
     }
@@ -85,12 +92,21 @@ public class GameSession {
         }
         if (elapsedTime >= timeLimit || wavesFinished || sanity == 0) {
             state = SessionState.FINISHED;
+
+            // If player won the game before the time limit, add extra score
+            if (wavesFinished) {
+                int timeRemaining = (int) (timeLimit - elapsedTime);
+                addScore(timeRemaining * ScoreData.TIME_REMAINING.score);
+            }
         }
+
     }
 
     public boolean gameOver() {
         return state == SessionState.FINISHED;
     }
+
+    public static int getTotalScore() { return totalScore; }
 
     /**
      * Returns the appropriate ending message based on how the game ended.

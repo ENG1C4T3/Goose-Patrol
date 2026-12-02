@@ -16,6 +16,7 @@ public class SfxMusic {
     public static final Sound studentHit = Gdx.audio.newSound(Gdx.files.internal("sfx/student-hit.wav"));
     public static final Sound studentConsume = Gdx.audio.newSound(Gdx.files.internal("sfx/student-consume.wav"));
     public static final Sound rubber = Gdx.audio.newSound(Gdx.files.internal("sfx/rubber.wav"));
+    public static final Sound coin = Gdx.audio.newSound(Gdx.files.internal("sfx/pickupMoney.wav"));
 
     public static final Music gameMusic = Gdx.audio.newMusic(Gdx.files.internal("music/gleese.wav"));
 }

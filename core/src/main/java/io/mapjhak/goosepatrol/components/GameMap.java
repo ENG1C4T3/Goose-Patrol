@@ -42,6 +42,7 @@ public class GameMap {
      * An array, where each element is a rectangle that takes good
      */
     private Array<Rectangle> obstacles = new Array<>();
+    private Array<Rectangle> playerObstacles = new Array<>();
 
 
     /**
@@ -62,8 +63,8 @@ public class GameMap {
         int tileHeight = tiledMap.getProperties().get("tileheight", 0, Integer.class);
         bounds = new Rectangle(0, 0, width * tileWidth * UNIT_SCALE, height * tileHeight * UNIT_SCALE);
         playerSpawn = new Vector2(tileWidth * UNIT_SCALE, tileHeight * UNIT_SCALE);
-        // Walls are the rectangles drawn on the "collision" layer in tiled
-        MapLayer layer = tiledMap.getLayers().get("collision");
+        // Walls are the rectangles drawn on the "wall-collision" layer in tiled
+        MapLayer layer = tiledMap.getLayers().get("wall-collision");
         if (layer != null) {
             for (MapObject mapObject : layer.getObjects()) {
                 if (mapObject instanceof RectangleMapObject) {
@@ -85,10 +86,33 @@ public class GameMap {
                 }
             }
         }
+        MapLayer waterLayer = tiledMap.getLayers().get("water-collision");
+        if (layer != null) {
+            for (MapObject mapObject : waterLayer.getObjects()) {
+                if (mapObject instanceof RectangleMapObject) {
+                    Rectangle rectangle = ((RectangleMapObject) mapObject).getRectangle();
+                    float rectX = rectangle.x;
+                    float rectY = rectangle.y;
+                    float rectW = rectangle.width;
+                    float rectH = rectangle.height;
+
+                    // Scale the rectangle from Tiled units to world units
+                    float boxX = rectX * UNIT_SCALE;
+                    float boxY = rectY * UNIT_SCALE;
+                    float boxW = rectW * UNIT_SCALE;
+                    float boxH = rectH * UNIT_SCALE;
+
+                    Rectangle playerObstacle = new Rectangle();
+                    playerObstacle.set(boxX, boxY, boxW, boxH);
+                    playerObstacles.add(playerObstacle);
+                }
+            }
+        }
+        System.out.println(playerObstacles);
     }
 
-    
-    /** 
+
+    /**
      * Renders the tile map.
      * @param camera the camera to be used for rendering
      */
@@ -99,21 +123,21 @@ public class GameMap {
         }
     }
 
-    /** 
+    /**
      * @return the bounds width
      */
     public float getWidth() {
         return bounds.width;
     }
 
-    /** 
+    /**
      * @return the bounds height
      */
     public float getHeight() {
         return bounds.height;
     }
 
-    /** 
+    /**
      * @return The
      * {@link com.badlogic.gdx.utils.Array} of
      * {@link com.badlogic.gdx.math.Rectangle}s used as
@@ -123,14 +147,14 @@ public class GameMap {
         return obstacles;
     }
 
-    /** 
+    /**
      * @return The location where the student spawns
      */
     public Vector2 getPlayerSpawn() {
         return playerSpawn;
     }
 
-    /** 
+    /**
      * @param hitbox the collision shape to check against
      * @return true if hitbox was within bounds
      */
@@ -138,13 +162,16 @@ public class GameMap {
         return bounds.contains(hitbox);
     }
 
-    /** 
+    /**
      * @param hitbox the collision shape to check against.
-     * @return true if the player is in bounds and colliding with a collision
+     * @return true if the player is in bounds not colliding with anything
      * {@link com.badlogic.gdx.math.Rectangle}
      */
     // Returns true if the hitbox is inside the map and not touching any wall
-    public boolean collidesWith(Circle hitbox) {
+    public boolean collidesWith(Circle hitbox) { return (collidesWithWater(hitbox) && collidesWithBuilding(hitbox));}
+
+    // Returns true if the hitbox is inside the map and not touching a solid object
+    public boolean collidesWithBuilding(Circle hitbox) {
 
         // is the hitbox outside the map?
         if (!isWithinBounds(hitbox)) {
@@ -159,9 +186,28 @@ public class GameMap {
         }
 
         return true;
-    } 
+    }
 
-    /** 
+    // Returns true if the hitbox is inside the map and not touching water
+    private boolean collidesWithWater(Circle hitbox) {
+
+        // is the hitbox outside the map?
+        if (!isWithinBounds(hitbox)) {
+            return false;
+        }
+
+        // check if any obstacle intersects the hitbox?
+        for (Rectangle playerObstacle : playerObstacles) {
+            if (Intersector.overlaps(hitbox, playerObstacle)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
      * @return TiledMap
      */
     public TiledMap getTiledMap(){

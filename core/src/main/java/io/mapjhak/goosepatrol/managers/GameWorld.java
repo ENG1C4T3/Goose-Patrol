@@ -23,7 +23,7 @@ public class GameWorld {
 
     private final GameMap gameMap;
     private final Student student = new Student(
-            new Vector2(464.0f, 448.0f));
+            new Vector2(1088.0f, 288.0f));
 
     private final GooseManager gooseManager;
     private final WaveManager waveManager;
@@ -35,7 +35,7 @@ public class GameWorld {
     // but closer to the edge
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
 
-    private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(960.0f, 448.0f, 32.0f, 32.0f);
+    private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(624.0f, 560.0f, 32.0f, 32.0f);
 
     /**
      * Items that are on the ground.
@@ -82,7 +82,7 @@ public class GameWorld {
         Random random = new Random();
 
         for (int i = 0; i < ItemType.values().length; i++) {
-            for (int j = 0; j < MapItemData.values()[i].getItemCount(); j++) {
+            for (int j = 0; j < MapItemData.values()[i].itemCount; j++) {
                 boolean positionValid = false;
                 while (!positionValid) {
                     float randomX = random.nextFloat(gameMap.getWidth());
@@ -183,22 +183,22 @@ public class GameWorld {
 
         // move each projectile
         // Check if projectile collides with game map, if so find a suitable place to
-        // make it land.
+        // make it land. Can land in water, but not in solid objects.
         for (Projectile projectile : projectiles) {
             float projOldX = projectile.getCentre().x;
             float projOldY = projectile.getCentre().y;
             projectile.tick(dt);
 
-            if (!gameMap.collidesWith(projectile.getCollision())) {
+            if (!gameMap.collidesWithBuilding(projectile.getCollision())) {
                 float projNewX = projectile.getCentre().x;
                 float projNewY = projectile.getCentre().y;
 
                 projectile.setCentre(new Vector2(projNewX, projOldY));
 
-                if (!gameMap.collidesWith(projectile.getCollision())) {
+                if (!gameMap.collidesWithBuilding(projectile.getCollision())) {
                     projectile.setCentre(new Vector2(projOldX, projNewY));
 
-                    if (!gameMap.collidesWith(projectile.getCollision())) {
+                    if (!gameMap.collidesWithBuilding(projectile.getCollision())) {
                         projectile.setCentre(new Vector2(projOldX, projOldY));
                         // In this case the projectile is stuck so must be set for landing
                         projectile.lifetime = -1.0f; // Ensures next tick it is set to a ground item

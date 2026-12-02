@@ -1,6 +1,9 @@
 package io.mapjhak.goosepatrol.entities;
 
 import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.ScoreData;
+import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.managers.GameSession;
 
 /**
  * Stores inventory items and the selected slot.
@@ -34,9 +37,10 @@ public class Inventory {
                 }
             }
         }
-        // Money does not go into inventory slots
+        // Money does not go into inventory slots, gives points
         else if (item.data.type == ItemType.MONEY) {
-            // TODO: play a sound effect and add to score
+            SfxMusic.coin.play();
+            GameSession.addScore(ScoreData.MONEY_GOT.score);
             return true;
         }
         for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {

@@ -14,6 +14,4 @@ public enum MapItemData {
     MapItemData(int itemCount) {
         this.itemCount = itemCount;
     }
-
-    public int getItemCount() { return this.itemCount; }
 }

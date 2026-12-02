@@ -9,7 +9,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.managers.GameSession;
 
 /**
  * Student class. Stores the player character, its inventory and sanity.
@@ -351,6 +353,7 @@ public class Student extends Entity {
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
 
         itemsUsed++;
+        GameSession.addScore(ScoreData.ITEM_USED.score);
         itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.itemThrow.play(0.3f);
 
@@ -375,6 +378,7 @@ public class Student extends Entity {
         changeSanity(item.data.sanityGain);
 
         itemsUsed++;
+        GameSession.addScore(ScoreData.ITEM_USED.score);
         itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.studentConsume.play(0.5f);
 

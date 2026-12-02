@@ -10,6 +10,7 @@ import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.managers.DebugManager;
 import io.mapjhak.goosepatrol.managers.GameManager;
+import io.mapjhak.goosepatrol.managers.GameSession;
 
 /**
  * Screen displayed at the end of the game.
@@ -61,6 +62,10 @@ public class EndScreen extends ScreenAdapter {
         addCentredLabel("Rubber chickens used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN), 480);
         addCentredLabel("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount(), 440);
         addCentredLabel("Event score: " + gameManager.getEventScore(), 400);
+
+        Label scoreLabel = new Label("Total score: " + GameSession.getTotalScore(), titleStyle);
+        scoreLabel.setPosition((stage.getWidth() - scoreLabel.getWidth()) / 2f, 50);
+        stage.addActor(scoreLabel);
 
         TextButton playAgainButton = new TextButton("Play Again", skin);
         playAgainButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);

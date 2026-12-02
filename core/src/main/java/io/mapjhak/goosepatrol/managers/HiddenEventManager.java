@@ -70,6 +70,7 @@ public class HiddenEventManager {
 
             // add points
             if (!wasFinished && event.isFinished()) {
+                GameSession.addScore(score);
                 score += event.getPoints();
                 showMessage(event.getMessage());
             }

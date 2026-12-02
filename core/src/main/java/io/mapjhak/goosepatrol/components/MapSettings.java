@@ -12,10 +12,10 @@ public class MapSettings {
      */
     public static String getMapFile() {
         if (nightMode) {
-            return "finalmap5nv1.tmx";
-        } 
+            return "campusWestNight.tmx";
+        }
         else {
-            return "finalmap5.tmx";
+            return "campusWest.tmx";
         }
     }
 }
