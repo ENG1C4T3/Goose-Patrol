@@ -18,7 +18,8 @@ import io.mapjhak.goosepatrol.entities.Student;
 
 /**
  * HiddenEvent stores a single instance of a secret event in the map, Each
- * instance is managed together by the {@link io.mapjhak.goosepatrol.managers.HiddenEventManager}
+ * instance is managed together by the
+ * {@link io.mapjhak.goosepatrol.managers.HiddenEventManager}
  */
 public class HiddenEvent {
 
@@ -56,6 +57,7 @@ public class HiddenEvent {
      */
     private boolean triggered;
     private boolean finished;
+    private boolean successful;
     private int points;
     private String message;
 
@@ -65,8 +67,9 @@ public class HiddenEvent {
 
     /**
      * Creates a hidden event
+     * 
      * @param triggerArea Area where this event will trigger
-     * @param eventType The type of event (eg. bread stash, goose boss)
+     * @param eventType   The type of event (eg. bread stash, goose boss)
      */
     public HiddenEvent(Rectangle triggerArea, EventType eventType) {
         this.triggerArea = triggerArea;
@@ -86,6 +89,7 @@ public class HiddenEvent {
     /**
      * Triggers this event for a given
      * {@link io.mapjhak.goosepatrol.entities.Student}
+     * 
      * @param student
      */
     public void triggerEvent(Student student) {
@@ -96,9 +100,9 @@ public class HiddenEvent {
             student.changeSanity(25.0f);
             points = 100;
             message = "You found a secret bread stash! +100 points";
+            successful = true;
             finished = true;
-        }
-        else if (eventType == EventType.BOSS_GOOSE) {
+        } else if (eventType == EventType.BOSS_GOOSE) {
             Vector2 spawn = new Vector2(triggerArea.x + triggerArea.width, triggerArea.y + triggerArea.height);
             bossGoose = new Goose(new TextureRegion(new Texture(Gdx.files.internal("goose.png"))), spawn, student);
 
@@ -115,19 +119,21 @@ public class HiddenEvent {
             bossHealth = BOSS_HEALTH;
             bossTimer = BOSS_TIME_LIMIT;
             message = "A boss goose appeared! Feed it " + BOSS_HEALTH + " times in "
-                + (int) BOSS_TIME_LIMIT + " seconds! (+" + BOSS_BREAD_GIVEN + " bread)";
+                    + (int) BOSS_TIME_LIMIT + " seconds! (+" + BOSS_BREAD_GIVEN + " bread)";
         }
     }
 
     /**
      * Updates this event
-     * @param dt time since last tick
-     * @param student to apply events to
+     * 
+     * @param dt          time since last tick
+     * @param student     to apply events to
      * @param projectiles for the boss goose to react to
      */
     public void update(float dt, Student student, Array<Projectile> projectiles) {
         updateHint(dt, student);
-        if (bossGoose == null) return;
+        if (bossGoose == null)
+            return;
 
         bossTimer -= dt;
 
@@ -142,7 +148,8 @@ public class HiddenEvent {
             Projectile projectile = projectiles.get(idx);
 
             // food only
-            if (projectile.data.gooseAttractionRadius <= 0.0f) continue;
+            if (projectile.data.gooseAttractionRadius <= 0.0f)
+                continue;
 
             if (projectile.collidesWith(bossGoose)) {
                 projectiles.removeIndex(idx);
@@ -152,11 +159,12 @@ public class HiddenEvent {
 
         // The fight ends when the boss if fed enough times or time runs out
         if (bossHealth <= 0) {
+            successful = true;
             points = ScoreData.BOSS_EVENT.score;
             message = "Bread wins! The boss goose is too full to chase you. +" + points + " points";
             endBossFight();
-        }
-        else if (bossTimer <= 0.0f) {
+        } else if (bossTimer <= 0.0f) {
+            successful = false;
             points = -250;
             message = "Too slow! The boss goose honks in victory. -250 points";
             endBossFight();
@@ -177,19 +185,31 @@ public class HiddenEvent {
 
     /**
      * Draws this boss goose
+     * 
      * @param batch to draw goose into
      */
     public void draw(SpriteBatch batch) {
-        if (bossGoose != null) bossGoose.draw(batch);
+        if (bossGoose != null)
+            bossGoose.draw(batch);
     }
 
     /**
-     * @param dt time since last frame
+     * Returns whether current event finished successfully.
+     * 
+     * @return
+     */
+    public boolean isSuccessful() {
+        return finished && successful;
+    }
+
+    /**
+     * @param dt      time since last frame
      * @param student to check hints for
      */
     private void updateHint(float dt, Student student) {
         hintStrength = 0.0f;
-        if (triggered) return;
+        if (triggered)
+            return;
 
         // Measure from the closest point of the area, the hint grows
         // the same way from every side
@@ -204,10 +224,12 @@ public class HiddenEvent {
 
     /**
      * Draws the glow around events as hints
+     * 
      * @param shape renderer for the glow shapes
      */
     public void drawGlow(ShapeRenderer shape) {
-        if (triggered || hintStrength <= 0.0f) return;
+        if (triggered || hintStrength <= 0.0f)
+            return;
 
         // pulse goes from 0 to 1 and back once every second
         float pulse = 0.5f + 0.5f * MathUtils.sin(hintTime * MathUtils.PI2);
@@ -221,14 +243,13 @@ public class HiddenEvent {
             // 0.618 and 0.382 spread the sparkles around the area without lining them up
             float x = triggerArea.x + triggerArea.width * (0.15f + 0.7f * ((i * 0.618f) % 1.0f));
             float y = triggerArea.y + triggerArea.height * (0.15f + 0.7f * ((i * 0.382f) % 1.0f))
-                + phase * 6.0f;
+                    + phase * 6.0f;
             float size = 1.0f + 2.5f * twinkle;
             shape.setColor(1.0f, 0.94f, 0.6f, hintStrength * twinkle);
             shape.rect(x - size, y - 0.5f, size * 2.0f, 1.0f);
             shape.rect(x - 0.5f, y - size, 1.0f, size * 2.0f);
         }
     }
-
 
     /**
      * Resets the event, and sets it to being untriggered.
@@ -237,6 +258,7 @@ public class HiddenEvent {
         disposeBoss();
         triggered = false;
         finished = false;
+        successful = false;
         points = 0;
         message = "";
         bossHealth = 0;
@@ -250,17 +272,42 @@ public class HiddenEvent {
     }
 
     // getters
-    public boolean isTriggered()  { return triggered; }
-    public boolean isFinished()   { return finished; }
-    public int getPoints()        { return points; }
-    public String getMessage()    { return message; }
-    public EventType getType()    { return eventType; }
-    public Rectangle getTriggerArea() { return triggerArea; }
+    public boolean isTriggered() {
+        return triggered;
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
+
+    public int getPoints() {
+        return points;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public EventType getType() {
+        return eventType;
+    }
+
+    public Rectangle getTriggerArea() {
+        return triggerArea;
+    }
 
     // HUD methods
-    public boolean isBossActive() { return bossGoose != null; }
-    public int getBossHealth()    { return bossHealth; }
-    public float getBossTimer()   { return Math.max(0.0f, bossTimer); }
+    public boolean isBossActive() {
+        return bossGoose != null;
+    }
+
+    public int getBossHealth() {
+        return bossHealth;
+    }
+
+    public float getBossTimer() {
+        return Math.max(0.0f, bossTimer);
+    }
 
     /**
      * EventType stores the types of events possible

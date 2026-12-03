@@ -14,9 +14,6 @@ import io.mapjhak.goosepatrol.entities.Goose;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 
-
-
-
 /**
  * GameManager is the class that manages most aspects of the gameplay itself,
  * keeping track of Geese through
@@ -33,6 +30,7 @@ public class GameManager {
     private final WorldRenderer worldRenderer;
     private final StudentController studentController;
     private final GameWorld gameWorld;
+    private final SessionStats sessionStats = new SessionStats();
     public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
 
     /**
@@ -50,7 +48,7 @@ public class GameManager {
     private boolean mouseOverUi = false;
 
     public GameManager() {
-        gameWorld = new GameWorld(gameMap);
+        gameWorld = new GameWorld(gameMap, sessionStats);
         studentController = new StudentController(
                 gameWorld.getStudent(),
                 viewport);
