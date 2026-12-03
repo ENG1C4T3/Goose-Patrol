@@ -30,7 +30,7 @@ public class HiddenEvent {
      * when the boose is triggered.
      */
     private static final int BOSS_BREAD_GIVEN = BOSS_HEALTH + 1;
-    
+
     /**
      * How much larger to make the boss goose.
      */
@@ -152,8 +152,8 @@ public class HiddenEvent {
 
         // The fight ends when the boss if fed enough times or time runs out
         if (bossHealth <= 0) {
-            points = 500;
-            message = "Bread wins! The boss goose is too full to chase you. +500 points";
+            points = ScoreData.BOSS_EVENT.score;
+            message = "Bread wins! The boss goose is too full to chase you. +" + points + " points";
             endBossFight();
         }
         else if (bossTimer <= 0.0f) {

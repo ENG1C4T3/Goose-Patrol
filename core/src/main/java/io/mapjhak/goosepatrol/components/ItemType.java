@@ -7,5 +7,8 @@ package io.mapjhak.goosepatrol.components;
 public enum ItemType {
     MISSING_ITEM,
     SLICE_OF_BREAD,
-    RUBBER_CHICKEN;
+    CRISPS,
+    RUBBER_CHICKEN,
+    LOAF_OF_BREAD,
+    MONEY;
 }

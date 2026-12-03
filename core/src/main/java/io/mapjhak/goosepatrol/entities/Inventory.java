@@ -1,6 +1,9 @@
 package io.mapjhak.goosepatrol.entities;
 
 import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.ScoreData;
+import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.managers.GameSession;
 
 /**
  * Stores inventory items and the selected slot.
@@ -17,7 +20,7 @@ public class Inventory {
 
     /**
      * Adds bread to its stack, or an item to the first empty slot
-     * 
+     *
      * @param item to add to the inventory
      * @return true if added, false if item is null, bread stack or inventory is
      *         full
@@ -34,6 +37,12 @@ public class Inventory {
                 }
             }
         }
+        // Money does not go into inventory slots, gives points
+        else if (item.data.type == ItemType.MONEY) {
+            SfxMusic.coin.play();
+            GameSession.addScore(ScoreData.MONEY_GOT.score);
+            return true;
+        }
         for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {
             if (items[idx] == null) {
                 items[idx] = new InventorySlot(item);
@@ -45,7 +54,7 @@ public class Inventory {
 
     /**
      * Gets an item from the inventory
-     * 
+     *
      * @param index of the inventory slot, starting from 0
      * @return item in that slot, null if empty or invalid
      */
@@ -68,7 +77,7 @@ public class Inventory {
 
     /**
      * Takes one item out, removing the slot only when empty
-     * 
+     *
      * @return the item taken, null if empty or invalid
      */
     public Item takeItem(int index) {
@@ -84,7 +93,7 @@ public class Inventory {
 
     /**
      * Removes one item. Shifts later slots left if the slot becomes empty
-     * 
+     *
      * @param index of the slot to remove, starting from 0. Invalid indices are
      *              ignored
      */
@@ -106,7 +115,7 @@ public class Inventory {
 
     /**
      * Selects an inventory slot, even if empty. Invalid indices are ignored
-     * 
+     *
      * @param index of the slot to select starting from 0
      */
     public void selectedSlot(int index) {

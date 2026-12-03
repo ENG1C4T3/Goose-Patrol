@@ -9,7 +9,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
+import io.mapjhak.goosepatrol.managers.GameSession;
 
 /**
  * Student class. Stores the player character, its inventory and sanity.
@@ -52,6 +54,10 @@ public class Student extends Entity {
             ItemType.RUBBER_CHICKEN,
             ItemType.SLICE_OF_BREAD,
             ItemType.SLICE_OF_BREAD,
+            ItemType.SLICE_OF_BREAD,
+            ItemType.CRISPS,
+            ItemType.CRISPS,
+            ItemType.LOAF_OF_BREAD,
             ItemType.SLICE_OF_BREAD
     };
 
@@ -95,7 +101,7 @@ public class Student extends Entity {
 
     /**
      * Creates this student with full sanity and starting items
-     * 
+     *
      * @param spawnPoint where the student starts, copied into its centre
      */
     public Student(Vector2 spawnPoint) {
@@ -104,7 +110,7 @@ public class Student extends Entity {
 
     /**
      * Creates this student with an initial animation frame
-     * 
+     *
      * @param texture    to use for the student
      * @param spawnPoint where the student starts, copied into its centre
      */
@@ -120,7 +126,7 @@ public class Student extends Entity {
 
     /**
      * Sets movement direction. Normalised so diagonal movement is not faster
-     * 
+     *
      * @param pos direction to move in, (0, 0) to stop
      */
     public void setMoveDirection(Vector2 pos) {
@@ -141,7 +147,7 @@ public class Student extends Entity {
 
     /**
      * Turns the student towards a point, keeping its aim if the point is very close
-     * 
+     *
      * @param aim point to face in world coordinates
      */
     public void aimAt(Vector2 aim) {
@@ -156,7 +162,7 @@ public class Student extends Entity {
 
     /**
      * Sets the area the student can move within
-     * 
+     *
      * @param bounds to copy for movement, null to remove bounds
      */
     public void setMovementBounds(Rectangle bounds) {
@@ -185,7 +191,7 @@ public class Student extends Entity {
 
     /**
      * Sets sanity keeping it between 0 and the maximum
-     * 
+     *
      * @param newSanity to set
      */
     public void setSanity(float newSanity) {
@@ -194,7 +200,7 @@ public class Student extends Entity {
 
     /**
      * Changes sanity keeping it between 0 and the maximum
-     * 
+     *
      * @param deltaSanity amount to add, negative to reduce sanity
      */
     public void changeSanity(float deltaSanity) {
@@ -217,7 +223,7 @@ public class Student extends Entity {
 
     /**
      * Reduces sanity on goose contact and starts a short safe window
-     * 
+     *
      * @return true if contact was handled, false if already startled
      */
     public boolean onGooseContact() {
@@ -300,7 +306,7 @@ public class Student extends Entity {
 
     /**
      * Calculates where the selected projectile would land, it ignores collisions
-     * 
+     *
      * @param out to store the landing point, unchanged if it cannot be calculated
      * @return true if the selected item is a projectile and the point was
      *         calculated
@@ -347,6 +353,7 @@ public class Student extends Entity {
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
 
         itemsUsed++;
+        GameSession.addScore(ScoreData.ITEM_USED.score);
         itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.itemThrow.play(0.3f);
 
@@ -371,6 +378,7 @@ public class Student extends Entity {
         changeSanity(item.data.sanityGain);
 
         itemsUsed++;
+        GameSession.addScore(ScoreData.ITEM_USED.score);
         itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.studentConsume.play(0.5f);
 
@@ -380,7 +388,7 @@ public class Student extends Entity {
     /**
      * Moves the student and updates timers, animations and appearance.
      * Plays a sound when the student becomes flustered
-     * 
+     *
      * @param dt time since last frame in seconds
      * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
      */
@@ -464,7 +472,7 @@ public class Student extends Entity {
 
     /**
      * Loads the walking and throwing animations
-     * 
+     *
      * @return first walking frame for the student sprite
      */
     private static TextureRegion loadTextures() {
@@ -498,7 +506,7 @@ public class Student extends Entity {
     /**
      * Alternative hitbox radius calculation for animations tehy are stored as
      * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
-     * 
+     *
      * @param textureRegion to calculate the radius from
      * @return radius scaled down from half the shorter frame dimension
      */

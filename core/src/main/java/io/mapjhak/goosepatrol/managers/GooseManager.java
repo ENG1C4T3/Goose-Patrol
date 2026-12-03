@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.components.Wave;
 import io.mapjhak.goosepatrol.entities.Goose;
@@ -38,7 +39,7 @@ public class GooseManager {
         { 136.0f, 88.0f }, { 168.0f, 56.0f }, { 216.0f, 40.0f },
         { 728.0f, 104.0f }, { 776.0f, 136.0f }, { 1000.0f, 88.0f }
     };
-    
+
     private static final float SPAWN_JITTER = 6.0f;
     private static final float MIN_GOOSE_GAP = 18.0f; // geese keep at least this much space between each other so they dont stack on the same spot
 
@@ -55,7 +56,7 @@ public class GooseManager {
     // goose animation parameters
     private static final String WALK_ANIM_PATH = "animations/goose/walk.png";
     private static final String THROW_ANIM_PATH = "animations/goose/attack.png";
-    
+
     private static final int SLICE_SIZE = 25;
     private static final int SLICES_X = 2;
     private static final int SLICES_Y = 2;
@@ -79,7 +80,7 @@ public class GooseManager {
     GooseManager(Student student, Rectangle mapbounds) {
         this.student = student;
         this.bounds = new Rectangle(mapbounds);
-        
+
         loadTextures();
     }
 
@@ -121,6 +122,7 @@ public class GooseManager {
             if (goose.isDispersed()) {
                 geese.removeIndex(i);
                 removeSound(i);
+                GameSession.addScore(ScoreData.GOOSE_FED.score);
                 dispersedCount++;
             }
         }
@@ -163,7 +165,7 @@ public class GooseManager {
     int getDispersedCount() {
         return dispersedCount;
     }
-    
+
     /**
      * Based on wave, spawn the appropriate amount of geese
      * @param wave
@@ -187,11 +189,11 @@ public class GooseManager {
     }
 
     // Private Helpers
-    
+
     /**
      * Maintains a certain distance between each goose
      */
-    private void maintainGooseGap () { 
+    private void maintainGooseGap () {
         for (int i= 0; i< geese.size; i++) {
             for (int j = i+1; j< geese.size; j++) {
                 Goose goose =geese.get(i);
@@ -201,7 +203,7 @@ public class GooseManager {
                 float dist = push.len();
 
                 if (dist >= MIN_GOOSE_GAP || dist == 0.0f) {
-                    continue; 
+                    continue;
                 }
 
             // each goose is pushed away by half of the overlap
@@ -210,12 +212,12 @@ public class GooseManager {
             other.moveCentre(push.scl(-1.0f));
             }
 
-           
+
 
         }
 
     }
-    
+
     /**
      * Makes a goose react to the ground items
      * @param goose to react
@@ -290,7 +292,7 @@ public class GooseManager {
             // eat() says yes once the goose has finished the food
             if (goose.eat(dt)) {
                 // the other geese stood at this food get fed too, feed() ignores the ones that dont want it
-                // we can remove this if u dont wanna have this feature i just thought it would make the game wayy 
+                // we can remove this if u dont wanna have this feature i just thought it would make the game wayy
                 // more easier cuz rn it is super hard to get em out
                 for (int j = 0; j < geese.size; j++) {
                     if (geese.get(j).collidesWith(item)) {
@@ -419,7 +421,7 @@ public class GooseManager {
             }
         }
     }
-    
+
     private void randomLakePoint(Vector2 out) {
         int index = MathUtils.random(LAKE_SPAWN_POINTS.length - 1);
         out.set(LAKE_SPAWN_POINTS[index][0], LAKE_SPAWN_POINTS[index][1]);
@@ -474,7 +476,7 @@ public class GooseManager {
         TextureRegion[] attackFrames = new TextureRegion[SLICES_X * SLICES_Y];
 
         for (int i = 0; i < SLICES_X * SLICES_Y; i++) {
-            // the goose sheets are read column by column, not row by row like student 
+            // the goose sheets are read column by column, not row by row like student
             walkFrames[i] = walkSlices[i % SLICES_X][i / SLICES_X];
             attackFrames[i] = attackSlices[i % SLICES_X][i / SLICES_X];
         }

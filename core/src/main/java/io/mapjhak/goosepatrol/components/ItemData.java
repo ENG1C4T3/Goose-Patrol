@@ -59,6 +59,10 @@ public class ItemData {
      * How close a goose has to get to this item to be scared away from it
      */
     public float gooseScareRadius;
+    /**
+     * How big the item appears in the game
+     */
+    public float textureSize;
 
     public ItemData(
         Texture texture,
@@ -72,7 +76,8 @@ public class ItemData {
         float itemLifetime,
         float sanityGain,
         float gooseAttractionRadius,
-        float gooseScareRadius
+        float gooseScareRadius,
+        float textureSize
     ) {
         this.texture = texture;
         this.name = name;
@@ -86,6 +91,7 @@ public class ItemData {
         this.sanityGain = sanityGain;
         this.gooseAttractionRadius = gooseAttractionRadius;
         this.gooseScareRadius = gooseScareRadius;
+        this.textureSize = textureSize;
     }
 
     public static ItemData sliceOfBread = new ItemData(
@@ -96,26 +102,76 @@ public class ItemData {
         true,
         true,
         0.8f,
-        5.0f,
+        10.0f,
         20.0f,
         10.0f,
         80.0f,
-        0.0f
+        0.0f,
+        16.0f
+    );
+
+    public static ItemData crisps = new ItemData(
+        new Texture(Gdx.files.internal("crisps.png")),
+        "Packet of Crisps",
+        ItemType.CRISPS,
+        20.0f,
+        false,
+        true,
+        0.8f,
+        10.0f,
+        20.0f,
+        15.0f,
+        0.0f,
+        0.0f,
+        20.0f
     );
 
     public static ItemData rubberChicken = new ItemData(
         new Texture(Gdx.files.internal("rubber-chicken.png")),
         "Rubber Chicken",
         ItemType.RUBBER_CHICKEN,
-        100.0f,
+        10.0f,
         true,
         false,
         0.3f,
-        5.0f,
+        10.0f,
         5.0f,
         0.0f,
         0.0f,
-        100.0f
+        100.0f,
+        16.0f
+    );
+
+    public static ItemData loafOfBread = new ItemData(
+        new Texture(Gdx.files.internal("bread-loaf.png")),
+        "Loaf of Bread",
+        ItemType.LOAF_OF_BREAD,
+        1.0f,
+        true,
+        true,
+        0.5f,
+        10.0f,
+        20.0f,
+        10.0f,
+        120.0f,
+        0.0f,
+        26.0f
+    );
+
+    public static ItemData money = new ItemData(
+        new Texture(Gdx.files.internal("money.png")),
+        "Money",
+        ItemType.MONEY,
+        79.0f,
+        false,
+        false,
+        0.8f,
+        20.0f,
+        20.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        13.0f
     );
 
     /**
@@ -134,7 +190,8 @@ public class ItemData {
         100.0f,
         0.0f,
         0.0f,
-        0.0f
+        0.0f,
+        30.0f
     );
 
     /**
@@ -145,7 +202,10 @@ public class ItemData {
     public static ItemData getFromType(ItemType type) {
         switch (type) {
             case SLICE_OF_BREAD: return sliceOfBread;
+            case CRISPS: return crisps;
+            case LOAF_OF_BREAD: return loafOfBread;
             case RUBBER_CHICKEN: return rubberChicken;
+            case MONEY: return money;
             default: return missingItem;
         }
     }
