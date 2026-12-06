@@ -14,6 +14,7 @@ import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -22,13 +23,13 @@ import java.util.Random;
 public class GameWorld {
 
     private final GameMap gameMap;
-    private final Student student = new Student(
-            new Vector2(1088.0f, 288.0f));
+    private final Student student;
 
     private final GooseManager gooseManager;
     private final WaveManager waveManager;
+    private final SessionStats sessionStats;
 
-    private final HiddenEventManager hiddenEventManager = new HiddenEventManager();
+    private final HiddenEventManager hiddenEventManager;
 
     // the bread stash is in bottom right corner near that orange tiles cluster area
     // the boss goose is in the bottom right, more up bottom of the lake
@@ -47,8 +48,15 @@ public class GameWorld {
      */
     private final Array<Projectile> projectiles = new Array<>();
 
-    public GameWorld(GameMap gameMap) {
+    public GameWorld(GameMap gameMap, SessionStats sessionStats) {
         this.gameMap = gameMap;
+        this.sessionStats = Objects.requireNonNull(
+                sessionStats, "sessionStats must not be null");
+
+        this.hiddenEventManager = new HiddenEventManager(this.sessionStats);
+        this.student = new Student(
+                new Vector2(1088.0f, 288.0f),
+                this.sessionStats);
 
         gooseManager = new GooseManager(
                 student,
@@ -76,7 +84,8 @@ public class GameWorld {
     }
 
     /**
-     * Places the starting map items randomly on the map (making sure they are reachable)
+     * Places the starting map items randomly on the map (making sure they are
+     * reachable)
      */
     public void placeStartingMapItems() {
         Random random = new Random();
@@ -171,6 +180,9 @@ public class GameWorld {
                     && !item.active;
 
             if (canPickUp && student.addItem(item)) {
+                if (item.data.type == ItemType.MONEY) {
+                    sessionStats.recordMoneyCollected();
+                }
                 groundItems.removeIndex(idx);
                 continue;
             }

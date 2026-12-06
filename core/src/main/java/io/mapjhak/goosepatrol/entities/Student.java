@@ -12,6 +12,9 @@ import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameSession;
+import io.mapjhak.goosepatrol.managers.SessionStats;
+
+import java.util.Objects;
 
 /**
  * Student class. Stores the player character, its inventory and sanity.
@@ -50,6 +53,9 @@ public class Student extends Entity {
     // pixels per second
     private static final float THROW_SPEED = 100.0f;
 
+    // update the information to statistic of current session
+    private final SessionStats sessionStats;
+
     private static final ItemType[] STARTING_ITEMS = {
             ItemType.RUBBER_CHICKEN,
             ItemType.SLICE_OF_BREAD,
@@ -85,10 +91,6 @@ public class Student extends Entity {
     private static final float HITBOX_SCALE = 0.35f;
 
     private final Inventory inventory = new Inventory();
-    private int itemsUsed = 0;
-
-    // how many times each item type is used
-    private final int[] itemsUsedByType = new int[ItemType.values().length];
 
     private float sanity = MAX_SANITY;
     private float startledTimer = 0.0f;
@@ -104,8 +106,8 @@ public class Student extends Entity {
      *
      * @param spawnPoint where the student starts, copied into its centre
      */
-    public Student(Vector2 spawnPoint) {
-        this(loadTextures(), spawnPoint);
+    public Student(Vector2 spawnPoint, SessionStats sessionStats) {
+        this(loadTextures(), spawnPoint, sessionStats);
     }
 
     /**
@@ -114,9 +116,14 @@ public class Student extends Entity {
      * @param texture    to use for the student
      * @param spawnPoint where the student starts, copied into its centre
      */
-    private Student(TextureRegion texture, Vector2 spawnPoint) {
+    private Student(
+            TextureRegion texture,
+            Vector2 spawnPoint,
+            SessionStats sessionStats) {
         super(texture, spawnPoint.cpy(), 0.0f, hitboxRadius(texture));
 
+        this.sessionStats = Objects.requireNonNull(
+                sessionStats, "sessionStats must not be null");
         for (ItemType type : STARTING_ITEMS) {
             addItem(new Item(type));
         }
@@ -230,7 +237,11 @@ public class Student extends Entity {
         if (isStartled()) {
             return false;
         }
+        float sanityBefore = sanity;
         changeSanity(-GOOSE_CONTACT_SANITY_LOSS);
+        if (sanity < sanityBefore) {
+            sessionStats.recordDamageTaken();
+        }
         startledTimer = STARTLED_DURATION;
         return true;
     }
@@ -293,7 +304,7 @@ public class Student extends Entity {
      * @return total number of items thrown or consumed
      */
     public int getItemsUsed() {
-        return itemsUsed;
+        return sessionStats.getItemUsed();
     }
 
     /**
@@ -301,7 +312,7 @@ public class Student extends Entity {
      * @return number of that item type thrown or consumed
      */
     public int getItemsUsed(ItemType type) {
-        return itemsUsedByType[type.ordinal()];
+        return sessionStats.getItemUsedByType(type);
     }
 
     /**
@@ -352,9 +363,8 @@ public class Student extends Entity {
 
         Projectile projectile = item.toProjectile(this, THROW_SPEED);
 
-        itemsUsed++;
+        sessionStats.recordItemUsedByType(item.data.type);
         GameSession.addScore(ScoreData.ITEM_USED.score);
-        itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.itemThrow.play(0.3f);
 
         return projectile;
@@ -374,12 +384,10 @@ public class Student extends Entity {
         }
 
         item = inventory.takeItem(getSelectedSlot());
-
+        sessionStats.recordItemUsedByType(item.data.type);
+        GameSession.addScore(ScoreData.ITEM_USED.score);
         changeSanity(item.data.sanityGain);
 
-        itemsUsed++;
-        GameSession.addScore(ScoreData.ITEM_USED.score);
-        itemsUsedByType[item.data.type.ordinal()]++;
         SfxMusic.studentConsume.play(0.5f);
 
         return true;
