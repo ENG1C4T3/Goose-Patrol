@@ -3,7 +3,6 @@ package io.mapjhak.goosepatrol.entities;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
-
 // Goose class. one hungry goose, the main "enemy" of the game.
 // Geese never get hurt. they get fed instead and a full goose calms down and walks away.
 // GooseManager creates the geese and tells them about food and scares so this class only decides how goose reacts.
@@ -27,7 +26,6 @@ public class Goose extends Entity {
         LEAVING, // full and calm, walking away before it disappears
     }
 
-
     /**
      * How full a goose needs to get for it to disperse
      */
@@ -38,7 +36,6 @@ public class Goose extends Entity {
      */
     private static final float FOOD_SATIETY = 50.0f;
 
-
     /**
      * Speed in px/s. Faster when fleeing and slower when leaving disinterested
      */
@@ -47,7 +44,6 @@ public class Goose extends Entity {
     private static final float LEAVE_SPEED = 80.0f;
 
     // timers
-
 
     private static final float DIGEST_DURATION = 4.0f;
     private static final float FLEE_DURATION = 3.0f;
@@ -82,9 +78,10 @@ public class Goose extends Entity {
 
     /**
      * Creates this goose
+     * 
      * @param textureRegion to use for this goose, for animated textures
-     * @param spawnPoint where the goose exists
-     * @param target sets its target as the student
+     * @param spawnPoint    where the goose exists
+     * @param target        sets its target as the student
      */
     public Goose(TextureRegion textureRegion, Vector2 spawnPoint, Student target) {
         super(textureRegion, spawnPoint.cpy(), 0.0f, hitboxRadius(textureRegion));
@@ -95,6 +92,7 @@ public class Goose extends Entity {
 
     /**
      * Distracts this goose to a piece of food if it's not full
+     * 
      * @param food to distract it
      */
     public void distractTo(Vector2 food) {
@@ -103,6 +101,22 @@ public class Goose extends Entity {
         }
         foodPosition.set(food);
         state = State.DISTRACTED;
+    }
+
+    /**
+     * Able to let the goose leaving without food when needed.
+     */
+    public void leave() {
+        if (state == State.LEAVING) {
+            return;
+        }
+
+        state = State.LEAVING;
+        stateTimer = LEAVE_DURATION;
+    }
+
+    public boolean isFullyFed() {
+        return satiety >= MAX_SATIETY;
     }
 
     /**
@@ -124,7 +138,8 @@ public class Goose extends Entity {
     }
 
     /**
-     * @return true if the goose wants food (chasing or distracted and not digesting)
+     * @return true if the goose wants food (chasing or distracted and not
+     *         digesting)
      */
     public boolean wantsFood() {
         return (state == State.CHASING || state == State.DISTRACTED) && !isDigesting();
@@ -132,6 +147,7 @@ public class Goose extends Entity {
 
     /**
      * Called every frame to eat some food
+     * 
      * @param dt time since last frame
      * @return result of feed()
      */
@@ -145,6 +161,7 @@ public class Goose extends Entity {
 
     /**
      * Feeds food to the goose and updates its state accordingly
+     * 
      * @return true if the goose consumed the food
      */
     public boolean feed() {
@@ -169,6 +186,7 @@ public class Goose extends Entity {
 
     /**
      * Scares this goose away from a certain point
+     * 
      * @param point to scare this goose away from
      */
     public void scareFrom(Vector2 point) {
@@ -208,8 +226,10 @@ public class Goose extends Entity {
         return state == State.LEAVING && stateTimer <= 0.0f;
     }
 
-    /**    (non-Javadoc)
+    /**
+     * (non-Javadoc)
      * A goose tick
+     * 
      * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
      */
     @Override
@@ -218,7 +238,7 @@ public class Goose extends Entity {
             return; // already gone, waiting to be removed
         }
 
-        // tick only runs when the goose isn't eating, 
+        // tick only runs when the goose isn't eating,
         // thus eating has to start again from zero
         eatTimer = 0.0f;
         attackTimer += dt;
@@ -260,26 +280,31 @@ public class Goose extends Entity {
 
     public float getSpeed() {
         switch (state) {
-            case CHASING: return CHASE_SPEED;
-            case DISTRACTED: return CHASE_SPEED;
-            case FLEEING: return FLEE_SPEED;
-            case LEAVING: return LEAVE_SPEED;
-            default: return 0.0f;
+            case CHASING:
+                return CHASE_SPEED;
+            case DISTRACTED:
+                return CHASE_SPEED;
+            case FLEEING:
+                return FLEE_SPEED;
+            case LEAVING:
+                return LEAVE_SPEED;
+            default:
+                return 0.0f;
         }
     }
 
     // Private Helpers
 
-
     /**
      * Move this goose to a point
+     * 
      * @param point to move toward
      * @param speed to move with
-     * @param dt time since last frame
+     * @param dt    time since last frame
      * @return true if goose has arrived at that point
      */
     private boolean moveTowards(Vector2 point, float speed, float dt) {
-        float step = speed *dt;
+        float step = speed * dt;
         movement.set(point).sub(getCentre());
         boolean arrives = movement.len() <= step;
 
@@ -289,14 +314,14 @@ public class Goose extends Entity {
         return arrives;
     }
 
-
     /**
      * Move this goose away from a point
+     * 
      * @param point to move away from
      * @param speed to move with
-     * @param dt time since last frame
+     * @param dt    time since last frame
      */
-    private void moveAwayFrom(Vector2 point, float speed,float dt) {
+    private void moveAwayFrom(Vector2 point, float speed, float dt) {
         movement.set(getCentre()).sub(point);
         if (movement.isZero()) {
             // standing right on the point so any direction will do
@@ -305,7 +330,6 @@ public class Goose extends Entity {
         movement.setLength(speed * dt);
         applyMovement();
     }
-
 
     /**
      * Moves by the movement vector and turns the sprite to face that way.
@@ -320,6 +344,7 @@ public class Goose extends Entity {
     /**
      * Alternatve hitbox radius calculation for a
      * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
+     * 
      * @param textureRegion
      * @return
      */

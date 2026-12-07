@@ -1,6 +1,8 @@
 package io.mapjhak.goosepatrol.managers;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
@@ -61,7 +63,8 @@ public class GameManager {
                 gameWorld.getWaveManager(),
                 gameWorld.getHiddenEventManager(),
                 gameWorld.getGroundItems(),
-                gameWorld.getProjectiles());
+                gameWorld.getProjectiles(),
+                gameWorld.getCentralHall());
     }
 
     public void startGame() {
@@ -92,7 +95,9 @@ public class GameManager {
      * Uses an item based on what needs to be done.
      */
     public void useItem() {
-        gameWorld.useItem();
+        if (gameSession.isRunning()) {
+            gameWorld.useItem();
+        }
     }
 
     public float getElapsedTime() {
@@ -116,7 +121,7 @@ public class GameManager {
     }
 
     public void toggleRunning() {
-        if (gameSession.isRunning()) {
+        if (gameSession.shouldUpdate()) {
             pause();
         } else {
             resume();
@@ -192,16 +197,38 @@ public class GameManager {
     }
 
     public void tick(float dt) {
-        dt = dt * DebugManager.speedFactor;
+        if (!gameSession.shouldUpdate()) {
+            return;
+        }
+
+        dt *= DebugManager.speedFactor;
+
+        if (gameSession.isCutscene()) {
+            gameWorld.tickCutscene(dt);
+
+            if (gameWorld.isUFOEscaped()) {
+                gameSession.finishUfoEscape();
+            }
+            return;
+        }
+
         gameSession.tick(dt);
 
         Projectile possibleProjectile = studentController.update(mouseOverUi);
 
-        gameWorld.tick(dt, possibleProjectile);
+        gameWorld.tick(
+                dt,
+                gameSession.getElapsedTime(),
+                possibleProjectile);
 
         gameSession.checkGameOver(
                 gameWorld.areWavesFinished(),
                 gameWorld.getStudent().getSanity());
+
+        if (gameSession.isRunning()
+                && gameWorld.tryUFOEscape()) {
+            gameSession.startCutscene();
+        }
     }
 
     /**
@@ -218,6 +245,10 @@ public class GameManager {
                     gameWorld.getHiddenEventManager(),
                     gameMap.getWalls());
         }
+    }
+
+    public boolean shouldUpdate() {
+        return gameSession.shouldUpdate();
     }
 
     /**

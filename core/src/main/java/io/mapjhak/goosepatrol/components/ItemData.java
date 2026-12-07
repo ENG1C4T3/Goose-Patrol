@@ -34,7 +34,8 @@ public class ItemData {
     public boolean isConsumable;
     /**
      * How long it takes this projectile to land on the ground again once thrown,
-     * If negative this projectile never lands. Thrown items get activated and have a
+     * If negative this projectile never lands. Thrown items get activated and have
+     * a
      * limited lifespan thereon
      */
     public float projectileLifetime;
@@ -65,20 +66,19 @@ public class ItemData {
     public float textureSize;
 
     public ItemData(
-        Texture texture,
-        String name,
-        ItemType type,
-        float rarityPercent,
-        boolean isProjectile,
-        boolean isConsumable,
-        float projectileLandTime,
-        float pickUpRadius,
-        float itemLifetime,
-        float sanityGain,
-        float gooseAttractionRadius,
-        float gooseScareRadius,
-        float textureSize
-    ) {
+            Texture texture,
+            String name,
+            ItemType type,
+            float rarityPercent,
+            boolean isProjectile,
+            boolean isConsumable,
+            float projectileLandTime,
+            float pickUpRadius,
+            float itemLifetime,
+            float sanityGain,
+            float gooseAttractionRadius,
+            float gooseScareRadius,
+            float textureSize) {
         this.texture = texture;
         this.name = name;
         this.rarityPercent = rarityPercent;
@@ -95,118 +95,135 @@ public class ItemData {
     }
 
     public static ItemData sliceOfBread = new ItemData(
-        new Texture(Gdx.files.internal("bread-slice.png")),
-        "Slice of Bread",
-        ItemType.SLICE_OF_BREAD,
-        0.0f,
-        true,
-        true,
-        0.8f,
-        10.0f,
-        20.0f,
-        10.0f,
-        80.0f,
-        0.0f,
-        16.0f
-    );
+            new Texture(Gdx.files.internal("bread-slice.png")),
+            "Slice of Bread",
+            ItemType.SLICE_OF_BREAD,
+            0.0f,
+            true,
+            true,
+            0.8f,
+            10.0f,
+            20.0f,
+            10.0f,
+            80.0f,
+            0.0f,
+            16.0f);
 
     public static ItemData crisps = new ItemData(
-        new Texture(Gdx.files.internal("crisps.png")),
-        "Packet of Crisps",
-        ItemType.CRISPS,
-        20.0f,
-        false,
-        true,
-        0.8f,
-        10.0f,
-        20.0f,
-        15.0f,
-        0.0f,
-        0.0f,
-        20.0f
-    );
+            new Texture(Gdx.files.internal("crisps.png")),
+            "Packet of Crisps",
+            ItemType.CRISPS,
+            20.0f,
+            false,
+            true,
+            0.8f,
+            10.0f,
+            20.0f,
+            15.0f,
+            0.0f,
+            0.0f,
+            20.0f);
 
     public static ItemData rubberChicken = new ItemData(
-        new Texture(Gdx.files.internal("rubber-chicken.png")),
-        "Rubber Chicken",
-        ItemType.RUBBER_CHICKEN,
-        10.0f,
-        true,
-        false,
-        0.3f,
-        10.0f,
-        5.0f,
-        0.0f,
-        0.0f,
-        100.0f,
-        16.0f
-    );
+            new Texture(Gdx.files.internal("rubber-chicken.png")),
+            "Rubber Chicken",
+            ItemType.RUBBER_CHICKEN,
+            10.0f,
+            true,
+            false,
+            0.3f,
+            10.0f,
+            5.0f,
+            0.0f,
+            0.0f,
+            100.0f,
+            16.0f);
 
     public static ItemData loafOfBread = new ItemData(
-        new Texture(Gdx.files.internal("bread-loaf.png")),
-        "Loaf of Bread",
-        ItemType.LOAF_OF_BREAD,
-        1.0f,
-        true,
-        true,
-        0.5f,
-        10.0f,
-        20.0f,
-        10.0f,
-        120.0f,
-        0.0f,
-        26.0f
-    );
+            new Texture(Gdx.files.internal("bread-loaf.png")),
+            "Loaf of Bread",
+            ItemType.LOAF_OF_BREAD,
+            1.0f,
+            true,
+            true,
+            0.5f,
+            10.0f,
+            20.0f,
+            10.0f,
+            120.0f,
+            0.0f,
+            26.0f);
 
     public static ItemData money = new ItemData(
-        new Texture(Gdx.files.internal("money.png")),
-        "Money",
-        ItemType.MONEY,
-        79.0f,
-        false,
-        false,
-        0.8f,
-        20.0f,
-        20.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        13.0f
-    );
+            new Texture(Gdx.files.internal("money.png")),
+            "Money",
+            ItemType.MONEY,
+            79.0f,
+            false,
+            false,
+            0.8f,
+            20.0f,
+            20.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            13.0f);
+
+    public static ItemData gooseKeyCard = new ItemData(
+            new Texture(Gdx.files.internal("gooseKeyCard.png")),
+            "Goose Key Card",
+            ItemType.KEY_CARD,
+            0f,
+            false,
+            false,
+            0f,
+            24f,
+            20f,
+            0f,
+            0f,
+            0f,
+            12f);
 
     /**
      * Missing item type should never appear in game, but acts as a stand-in
      * to prevent crashes if a missing item does exist
      */
     public static ItemData missingItem = new ItemData(
-        new Texture(Gdx.files.internal("item_missing.png")),
-        "MISSING ITEM",
-        ItemType.MISSING_ITEM,
-        -1.0f,
-        false,
-        false,
-        -10.0f,
-        0.0f,
-        100.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        30.0f
-    );
+            new Texture(Gdx.files.internal("item_missing.png")),
+            "MISSING ITEM",
+            ItemType.MISSING_ITEM,
+            -1.0f,
+            false,
+            false,
+            -10.0f,
+            0.0f,
+            100.0f,
+            0.0f,
+            0.0f,
+            0.0f,
+            30.0f);
 
     /**
      * @param type the {@link io.mapjhak.goosepatrol.components.ItemType} to pull
-     * item data for
+     *             item data for
      * @return the item data for the given item type
      */
     public static ItemData getFromType(ItemType type) {
         switch (type) {
-            case SLICE_OF_BREAD: return sliceOfBread;
-            case CRISPS: return crisps;
-            case LOAF_OF_BREAD: return loafOfBread;
-            case RUBBER_CHICKEN: return rubberChicken;
-            case MONEY: return money;
-            default: return missingItem;
+            case SLICE_OF_BREAD:
+                return sliceOfBread;
+            case CRISPS:
+                return crisps;
+            case LOAF_OF_BREAD:
+                return loafOfBread;
+            case RUBBER_CHICKEN:
+                return rubberChicken;
+            case MONEY:
+                return money;
+            case KEY_CARD:
+                return gooseKeyCard;
+            default:
+                return missingItem;
         }
     }
 }

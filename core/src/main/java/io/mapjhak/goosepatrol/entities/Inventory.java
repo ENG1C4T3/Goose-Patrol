@@ -5,6 +5,8 @@ import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameSession;
 
+import java.util.EnumSet;
+
 /**
  * Stores inventory items and the selected slot.
  */
@@ -15,6 +17,8 @@ public class Inventory {
 
     // regular arrays suffice as student has fixed inventory.
     private final InventorySlot[] items = new InventorySlot[MAX_INVENTORY_SIZE];
+
+    private final EnumSet<ItemType> specialItems = EnumSet.noneOf(ItemType.class);
 
     private int selectedSlot = 0;
 
@@ -28,6 +32,10 @@ public class Inventory {
     public boolean addItem(Item item) {
         if (item == null) {
             return false;
+        }
+        if (item.data.type == ItemType.KEY_CARD) {
+            specialItems.add(item.data.type);
+            return true;
         }
         if (item.data.type == ItemType.SLICE_OF_BREAD) {
             for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {
@@ -50,6 +58,16 @@ public class Inventory {
             }
         }
         return false; // every slot is full
+    }
+
+    /**
+     * Returns whether or not play has item without using slot.
+     * 
+     * @param type
+     * @return
+     */
+    public boolean hasSpecialItem(ItemType type) {
+        return specialItems.contains(type);
     }
 
     /**

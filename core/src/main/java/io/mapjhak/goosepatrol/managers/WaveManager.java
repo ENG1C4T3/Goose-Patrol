@@ -13,12 +13,13 @@ public class WaveManager {
      * Length of each wave
      */
     private static final float WAVE_DURATION = 60f;
-    
+
     private GooseManager gooseManager;
     private Wave[] waves = Wave.values();
     private int currentWave = -1;
     private float timePassed = 0f;
     private boolean gameFinished = false;
+    private boolean stopped = false;
 
     /**
      * The length of the countdown
@@ -34,7 +35,6 @@ public class WaveManager {
     private float messageTimer = 0f;
     private boolean showCountdown = false;
 
-
     public WaveManager(GooseManager gooseManager) {
         this.gooseManager = gooseManager;
     }
@@ -43,22 +43,24 @@ public class WaveManager {
      * Starts the current wave
      */
     public void start() {
-        if (currentWave != -1) {
+        if (stopped || currentWave != -1) {
             return;
         }
 
         currentWave = 0;
-        if (DebugManager.debugMode) System.out.println("Current wave: " + getWaveNumber());
+        if (DebugManager.debugMode)
+            System.out.println("Current wave: " + getWaveNumber());
         gooseManager.spawnWave(waves[currentWave]);
     }
 
     /**
      * Updates the wave managemer's state
+     * 
      * @param dt time since last frame
      */
     public void update(float dt) {
         // if the game hasny started or is already finished do nothing
-        if (currentWave == -1 || gameFinished) {
+        if (stopped || currentWave == -1 || gameFinished) {
             return;
         }
 
@@ -79,7 +81,6 @@ public class WaveManager {
             showCountdown = true;
         }
 
-        
         // next wave only ever starts on schedule, cleared or not
         boolean countdownOver = waveCleared && messageTimer <= 0f;
         if (timePassed < WAVE_DURATION && !countdownOver) {
@@ -98,12 +99,21 @@ public class WaveManager {
         message = "Wave " + getWaveNumber() + " Incoming!";
         messageTimer = INCOMING_DURATION;
         showCountdown = false;
-        if (DebugManager.debugMode) System.out.println("Current wave: " + getWaveNumber()); // debug
+        if (DebugManager.debugMode)
+            System.out.println("Current wave: " + getWaveNumber()); // debug
         gooseManager.spawnWave(waves[currentWave]);
     }
 
+    public void stop() {
+        stopped = true;
+        message = "";
+        messageTimer = 0f;
+        showCountdown = false;
+    }
+
     /**
-     * @return the appropriate wave message (or empty string if there shouldn't be anything)
+     * @return the appropriate wave message (or empty string if there shouldn't be
+     *         anything)
      */
     public String getMessage() {
         if (messageTimer <= 0f) {
@@ -124,7 +134,6 @@ public class WaveManager {
         return currentWave + 1;
     }
 
-
     public float getRemainingTime() {
         // stop it going negative
         if (WAVE_DURATION - timePassed < 0) {
@@ -134,8 +143,7 @@ public class WaveManager {
         return WAVE_DURATION - timePassed;
     }
 
-
     public boolean isFinished() {
-        return gameFinished;
+        return !stopped && gameFinished;
     }
 }
