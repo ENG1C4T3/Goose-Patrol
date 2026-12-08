@@ -111,7 +111,7 @@ public class GameScreen extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 gameManager.toggleRunning();
-                if (gameManager.isRunning()) {
+                if (gameManager.shouldUpdate()) {
                     SfxMusic.gameMusic.play();
                 } else {
                     SfxMusic.gameMusic.pause();
@@ -173,7 +173,7 @@ public class GameScreen extends ScreenAdapter {
                 if (keycode == Input.Keys.ESCAPE) {
                     gameManager.toggleRunning();
                 }
-                if (gameManager.isRunning())
+                if ((gameManager.shouldUpdate()))
                     SfxMusic.gameMusic.play();
                 else
                     SfxMusic.gameMusic.pause();
@@ -204,7 +204,7 @@ public class GameScreen extends ScreenAdapter {
         }
 
         delta = Math.min(delta, 1f / 30f);
-        if (gameManager.isRunning()) {
+        if (gameManager.shouldUpdate()) {
             Vector2 mouse = stage.screenToStageCoordinates(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
             gameManager.setMouseOverUi(stage.hit(mouse.x, mouse.y, true) != null);
             gameManager.tick(delta);
@@ -216,7 +216,7 @@ public class GameScreen extends ScreenAdapter {
         bar.setValue(gameManager.getStudent().getSanity());
         updateCounters();
 
-        pauseMenu.setVisible(!gameManager.isRunning());
+        pauseMenu.setVisible(!gameManager.shouldUpdate());
         gameManager.render();
         // bringing back the UI after game is rendered
         stage.getViewport().apply();

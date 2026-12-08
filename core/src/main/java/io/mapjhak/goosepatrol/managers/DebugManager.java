@@ -138,9 +138,9 @@ public class DebugManager {
      * @param gameWalls          the collision rectangles for game walls
      */
     public static void tick(
-        GameManager game,
-        HiddenEventManager hiddenEventManager,
-        Array<Rectangle> gameWalls) {
+            GameManager game,
+            HiddenEventManager hiddenEventManager,
+            Array<Rectangle> gameWalls) {
         renderer.begin(ShapeType.Line);
         renderer.setProjectionMatrix(game.viewport.getCamera().combined);
         // 1. draw collision circles for geese

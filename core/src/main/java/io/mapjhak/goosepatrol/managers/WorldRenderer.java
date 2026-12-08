@@ -18,6 +18,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 
 import io.mapjhak.goosepatrol.components.GameMap;
 import io.mapjhak.goosepatrol.components.StudentController;
+import io.mapjhak.goosepatrol.entities.CentralHall;
 import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
@@ -31,6 +32,7 @@ public class WorldRenderer {
     private final Viewport viewport;
     private final SpriteBatch spriteBatch;
     private final GameMap gameMap;
+    private final CentralHall centralHall;
     private final Student student;
     private final StudentController studentController;
     private final GooseManager gooseManager;
@@ -59,7 +61,8 @@ public class WorldRenderer {
             WaveManager waveManager,
             HiddenEventManager hiddenEventManager,
             Array<Item> groundItems,
-            Array<Projectile> projectiles) {
+            Array<Projectile> projectiles,
+            CentralHall centralHall) {
         this.viewport = viewport;
         this.spriteBatch = spriteBatch;
         this.gameMap = gameMap;
@@ -70,6 +73,7 @@ public class WorldRenderer {
         this.hiddenEventManager = hiddenEventManager;
         this.groundItems = groundItems;
         this.projectiles = projectiles;
+        this.centralHall = centralHall;
     }
 
     /**
@@ -116,8 +120,10 @@ public class WorldRenderer {
             item.draw(spriteBatch);
         }
 
-        // 1. draw student
-        student.draw(spriteBatch);
+        // 1. draw student, hide student if student boarded UFO.
+        if (!centralHall.isEndingStarted()) {
+            student.draw(spriteBatch);
+        }
 
         // 2. draw geese + boss goose when boss is on
         gooseManager.draw(spriteBatch);
@@ -134,7 +140,10 @@ public class WorldRenderer {
                     0.5f + 1.1f * (t) * (1.0f - t));
 
             projectile.draw(spriteBatch);
+
         }
+
+        centralHall.draw(spriteBatch);
 
         spriteBatch.end();
 

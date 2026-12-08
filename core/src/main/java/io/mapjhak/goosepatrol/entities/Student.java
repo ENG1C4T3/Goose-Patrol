@@ -257,6 +257,10 @@ public class Student extends Entity {
         return inventory.addItem(item);
     }
 
+    public boolean hasSpecialItem(ItemType type) {
+        return inventory.hasSpecialItem(type);
+    }
+
     /**
      * Gets an item from the inventory.
      *
