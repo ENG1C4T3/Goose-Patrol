@@ -1,0 +1,153 @@
+
+UI.png
+size: 512, 512
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+LilitaOne-Regular
+  rotate: false
+  xy: 1, 419
+  size: 505, 88
+  orig: 505, 88
+  offset: 0, 0
+  index: -1
+LilitaOne-Regular(1)
+  rotate: false
+  xy: 1, 241
+  size: 505, 176
+  orig: 505, 176
+  offset: 0, 0
+  index: -1
+bronze-rank
+  rotate: false
+  xy: 1, 209
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+button-clicked
+  rotate: false
+  xy: 1, 177
+  size: 30, 30
+  split: 6, 5, 5, 5
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+button-default
+  rotate: false
+  xy: 33, 209
+  size: 30, 30
+  split: 6, 5, 5, 5
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+button-disabled
+  rotate: false
+  xy: 1, 145
+  size: 30, 30
+  split: 6, 5, 5, 5
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+button-highlighted
+  rotate: false
+  xy: 33, 177
+  size: 30, 30
+  split: 6, 5, 5, 5
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+cursor
+  rotate: false
+  xy: 1, 53
+  size: 8, 26
+  orig: 8, 26
+  offset: 0, 0
+  index: -1
+gold-rank
+  rotate: false
+  xy: 65, 209
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+leaderboard-background
+  rotate: false
+  xy: 1, 113
+  size: 30, 30
+  split: 6, 6, 6, 6
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+leaderboard-row
+  rotate: false
+  xy: 33, 145
+  size: 30, 30
+  split: 11, 11, 11, 11
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+pause-icon
+  rotate: false
+  xy: 65, 177
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+play-icon
+  rotate: false
+  xy: 97, 209
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+progress-bar-empty
+  rotate: false
+  xy: 1, 81
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+progress-bar-full
+  rotate: false
+  xy: 33, 113
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+progress-bar-mid
+  rotate: false
+  xy: 129, 209
+  size: 15, 30
+  orig: 15, 30
+  offset: 0, 0
+  index: -1
+silver-rank
+  rotate: false
+  xy: 65, 145
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+textfield
+  rotate: false
+  xy: 97, 177
+  size: 30, 30
+  split: 3, 3, 3, 3
+  pad: 0, 0, 0, 0
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+white-pixel
+  rotate: false
+  xy: 508, 506
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1

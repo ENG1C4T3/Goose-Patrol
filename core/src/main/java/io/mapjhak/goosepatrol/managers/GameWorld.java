@@ -39,7 +39,7 @@ public class GameWorld {
     // the bread stash is in bottom right corner near that orange tiles cluster area
     // the boss goose is in the bottom right, more up bottom of the lake
     // but closer to the edge
-    private static final Rectangle BREAD_STASH_AREA = new Rectangle(752.0f, 208.0f, 32.0f, 32.0f);
+    private static final Rectangle BREAD_STASH_AREA = new Rectangle(2000.0f, 557.0f, 32.0f, 32.0f);
 
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(624.0f, 560.0f, 32.0f, 32.0f);
 

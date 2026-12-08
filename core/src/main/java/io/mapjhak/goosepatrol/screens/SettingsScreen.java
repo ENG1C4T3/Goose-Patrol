@@ -67,6 +67,17 @@ public class SettingsScreen extends ScreenAdapter{
         });
         stage.addActor(backButton);
 
+        TextButton clearLeaderboardButton = new TextButton("Clear Leaderboard", skin);
+        clearLeaderboardButton.setSize(BUTTON_WIDTH*2, BUTTON_HEIGHT);
+        clearLeaderboardButton.setPosition(stage.getWidth() / 2f, 50);
+        clearLeaderboardButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                EndScreen.leaderboard.deleteLeaderboardData();
+            }
+        });
+        stage.addActor(clearLeaderboardButton);
+
     }
 
     /**

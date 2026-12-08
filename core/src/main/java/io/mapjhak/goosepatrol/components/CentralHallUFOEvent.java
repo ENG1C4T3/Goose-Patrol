@@ -26,7 +26,7 @@ import io.mapjhak.goosepatrol.entities.Student;
 public class CentralHallUFOEvent extends HiddenEvent {
 
     // Time required to unlock to event.
-    private static final float UNLOCK_TIME = 10f;
+    private static final float UNLOCK_TIME = 120f;
     private static final int ALIEN_GOOSE_COUNT = 8;
     private static final float SPAWN_INTERVAL = 1.5f;
     private static final float AUTO_PICK_CARD_DELAY = 15f;

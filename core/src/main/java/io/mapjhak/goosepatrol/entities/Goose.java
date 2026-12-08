@@ -39,8 +39,8 @@ public class Goose extends Entity {
     /**
      * Speed in px/s. Faster when fleeing and slower when leaving disinterested
      */
-    private static final float CHASE_SPEED = 100.0f; // also for walking to food
-    private static final float FLEE_SPEED = 160.0f;
+    private static float CHASE_SPEED = 110.0f; // also for walking to food
+    private static final float FLEE_SPEED = 180.0f;
     private static final float LEAVE_SPEED = 80.0f;
 
     // timers
@@ -292,6 +292,8 @@ public class Goose extends Entity {
                 return 0.0f;
         }
     }
+
+    public void setChaseSpeed(float newSpeed) {CHASE_SPEED = newSpeed;}
 
     // Private Helpers
 

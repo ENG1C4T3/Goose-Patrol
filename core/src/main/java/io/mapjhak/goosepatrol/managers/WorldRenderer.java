@@ -42,7 +42,7 @@ public class WorldRenderer {
     private final Array<Projectile> projectiles;
 
     // Resources and temporary values used for rendering.
-    private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("goose-skin/lilita-hud.fnt"));
+    private final BitmapFont hudFont = new BitmapFont(Gdx.files.internal("goose-skin/UI/lilita-hud.fnt"));
 
     private final GlyphLayout hudLayout = new GlyphLayout();
     private final Matrix4 hudMatrix = new Matrix4();
