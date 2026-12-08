@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 
 import io.mapjhak.goosepatrol.components.HiddenEvent;
+import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 
@@ -25,11 +26,15 @@ public class HiddenEventManager {
     private static final float MESSAGE_DURATION = 4.0f;
 
     private Array<HiddenEvent> events;
+    private final Array<HiddenEvent> recordedResults = new Array<>();
     private int score;
     private final SessionStats sessionStats;
 
     private String message = "";
     private float messageTimer = 0.0f;
+
+    private String announcement = "";
+    private float announcementTimer = 0f;
 
     public HiddenEventManager(SessionStats sessionStats) {
         this.sessionStats = Objects.requireNonNull(
@@ -59,12 +64,18 @@ public class HiddenEventManager {
      * @param student
      * @param projectiles
      */
-    public void checkEvents(float dt, Student student, Array<Projectile> projectiles) {
-        if (messageTimer > 0.0f)
+    public void checkEvents(
+            float dt,
+            float elapsedTime,
+            Student student,
+            Array<Projectile> projectiles,
+            Array<Item> groundItems) {
+        if (messageTimer > 0.0f) {
             messageTimer -= dt;
+        }
+        announcementTimer = Math.max(0f, announcementTimer - dt);
 
         for (HiddenEvent event : events) {
-            boolean wasFinished = event.isFinished();
 
             if (event.canTrigger(student)) {
                 event.triggerEvent(student);
@@ -72,18 +83,16 @@ public class HiddenEventManager {
                 showMessage(event.getMessage());
             }
 
-            event.update(dt, student, projectiles);
+            event.update(dt, elapsedTime, student, projectiles, groundItems);
+
+            String eventAnnouncement = event.consumeAnnouncement();
+            if (!eventAnnouncement.isEmpty()) {
+                announcement = eventAnnouncement;
+                announcementTimer = MESSAGE_DURATION;
+            }
 
             // add point and record event
-            if (!wasFinished && event.isFinished()) {
-                if (event.isSuccessful()) {
-                    sessionStats.recordEventCompletedByType(event.getType());
-                }
-
-                GameSession.addScore(event.getPoints());
-                score += event.getPoints();
-                showMessage(event.getMessage());
-            }
+            recordFinishedEvent(event);
         }
     }
 
@@ -133,7 +142,31 @@ public class HiddenEventManager {
     }
 
     public String getMessage() {
-        return messageTimer > 0.0f ? message : "";
+        if (announcementTimer > 0f) {
+            return announcement;
+        }
+
+        return messageTimer > 0f ? message : "";
+    }
+
+    /**
+     * Records the result of a finished event.
+     */
+    public void recordFinishedEvent(HiddenEvent event) {
+        if (!event.isFinished()
+                || recordedResults.contains(event, true)) {
+            return;
+        }
+
+        recordedResults.add(event);
+
+        if (event.isSuccessful()) {
+            sessionStats.recordEventCompletedByType(event.getType());
+        }
+
+        GameSession.addScore(event.getPoints());
+        score += event.getPoints();
+        showMessage(event.getMessage());
     }
 
     /**

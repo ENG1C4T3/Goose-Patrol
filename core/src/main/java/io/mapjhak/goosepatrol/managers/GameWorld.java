@@ -5,11 +5,13 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+import io.mapjhak.goosepatrol.components.CentralHallUFOEvent;
 import io.mapjhak.goosepatrol.components.GameMap;
 import io.mapjhak.goosepatrol.components.HiddenEvent;
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.components.MapItemData;
+import io.mapjhak.goosepatrol.entities.CentralHall;
 import io.mapjhak.goosepatrol.entities.Item;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
@@ -30,6 +32,9 @@ public class GameWorld {
     private final SessionStats sessionStats;
 
     private final HiddenEventManager hiddenEventManager;
+    private final CentralHallUFOEvent centralHallUFOEvent;
+
+    private final CentralHall centralHall;
 
     // the bread stash is in bottom right corner near that orange tiles cluster area
     // the boss goose is in the bottom right, more up bottom of the lake
@@ -37,6 +42,13 @@ public class GameWorld {
     private static final Rectangle BREAD_STASH_AREA = new Rectangle(2000.0f, 557.0f, 32.0f, 32.0f);
 
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(624.0f, 560.0f, 32.0f, 32.0f);
+
+    private static final Rectangle CENTRAL_HALL_ENTRANCE = new Rectangle(1040f, 516f, 32f, 40f);
+
+    private boolean canStudentStandHere() {
+        return gameMap.collidesWith(student.getCollision())
+                && !student.collidesWith(centralHall);
+    }
 
     /**
      * Items that are on the ground.
@@ -58,6 +70,8 @@ public class GameWorld {
                 new Vector2(1088.0f, 288.0f),
                 this.sessionStats);
 
+        centralHall = new CentralHall(new Vector2(920f, 536f));
+
         gooseManager = new GooseManager(
                 student,
                 new Rectangle(
@@ -77,6 +91,19 @@ public class GameWorld {
                 new HiddenEvent(
                         new Rectangle(BOSS_GOOSE_AREA),
                         HiddenEvent.EventType.BOSS_GOOSE));
+
+        centralHallUFOEvent = new CentralHallUFOEvent(
+                new Rectangle(CENTRAL_HALL_ENTRANCE));
+        hiddenEventManager.addEvent(centralHallUFOEvent);
+    }
+
+    /**
+     * WorldRenderer will able to collect it.
+     * 
+     * @return
+     */
+    public CentralHall getCentralHall() {
+        return centralHall;
     }
 
     public void startWaves() {
@@ -139,7 +166,10 @@ public class GameWorld {
      * @param possibleProjectile projectile produced by input handling,
      *                           or null if none was produced
      */
-    public void tick(float dt, Projectile possibleProjectile) {
+    public void tick(
+            float dt,
+            float elapsedTime,
+            Projectile possibleProjectile) {
 
         // move the student and undo the move if it ends up in a wall
         // gameMap.collidesWith() returns true when the spot is free,
@@ -148,16 +178,16 @@ public class GameWorld {
         float oldY = student.getCentre().y;
         student.tick(dt);
 
-        if (!gameMap.collidesWith(student.getCollision())) {
+        if (!canStudentStandHere()) {
             float newX = student.getCentre().x;
             float newY = student.getCentre().y;
 
             student.setCentre(new Vector2(newX, oldY));
 
-            if (!gameMap.collidesWith(student.getCollision())) {
+            if (!canStudentStandHere()) {
                 student.setCentre(new Vector2(oldX, newY));
 
-                if (!gameMap.collidesWith(student.getCollision())) {
+                if (!canStudentStandHere()) {
                     student.setCentre(new Vector2(oldX, oldY));
                 }
             }
@@ -220,7 +250,14 @@ public class GameWorld {
         }
 
         // check hidden event triggers and update the boss fight
-        hiddenEventManager.checkEvents(dt, student, projectiles);
+        boolean wasUFOEventTriggered = centralHallUFOEvent.isTriggered();
+
+        hiddenEventManager.checkEvents(dt, elapsedTime, student, projectiles, groundItems);
+
+        if (!wasUFOEventTriggered && centralHallUFOEvent.isTriggered()) {
+            waveManager.stop();
+            gooseManager.dismissAllGeese();
+        }
 
         // check if any projectiles are past their lifetime. if they are
         // turn them into active items.
@@ -240,8 +277,23 @@ public class GameWorld {
                 SfxMusic.itemLand.play(0.5f);
             }
         }
-
         waveManager.update(dt);
+    }
+
+    /**
+     * Records result and updates the ending animation.
+     */
+    public void tickCutscene(float dt) {
+        centralHall.tick(dt);
+
+        if (centralHall.isEndingFinished()) {
+            centralHallUFOEvent.completeEscape();
+            hiddenEventManager.recordFinishedEvent(centralHallUFOEvent);
+        }
+    }
+
+    public boolean isUFOEscaped() {
+        return centralHall.isEndingFinished();
     }
 
     public boolean areWavesFinished() {
@@ -280,11 +332,22 @@ public class GameWorld {
         gooseManager.resumeSounds();
     }
 
+    public boolean tryUFOEscape() {
+        if (!centralHallUFOEvent.boarding(student)) {
+            return false;
+        }
+
+        pauseSounds();
+        centralHall.playTheEnding();
+        return true;
+    }
+
     public void stopSounds() {
         gooseManager.stopSounds();
     }
 
     public void dispose() {
         hiddenEventManager.dispose();
+        centralHall.dispose();
     }
 }

@@ -44,6 +44,8 @@ public class HiddenEvent {
     private static final float HINT_RANGE = 96.0f;
     private static final int SPARKLE_COUNT = 6;
 
+    private String pendingAnnouncement = "";
+
     private float hintStrength;
     private float hintTime;
 
@@ -94,8 +96,9 @@ public class HiddenEvent {
      * @param student
      */
     public void triggerEvent(Student student) {
-        triggered = true;
-        hintStrength = 0.0f;
+        if (!beginEvent("")) {
+            return;
+        }
 
         if (eventType == EventType.BREAD_STASH) {
             student.changeSanity(25.0f);
@@ -135,7 +138,10 @@ public class HiddenEvent {
      * @param student     to apply events to
      * @param projectiles for the boss goose to react to
      */
-    public void update(float dt, Student student, Array<Projectile> projectiles) {
+    public void update(
+            float dt,
+            Student student,
+            Array<Projectile> projectiles) {
         updateHint(dt, student);
         if (bossGoose == null)
             return;
@@ -174,6 +180,50 @@ public class HiddenEvent {
             message = "Too slow! The boss goose honks in victory. -250 points";
             endBossFight();
         }
+    }
+
+    protected boolean beginEvent(String initialMessage) {
+        if (triggered) {
+            return false;
+        }
+
+        triggered = true;
+        hintStrength = 0f;
+        message = initialMessage;
+        return true;
+    }
+
+    protected boolean finishEvent(
+            boolean successful,
+            int points,
+            String message) {
+        if (!triggered || finished) {
+            return false;
+        }
+        this.successful = successful;
+        this.points = points;
+        this.message = message;
+        finished = true;
+        return true;
+    }
+
+    public void update(
+            float dt,
+            float elapsedTime,
+            Student student,
+            Array<Projectile> projectiles,
+            Array<Item> groundItems) {
+        update(dt, student, projectiles);
+    }
+
+    protected void announce(String text) {
+        pendingAnnouncement = text;
+    }
+
+    public String consumeAnnouncement() {
+        String text = pendingAnnouncement;
+        pendingAnnouncement = "";
+        return text;
     }
 
     private void endBossFight() {
@@ -270,6 +320,7 @@ public class HiddenEvent {
         bossTimer = 0.0f;
         hintStrength = 0.0f;
         hintTime = 0.0f;
+        pendingAnnouncement = "";
     }
 
     public void dispose() {
@@ -319,6 +370,7 @@ public class HiddenEvent {
      */
     public enum EventType {
         BREAD_STASH,
-        BOSS_GOOSE
+        BOSS_GOOSE,
+        CENTRAL_HALL_UFO
     }
 }
