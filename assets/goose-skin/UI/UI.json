@@ -1,0 +1,139 @@
+{
+com.badlogic.gdx.graphics.g2d.BitmapFont: {
+	LilitaOne20px: {
+		file: LilitaOne-Regular.fnt
+		scaledSize: -1
+		markupEnabled: false
+		flip: false
+	}
+	LilitaOne32px: {
+		file: LilitaOne-Regular(1).fnt
+		scaledSize: -1
+		markupEnabled: false
+		flip: false
+	}
+}
+com.badlogic.gdx.graphics.Color: {
+	bluegrey: {
+		r: 0.72156864
+		g: 0.8784314
+		b: 0.92941177
+		a: 1
+	}
+	grey: {
+		r: 0.5254902
+		g: 0.5254902
+		b: 0.5254902
+		a: 1
+	}
+	lightaqua: {
+		r: 0.79607844
+		g: 1
+		b: 0.972549
+		a: 1
+	}
+	lightgray: {
+		r: 0.81960785
+		g: 0.81960785
+		b: 0.81960785
+		a: 1
+	}
+	white: {
+		r: 1
+		g: 1
+		b: 1
+		a: 1
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.Skin$TintedDrawable: {
+	selection: {
+		name: white-pixel
+		color: grey
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle: {
+	default: {
+		up: button-default
+		down: button-clicked
+		over: button-highlighted
+		disabled: button-disabled
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.ImageButton$ImageButtonStyle: {
+	default: {
+		parent: default
+		imageUp: pause-icon
+		imageChecked: play-icon
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.ImageTextButton$ImageTextButtonStyle: {
+	default: {
+		font: LilitaOne32px
+	}
+	bronze: {
+		imageUp: bronze-rank
+		font: LilitaOne32px
+	}
+	silver: {
+		imageUp: silver-rank
+		font: LilitaOne32px
+	}
+	gold: {
+		imageUp: gold-rank
+		font: LilitaOne32px
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
+	default: {
+		font: LilitaOne20px
+	}
+	title: {
+		font: LilitaOne32px
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.ProgressBar$ProgressBarStyle: {
+	default-horizontal: {
+		background: progress-bar-empty
+		knob: progress-bar-mid
+		knobBefore: progress-bar-full
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.TextButton$TextButtonStyle: {
+	default: {
+		parent: default
+		font: LilitaOne20px
+		downFontColor: bluegrey
+		overFontColor: white
+		disabledFontColor: lightgray
+	}
+	large: {
+		parent: default
+		font: LilitaOne32px
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.TextField$TextFieldStyle: {
+	default: {
+		font: LilitaOne20px
+		fontColor: white
+		background: textfield
+		cursor: cursor
+		selection: selection
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.TextTooltip$TextTooltipStyle: {
+	default: {
+		label: default
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.Window$WindowStyle: {
+	default: {
+		background: leaderboard-background
+		titleFont: LilitaOne32px
+	}
+	row: {
+		parent: default
+		background: leaderboard-row
+		titleFont: LilitaOne32px
+	}
+}
+}

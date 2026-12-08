@@ -2,12 +2,12 @@ package io.mapjhak.goosepatrol.screens;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.components.ItemType;
+import io.mapjhak.goosepatrol.components.Leaderboard;
 import io.mapjhak.goosepatrol.managers.DebugManager;
 import io.mapjhak.goosepatrol.managers.GameManager;
 import io.mapjhak.goosepatrol.managers.GameSession;
@@ -23,6 +23,7 @@ public class EndScreen extends ScreenAdapter {
      * {@link io.mapjhak.goosepatrol.managers.GooseManager} to extract the data from.
      */
     GameManager gameManager;
+    static Leaderboard leaderboard;
 
 
     /**
@@ -34,6 +35,8 @@ public class EndScreen extends ScreenAdapter {
     public EndScreen(Main game, GameManager gameManager) {
         super(game);
         this.gameManager = gameManager;
+        leaderboard = new Leaderboard("data/leaderboard.txt");
+
     }
 
     /**
@@ -50,26 +53,101 @@ public class EndScreen extends ScreenAdapter {
             System.out.println("Rubber chickens used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
             System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount());
             System.out.println("Event score: " + gameManager.getEventScore());
+            leaderboard.printLeaderboard();
         }
+
 
         Label.LabelStyle titleStyle = new Label.LabelStyle(skin.getFont("LilitaOne32px"), Color.WHITE);
         Label titleLabel = new Label(gameManager.getEndMessage(), titleStyle);
-        titleLabel.setPosition((stage.getWidth() - titleLabel.getWidth()) / 2f, 650);
+        titleLabel.setPosition((stage.getWidth() - titleLabel.getWidth()) / 2f, 800);
         stage.addActor(titleLabel);
 
-        addCentredLabel("Items used: " + gameManager.getItemsUsed(), 560);
-        addCentredLabel("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD), 520);
-        addCentredLabel("Rubber chickens used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN), 480);
-        addCentredLabel("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount(), 440);
-        addCentredLabel("Event score: " + gameManager.getEventScore(), 400);
+        String[] leaderboardNames = leaderboard.getNames();
+        int[] leaderboardScores = leaderboard.getScores();
+
+        // BELOW IS A MESS I WILL CLEAN UP LATER
+
+        // Leaderboard
+        Label leaderboardLabel = new Label("Leaderboard", titleStyle);
+
+        Table leaderboardTable = new Table(skin);
+
+        float tableX = (stage.getWidth() - leaderboardTable.getMaxWidth()) / 2f;
+        leaderboardTable.defaults().width(200).uniform();
+        leaderboardTable.defaults().height(50).uniform();
+        leaderboardTable.setPosition((tableX - (leaderboardTable.getMaxWidth() / 2f)) ,500);
+
+        // Leaderboard Backing
+        Image backgroundImage = new Image(skin, "leaderboard-background");
+        backgroundImage.setPosition((tableX - 320), 330);
+        backgroundImage.setSize(640, 340);
+
+        stage.addActor(backgroundImage);
+
+        for (int i = 0; i < 6; i++) {
+            Image rowImage = new Image(skin, "leaderboard-row");
+            rowImage.setPosition(tableX - 300, (355 + i*50));
+            rowImage.setSize(600, 45);
+            stage.addActor(rowImage);
+        }
+
+        ImageTextButton rankColumnLabel = new ImageTextButton("Rank", skin, "default");
+        Label nameColumnLabel = new Label("Name", titleStyle);
+        Label scoreColumnLabel = new Label("Score", titleStyle);
+
+        leaderboardTable.add(rankColumnLabel);
+        leaderboardTable.add(nameColumnLabel);
+        leaderboardTable.add(scoreColumnLabel);
+        leaderboardTable.row();
+
+        for (int i = 0; i < 5; i++) {
+
+            if (i == 0) {
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "gold"));
+            } else if (i == 1) {
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "silver"));
+            } else if (i == 2) {
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "bronze"));
+            } else{
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "default"));
+            }
+            leaderboardTable.add(new Label(leaderboardNames[i], titleStyle));
+            leaderboardTable.add(new Label(Integer.toString(leaderboardScores[i]), titleStyle)).center();
+            leaderboardTable.row();
+        }
+
+        stage.addActor(leaderboardTable);
+
+
+        // Score and posting to leaderboard
 
         Label scoreLabel = new Label("Total score: " + GameSession.getTotalScore(), titleStyle);
-        scoreLabel.setPosition((stage.getWidth() - scoreLabel.getWidth()) / 2f, 50);
+        scoreLabel.setPosition((stage.getWidth() - scoreLabel.getWidth()) / 2f, 150);
         stage.addActor(scoreLabel);
+
+
+        TextField nameTextField = new TextField("Enter Name", skin);
+        nameTextField.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        nameTextField.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 50);
+        stage.addActor(nameTextField);
+
+        TextButton postToLeaderboardButton = new TextButton("Post Score", skin);
+        postToLeaderboardButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        postToLeaderboardButton.setPosition(stage.getWidth() / 2f  + 10, 50);
+        postToLeaderboardButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                String message = leaderboard.newEntry(nameTextField.getText(), GameSession.getTotalScore());
+                game.setScreen(new EndScreen(game, gameManager));
+
+            }
+        });
+        stage.addActor(postToLeaderboardButton);
+
 
         TextButton playAgainButton = new TextButton("Play Again", skin);
         playAgainButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        playAgainButton.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 280);
+        playAgainButton.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 700);
         playAgainButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -80,7 +158,7 @@ public class EndScreen extends ScreenAdapter {
 
         TextButton menuButton = new TextButton("Main Menu", skin);
         menuButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        menuButton.setPosition(stage.getWidth() / 2f + 10, 280);
+        menuButton.setPosition(stage.getWidth() / 2f + 10, 700);
         menuButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
