@@ -131,7 +131,7 @@ public class EndScreen extends ScreenAdapter {
         nameTextField.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 50);
         stage.addActor(nameTextField);
 
-        TextButton postToLeaderboardButton = new TextButton("Post Score", skin);
+        TextButton postToLeaderboardButton = new TextButton("Submit Score", skin);
         postToLeaderboardButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         postToLeaderboardButton.setPosition(stage.getWidth() / 2f  + 10, 50);
         postToLeaderboardButton.addListener(new ClickListener() {

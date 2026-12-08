@@ -24,13 +24,14 @@ import io.mapjhak.goosepatrol.entities.Student;
 public class HiddenEvent {
 
     private static final int BOSS_HEALTH = 5;
-    private static final float BOSS_TIME_LIMIT = 30.0f;
+    private static final float BOSS_TIME_LIMIT = 60.0f;
 
     /**
      * How much bread is given to {@link io.mapjhak.goosepatrol.entities.Student}
      * when the boose is triggered.
      */
-    private static final int BOSS_BREAD_GIVEN = BOSS_HEALTH + 1;
+    private static final int BOSS_BREAD_GIVEN = 1;
+    private static final int STASH_BREAD_GIVEN = 4;
 
     /**
      * How much larger to make the boss goose.
@@ -67,7 +68,7 @@ public class HiddenEvent {
 
     /**
      * Creates a hidden event
-     * 
+     *
      * @param triggerArea Area where this event will trigger
      * @param eventType   The type of event (eg. bread stash, goose boss)
      */
@@ -89,7 +90,7 @@ public class HiddenEvent {
     /**
      * Triggers this event for a given
      * {@link io.mapjhak.goosepatrol.entities.Student}
-     * 
+     *
      * @param student
      */
     public void triggerEvent(Student student) {
@@ -98,13 +99,17 @@ public class HiddenEvent {
 
         if (eventType == EventType.BREAD_STASH) {
             student.changeSanity(25.0f);
+            for (int i = 0; i < STASH_BREAD_GIVEN; i++) {
+                student.addItem(new Item(ItemType.SLICE_OF_BREAD));
+            }
             points = 100;
-            message = "You found a secret bread stash! +100 points";
+            message = "You found a secret bread stash!";
             successful = true;
             finished = true;
         } else if (eventType == EventType.BOSS_GOOSE) {
             Vector2 spawn = new Vector2(triggerArea.x + triggerArea.width, triggerArea.y + triggerArea.height);
             bossGoose = new Goose(new TextureRegion(new Texture(Gdx.files.internal("goose.png"))), spawn, student);
+            bossGoose.setChaseSpeed(80.0f);
 
             // set boss scaling
             bossGoose.getSprite().setScale(BOSS_SCALE);
@@ -125,7 +130,7 @@ public class HiddenEvent {
 
     /**
      * Updates this event
-     * 
+     *
      * @param dt          time since last tick
      * @param student     to apply events to
      * @param projectiles for the boss goose to react to
@@ -185,7 +190,7 @@ public class HiddenEvent {
 
     /**
      * Draws this boss goose
-     * 
+     *
      * @param batch to draw goose into
      */
     public void draw(SpriteBatch batch) {
@@ -195,7 +200,7 @@ public class HiddenEvent {
 
     /**
      * Returns whether current event finished successfully.
-     * 
+     *
      * @return
      */
     public boolean isSuccessful() {
@@ -224,7 +229,7 @@ public class HiddenEvent {
 
     /**
      * Draws the glow around events as hints
-     * 
+     *
      * @param shape renderer for the glow shapes
      */
     public void drawGlow(ShapeRenderer shape) {

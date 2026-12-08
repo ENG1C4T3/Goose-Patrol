@@ -39,7 +39,7 @@ public class Student extends Entity {
     private static final float FLUSTERED_THRESHOLD = 30.0f;
 
     // sanity lost each time a goose touches the student
-    private static final float GOOSE_CONTACT_SANITY_LOSS = 5.0f;
+    private static final float GOOSE_CONTACT_SANITY_LOSS = 10.0f;
 
     // short safe window after a goose touches the student, in seconds
     private static final float STARTLED_DURATION = 1.0f;
@@ -57,14 +57,11 @@ public class Student extends Entity {
     private final SessionStats sessionStats;
 
     private static final ItemType[] STARTING_ITEMS = {
+            ItemType.SLICE_OF_BREAD,
+            ItemType.SLICE_OF_BREAD,
+            ItemType.SLICE_OF_BREAD,
+            ItemType.CRISPS,
             ItemType.RUBBER_CHICKEN,
-            ItemType.SLICE_OF_BREAD,
-            ItemType.SLICE_OF_BREAD,
-            ItemType.SLICE_OF_BREAD,
-            ItemType.CRISPS,
-            ItemType.CRISPS,
-            ItemType.LOAF_OF_BREAD,
-            ItemType.SLICE_OF_BREAD
     };
 
     // visuals

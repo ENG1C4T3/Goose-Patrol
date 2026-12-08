@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
@@ -83,8 +84,8 @@ public class GameScreen extends ScreenAdapter {
         SfxMusic.gameMusic.setVolume(0.5f);
         SfxMusic.gameMusic.setLooping(true);
 
-        timerLabel = new Label("Time: 05:00", skin);
-        timerLabel.setPosition(stage.getWidth() / 2, stage.getHeight() - 50);
+        timerLabel = new Label("05:00", skin, "title");
+        timerLabel.setPosition(stage.getWidth() / 2 - 45, stage.getHeight() - 50);
         stage.addActor(timerLabel);
 
         itemsLabel = new Label("", skin);
@@ -104,7 +105,7 @@ public class GameScreen extends ScreenAdapter {
         bar.setSize(200, bar.getPrefHeight());
         stage.addActor(bar);
 
-        TextButton pauseButton = new TextButton("||", skin);
+        ImageButton pauseButton = new ImageButton(skin);
         pauseButton.setSize(40, 40);
         pauseButton.setPosition(stage.getWidth() - 65, stage.getHeight() - 65);
         pauseButton.addListener(new ClickListener() {
@@ -119,6 +120,11 @@ public class GameScreen extends ScreenAdapter {
             }
         });
         stage.addActor(pauseButton);
+
+        Label pauseLabel = new Label("(Paused)", skin, "title");
+        pauseLabel.setFontScale(2);
+        pauseLabel.setPosition(stage.getWidth()/2f - 120, stage.getHeight()/1.5f);
+        pauseMenu.addActor(pauseLabel);
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -212,7 +218,7 @@ public class GameScreen extends ScreenAdapter {
         float remainingTime = gameManager.getRemainingTime();
         int minutes = (int) remainingTime / 60;
         int seconds = (int) remainingTime % 60;
-        timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
+        timerLabel.setText(String.format("%02d:%02d", minutes, seconds));
         bar.setValue(gameManager.getStudent().getSanity());
         updateCounters();
 
@@ -236,7 +242,7 @@ public class GameScreen extends ScreenAdapter {
     /**
      * Called when application is resized, updates viewport of the
      * {@link GameManager}
-     * 
+     *
      * @param width  New width in pixels
      * @param height New height in pixels
      */
