@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- font inclusion. this will be replaced by the logo proper later -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>MAP JHAK</title>
+    <style>
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stage-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: "Sour Gummy", sans-serif;
+            font-size: 1.2rem;
+        }
+
+        .stage-toggle .label {
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        .stage-toggle .label.active {
+            opacity: 1;
+            color: #e2eff6;
+            text-shadow: 0px 0px 5px #677caa;
+        }
+
+        .switch {
+            position: relative;
+            width: 3.5rem;
+            height: 1.8rem;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            background-color: #4b5052;
+            border: 1px solid #616668;
+            border-radius: 1rem;
+            transition: 0.3s;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 1.3rem;
+            height: 1.3rem;
+            left: 0.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #7191d6;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translate(1.7rem, -50%);
+        }
+
+        .switch input:focus-visible + .slider {
+            outline: 2px solid #b0c4ef;
+        }
+    </style>
+</head>
+<body>
+    <img src="resources/logo.svg" alt="MAP JHAK" class="logo-image">
+    <div class="title-row">
+    <h2>Goose Patrol</h2>
+    <div class="stage-toggle">
+        <span class="label" id="assessment1-label">assessment 1</span>
+        <label class="switch">
+            <input type="checkbox" id="stage-switch" checked aria-label="Toggle between assessment 1 and assessment 2">
+            <span class="slider"></span>
+        </label>
+        <span class="label active" id="assessment2-label">assessment 2</span>
+    </div>
+    </div>
+    <p>
+        Goose Patrol is a Casual Bullet Hell game where you are a student and you must
+        dodge, distract, and scare your way out of an onslaught of geese. Will you be safe, or lose your sanity?
+    </p>
+    <h3>Supporting Materials</h3>
+    <p class="assessment1">
+        <a href="javadocs/assessment1/index.html">
+            Javadocs
+        </a>
+        <br>
+        <a href="planning.html">
+            Weekly Plan Snapshots
+        </a>
+    </p>
+    <p class="assessment2">
+        <a href="planning.html">
+            Weekly Plan Snapshots
+        </a>
+    </p>
+    <h3>Deliverables</h3>
+    <ul class="assessment1">
+        <li><a href="pdf/assessment1/Requirements.pdf">
+            PDF: Requirements
+        </a></li>
+        <li><a href="pdf/assessment1/Architecture.pdf">
+            PDF: Architecture
+        </a></li>
+        <li><a href="pdf/assessment1/Method%20Selection%20and%20Planning.pdf">
+            PDF: Method Selection & Planning
+        </a></li>
+        <li><a href="pdf/assessment1/Risk%20Assessment%20&%20Mitigation.pdf">
+            PDF: Risk Assessment & Mitigation
+        </a></li>
+        <li><a href="pdf/assessment1/Implementation.pdf">
+            PDF: Implementation
+        </a></li>
+        <li><a href="/downloads.html">
+            Website: Downloads (Code & Executables)
+        </a></li>
+        <li><a href="https://github.com/map-jhak/Goose-Patrol">
+            Website: Game repository
+        </a></li>
+        <li><a href="https://github.com/map-jhak/map-jhak.github.io">
+            Website: Website repository
+        </a></li>
+    </ul>
+    <ul class="assessment2">
+        <li><a href="pdf/assessment2/Change2.pdf">
+            PDF: Change report
+        </a></li>
+        <li><a href="pdf/assessment2/Impl2.pdf">
+            PDF: Implementation
+        </a></li>
+        <li><a href="/downloads.html">
+            Website: Downloads (Code & Executables)
+        </a></li>
+        <li><a href="https://github.com/ENG1C4T3/Goose-Patrol">
+            Website: Main repository
+        </a></li>
+        <li><a href="pdf/assessment2/Test2.pdf">
+            PDF: Testing
+        </a></li>
+        <li><a href="pdf/assessment2/Eval2.pdf">
+            PDF: User Evaluation
+        </a></li>
+        <li><a href="pdf/assessment2/CI2.pdf">
+            PDF: Continuous Integration
+        </a></li>
+    </ul>
+    <script>
+        const stageSwitch = document.getElementById("stage-switch");
+        const assessment1 = document.querySelectorAll(".assessment1");
+        const assessment2 = document.querySelectorAll(".assessment2");
+        const assessment1Label = document.getElementById("assessment1-label");
+        const assessment2Label = document.getElementById("assessment2-label");
+
+        function updateStage() {
+            const isassessment2 = stageSwitch.checked;
+            try { localStorage.setItem("stage", isassessment2 ? "assessment2" : "assessment1"); } catch (e) {}
+            assessment1.forEach(el => el.hidden = isassessment2);
+            assessment2.forEach(el => el.hidden = !isassessment2);
+            assessment1Label.classList.toggle("active", !isassessment2);
+            assessment2Label.classList.toggle("active", isassessment2);
+        }
+
+        stageSwitch.addEventListener("change", updateStage);
+        assessment1Label.addEventListener("click", () => { stageSwitch.checked = false; updateStage(); });
+        assessment2Label.addEventListener("click", () => { stageSwitch.checked = true; updateStage(); });
+        try { stageSwitch.checked = localStorage.getItem("stage") !== "assessment1"; } catch (e) {}
+        updateStage();
+    </script>
+</body>
+</html>

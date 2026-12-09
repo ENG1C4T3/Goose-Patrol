@@ -1,0 +1,79 @@
+@startgantt
+title Coursework Project Timeline
+
+Project starts the 25th of november 2026
+hide resources footbox
+
+<style>
+ganttDiagram {
+  task {
+    FontName Helvetica, Arial, sans-serif
+    FontSize 8
+    FontStyle bold
+    RoundCorner 8
+    LineThickness 1.2
+    Padding 3
+    Margin 2
+  }
+  milestone {
+    FontName Helvetica, Arial, sans-serif
+    FontSize 11
+    FontStyle bold
+    LineColor #DC2626
+  }
+  timeline {
+    FontName Helvetica, Arial, sans-serif
+    FontSize 10
+  }
+  separator {
+    FontName Helvetica, Arial, sans-serif
+    FontSize 11
+    FontStyle bold
+    BackGroundColor #F1F5F9
+  }
+}
+</style>
+
+-- Implementation --
+[Change report (23 marks)\nRuth: 8 | Ben: 10\nNihan: 5] as [change] requires 28 days
+[change] is colored in #0D9488/#047857
+[change] is 65% completed
+
+[Implementation (23 marks)\nElliot: 13 | Peter: 10] as [imp] requires 21 days
+[imp] is colored in #0284C7/#0369A1
+[imp] is 60% completed
+
+-- Testing --
+[Testing (18 marks)\nJames: 9 | Ben: 2\nNihan: 7] as [test] requires 28 days
+[test] is colored in #4F46E5/#3730A3
+[test] is 5% completed
+
+[User Evaulation (10 marks)\nRuth: 5 | Gabriel: 5] as [eval] requires 21 days
+[eval] is colored in #7C3AED/#5B21B6
+[eval] starts 2026-12-07
+[eval] is 10% completed
+
+[Continuous integration (8 marks)\nPeter: 4 | Gabriel: 4] as [ci] requires 14 days
+[ci] is colored in #DB2777/#9D174D
+[ci] starts 2026-12-02
+[ci] is 20% completed
+
+[Website (3 marks)\nJames: 3] as [web] requires 7 days
+[web] is colored in #D97706/#B45309
+[web] starts 2026-12-28
+[web] is 5% completed
+
+
+-- Phases & Deadlines --
+
+2026-12-18 to 2027-01-02 are named [Christmas Holiday]
+2026-12-18 to 2027-01-02 are colored in #FEF3C7
+
+[Soft Deadline] happens 2027-01-06
+[Soft Deadline] is colored in #F59E0B
+
+
+[Hard Deadline] happens 2027-01-11
+[Hard Deadline] is colored in #DC2626
+
+@endgantt
