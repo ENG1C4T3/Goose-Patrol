@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&text=0123456789&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>MAP JHAK</title>
+    <style>
+        h1, h2 {
+            font-family: "Fredoka", "Sour Gummy", sans-serif;
+        }
+
+        h2 {
+            color: #b0c4ef;
+        }
+
+        .snapshot {
+            display: block;
+            width: 100%;
+            height: auto;
+            background-color: #ffffff;
+            border: 1px solid #616668;
+            border-radius: 0.2rem;
+            margin-bottom: 2rem;
+        }
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stage-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: "Sour Gummy", sans-serif;
+            font-size: 1.2rem;
+        }
+
+        .stage-toggle .label {
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        .stage-toggle .label.active {
+            opacity: 1;
+            color: #e2eff6;
+            text-shadow: 0px 0px 5px #677caa;
+        }
+
+        .switch {
+            position: relative;
+            width: 3.5rem;
+            height: 1.8rem;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            background-color: #4b5052;
+            border: 1px solid #616668;
+            border-radius: 1rem;
+            transition: 0.3s;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 1.3rem;
+            height: 1.3rem;
+            left: 0.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #7191d6;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translate(1.7rem, -50%);
+        }
+
+        .switch input:focus-visible + .slider {
+            outline: 2px solid #b0c4ef;
+        }
+
+        .stage[hidden] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html"><img src="resources/logo.svg" alt="MAP JHAK" class="logo-image"></a>
+    <div class="title-row">
+    <h1>Weekly Plan Snapshots</h1>
+    <div class="stage-toggle">
+        <span class="label" id="assessment1-label">assessment 1</span>
+        <label class="switch">
+            <input type="checkbox" id="stage-switch" checked aria-label="Toggle between assessment 1 and assessment 2">
+            <span class="slider"></span>
+        </label>
+        <span class="label active" id="assessment2-label">assessment 2</span>
+    </div>
+    </div>
+    <div class="stage" id="assessment1" hidden>
+    <p>
+        These are weekly snapshots of our project plan. The orange line marks the end of each week,
+        and the filled part of each bar shows how far through its planned time each task was.
+        Grey bars are work that had not been split into tasks yet. <b> Click a chart to open it at full size. </b>
+    </p>
+    <h2>Week 1 (28/09)</h2>
+    <p>
+        Our original plan was high level. We had five work packages based on our draft WBS. We selected libGDX at our first meeting due to being modern and suitable for a top down game.
+    </p>
+    <a href="images/gantt_charts/assessment1/week1.png">
+        <img src="images/gantt_charts/assessment1/week1.png" alt="Gantt chart snapshot for week 1" class="snapshot">
+    </a>
+    <h2>Week 2 (05/10)</h2>
+    <p>
+        Based on feedback from the professor, the questions were changed to be more customer orientated. We created a GitHub early (07/10) and during the customer meeting (09/10) we learnt that we were responsible for the story of the game. This meant adding T2.3 Story ideas.
+    </p>
+    <a href="images/gantt_charts/assessment1/week2.png">
+        <img src="images/gantt_charts/assessment1/week2.png" alt="Gantt chart snapshot for week 2" class="snapshot">
+    </a>
+    <h2>Week 3 (12/10)</h2>
+    <p>
+        Customer responses have been summarised. Planning of work has begun to be split between people, with documentation (planning, risk, req.) and core classes (map, items, student, geese, events). The aim is to have a demo by 19/10.
+    </p>
+    <a href="images/gantt_charts/assessment1/week3.png">
+        <img src="images/gantt_charts/assessment1/week3.png" alt="Gantt chart snapshot for week 3" class="snapshot">
+    </a>
+    <h2>Week 4 (19/10)</h2>
+    <p>
+        The branches were merged on 19/10. CRC cards, refactoring and loading screens were added. From 21/10, the architecture was a team effort. Architecture and planning documents were to be completed by 02/11.
+    </p>
+    <a href="images/gantt_charts/assessment1/week4.png">
+        <img src="images/gantt_charts/assessment1/week4.png" alt="Gantt chart snapshot for week 4" class="snapshot">
+    </a>
+    <h2>Week 5 (26/10)</h2>
+    <p>
+        Jawed could not make the 26/10 and 28/10 meeting so Hasnain took over events tasks on the 28/10 (highlighted in red). Then the prototype was tested on the 29/10. The timer, pause, waves and sounds were then allocated.
+    </p>
+    <a href="images/gantt_charts/assessment1/week5.png">
+        <img src="images/gantt_charts/assessment1/week5.png" alt="Gantt chart snapshot for week 5" class="snapshot">
+    </a>
+    <h2>Week 6 (02/11)</h2>
+    <p>
+        No team meeting was held, and we merged the code again in an online meeting. The architecture and planning documents slipped past 02/11 (shown in orange).
+    </p>
+    <a href="images/gantt_charts/assessment1/week6.png">
+        <img src="images/gantt_charts/assessment1/week6.png" alt="Gantt chart snapshot for week 6" class="snapshot">
+    </a>
+    <h2>Week 7 (09/11)</h2>
+    <p>
+        On our deadline of 09/11 we were the furthest behind with the planning document. So Alex stepped in to help out Jawed. We re-planned with a priority list and incorporated integration, the implementation document, website and submission.
+    </p>
+    <a href="images/gantt_charts/assessment1/week7.png">
+        <img src="images/gantt_charts/assessment1/week7.png" alt="Gantt chart snapshot for week 7" class="snapshot">
+    </a>
+    <h2>Final Plan</h2>
+    <p>
+        The final Gantt chart at the end of the project.
+    </p>
+    <a href="images/gantt_charts/assessment1/gant.png">
+        <img src="images/gantt_charts/assessment1/gant.png" alt="Final Gantt chart" class="snapshot">
+    </a>
+    </div>
+    <div class="stage" id="assessment2">
+        <p>
+            These are weekly snapshots of our project plan.
+            The filled part of each bar shows how far through its completion each task was.
+            Christmas holiday is highlighted in yellow.
+            soft and hard deadlines for submissions are marked by the yellow and red diamonds respectively.
+            <b> Click a chart to open it at full size. </b>
+        </p>
+        <h2>Week 1 (16/11)</h2>
+        <p>
+            We shortlisted our top 3 games to pick and started discussing our mark breakdown.
+        </p>
+        <a href="images/gantt_charts/assessment2/week1.svg">
+            <img src="images/gantt_charts/assessment2/week1.svg" alt="Gantt chart snapshot for week 1" class="snapshot">
+        </a>
+
+        <h2>Week 2 (23/11)</h2>
+        <p>
+            We finalised picking Goose Patrol (team 11), and our team roles and mark ownerships.
+        </p>
+        <a href="images/gantt_charts/assessment2/week2.svg">
+            <img src="images/gantt_charts/assessment2/week2.svg" alt="Gantt chart snapshot for week 2" class="snapshot">
+        </a>
+
+        <h2>Week 3 (30/11)</h2>
+        <p>
+            We discussed which items and events we are planning to implement, and discussed any codebase refactoring required.
+        </p>
+        <a href="images/gantt_charts/assessment2/week3.svg">
+            <img src="images/gantt_charts/assessment2/week3.svg" alt="Gantt chart snapshot for week 3" class="snapshot">
+        </a>
+
+        <h2>Week 4 (7/12)</h2>
+        <p>
+            Prioritised implementation this week to have a good baseline for user evaluation.
+            We also discussed our plan for user evaluation which we planned to do on 09/12.
+        </p>
+        <a href = "images/gantt_charts/assessment2/week4.svg">
+            <img src = "images/gantt_charts/assessment2/week4.svg" alt="Gantt chart snapshot for week 4" class="snapshot">
+        </a>
+    </div>
+    <p>
+        <a href="index.html">Back to the home page</a>
+    </p>
+    <script>
+        const stageSwitch = document.getElementById("stage-switch");
+        const assessment1 = document.getElementById("assessment1");
+        const assessment2 = document.getElementById("assessment2");
+        const assessment1Label = document.getElementById("assessment1-label");
+        const assessment2Label = document.getElementById("assessment2-label");
+
+        function updateStage() {
+            const isassessment2 = stageSwitch.checked;
+            try { localStorage.setItem("stage", isassessment2 ? "assessment2" : "assessment1"); } catch (e) {}
+            assessment1.hidden = isassessment2;
+            assessment2.hidden = !isassessment2;
+            assessment1Label.classList.toggle("active", !isassessment2);
+            assessment2Label.classList.toggle("active", isassessment2);
+        }
+
+        stageSwitch.addEventListener("change", updateStage);
+        assessment1Label.addEventListener("click", () => { stageSwitch.checked = false; updateStage(); });
+        assessment2Label.addEventListener("click", () => { stageSwitch.checked = true; updateStage(); });
+        try { stageSwitch.checked = localStorage.getItem("stage") !== "assessment1"; } catch (e) {}
+        updateStage();
+    </script>
+</body>
+</html>
