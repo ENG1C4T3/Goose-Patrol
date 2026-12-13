@@ -1,3 +1,12 @@
 {
-    "java.search.scope": "all"
+    "java.search.scope": "all",
+    "java.format.enabled": true,
+    "java.format.settings.url": "config/formatter/eclipse-formatter.xml",
+    "java.format.settings.profile": "GoosePatrol",
+    "[java]": {
+        "editor.defaultFormatter": "redhat.java",
+        "editor.formatOnSave": false,
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+    }
 }

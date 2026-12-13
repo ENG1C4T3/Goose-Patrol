@@ -12,6 +12,14 @@ buildscript {
   }
 }
 
+plugins {
+  id 'com.diffplug.spotless' version '8.12.0' apply false
+}
+
+repositories {
+  mavenCentral()
+}
+
 allprojects {
   apply plugin: 'eclipse'
   apply plugin: 'idea'
@@ -68,3 +76,19 @@ subprojects {
 }
 
 eclipse.project.name = 'GoosePatrol' + '-parent'
+
+// Enable formatting explicitly until the initial formatting baseline is established.
+if (project.hasProperty('enableSpotless')) {
+  apply plugin: 'com.diffplug.spotless'
+
+  spotless {
+    java {
+      target 'core/src/**/*.java', 'lwjgl3/src/**/*.java'
+
+      eclipse().configFile('config/formatter/eclipse-formatter.xml')
+
+      trimTrailingWhitespace()
+      endWithNewline()
+    }
+  }
+}
