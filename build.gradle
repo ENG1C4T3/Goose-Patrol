@@ -35,8 +35,22 @@ allprojects {
 
 configure(subprojects) {
   apply plugin: 'java-library'
+  apply plugin: 'checkstyle'
+
   java.sourceCompatibility = 17
   java.targetCompatibility = 17
+
+  checkstyle {
+    toolVersion = '10.26.1'
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+  }
+
+  tasks.withType(Checkstyle).configureEach {
+    reports {
+      xml.required = true
+      html.required = true
+    }
+  }
 
   // From https://lyze.dev/2021/04/29/libGDX-Internal-Assets-List/
   // The article can be helpful when using assets.txt in your project.
