@@ -165,3 +165,43 @@ jobs:
                   compression-level: 0
                   retention-days: 14
                   if-no-files-found: error
+
+    assemble-website:
+        name: Assemble Website
+        needs: [build, package]
+        if: github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Download all build artifacts
+              uses: actions/download-artifact@v8
+              with:
+                  path: artifacts
+
+            - name: Inspect downloaded artifacts
+              run: |
+                  du -sh artifacts/*
+                  find artifacts -maxdepth 3 -type d
+
+            - name: Assemble website
+              run: bash scripts/assemble-website.sh
+
+            - name: Verify assembled website
+              run: |
+                  test -s build/site/index.html
+                  test -s build/site/downloads.html
+                  test -s build/site/checkstyle/assessment2/index.html
+                  du -sh build/site
+
+            - name: Upload assembled website
+              uses: actions/upload-artifact@v7
+              with:
+                  name: assembled-website
+                  path: build/site/
+                  compression-level: 0
+                  retention-days: 3
+                  if-no-files-found: error
