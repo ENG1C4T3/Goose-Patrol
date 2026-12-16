@@ -1,22 +1,34 @@
+# Continuous integration and delivery workflow.
+#
+# 1.Compile project, run automated test and static analysis.
+# 2.If all checks pass, build executable JAR, generate Javadoc.
+# 3.Create game packages for Windows, Linux and Mac.
+# 4.Assemble website using the artifact created by the last step.
+# 5.Deploy updated website to GitHub Pages from the main branch.
+# Notice that Pull requests only run 1 and 2
 name: Continuous Integration
 
+
 on:
+    # Verify changes of pull request base on main.
     push:
         branches:
             - main
-            - feature/ci
 
     pull_request:
         branches:
             - main
 
+    # Allow developers to trigger workflow manually.
     workflow_dispatch:
 
-
+# Only the deployment job needs additional permissions, hence read is the only
+# global permissions.
 permissions:
     contents: read
 
 jobs:
+    # Compile the game and desktop launcher before running tests.
     test:
         name: Compile and Test
         runs-on: ubuntu-latest
@@ -26,20 +38,28 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v7
 
-            - name: Set up JDK 21
+            # Use JDK 21 to build the game and cache Gradle dependency.
+            - name: Set up JDK
               uses: actions/setup-java@v6
               with:
                   distribution: temurin
                   java-version: '21'
                   cache: gradle
 
+            # Complie both modules in a separate step, distinguish test
+            # failures and compilation errors.
             - name: Compile project
               run: ./gradlew :core:classes :lwjgl3:classes --console=plain --info
 
+            # Run JUit and Cucumber test.
+            # Generate Jacoco report without 60% converage threshould.
             - name: Run automated tests
               run: ./gradlew :core:test --console=plain --info
 
-            - name: Upload test reports
+            # If a previous step fails, still preserve available test and
+            # converge report, to help the developer investigate unsucessful
+            # builds.
+            - name: Upload test report
               if: ${{ !cancelled() }}
               uses: actions/upload-artifact@v7
               with:
@@ -51,6 +71,8 @@ jobs:
                   retention-days: 14
                   if-no-files-found: warn
 
+    # Static-analysis independent from automated testing.
+    # Such that test failures do notprevent code quality checks
     static-analysis:
         name: Static Analysis
         runs-on: ubuntu-latest
@@ -67,9 +89,12 @@ jobs:
                   java-version: '21'
                   cache: gradle
 
+            # Apply the same coding standrds to production and test code accross
+            # both modules.
             - name: Run Checkstyle
               run: ./gradlew checkstyleMain checkstyleTest --console=plain --warn
 
+            # Keep Checkstyle report for website assembly.
             - name: Upload Checkstyle reports
               if: ${{ !cancelled() }}
               uses: actions/upload-artifact@v7
@@ -80,7 +105,8 @@ jobs:
                       lwjgl3/build/reports/checkstyle/
                   retention-days: 14
                   if-no-files-found: warn
-
+    # Build the game, generate documentation if automated testing and static
+    # analysis succeed
     build:
         name: Build and Documentation
         needs: [test, static-analysis]
@@ -98,12 +124,15 @@ jobs:
                   java-version: '21'
                   cache: gradle
 
+            # lwjgl3 module provides the desktop entry for the game
             - name: Build executable JAR
               run: ./gradlew :lwjgl3:jar --console=plain --warn
 
             - name: Generate Javadoc
               run: ./gradlew :core:javadoc --console=plain --warn
 
+            # Game JAR and Javadoc are required for website assembly.
+            # If Game JAR or Javadoc is missing, fail the job.
             - name: Upload game JAR
               uses: actions/upload-artifact@v7
               with:
@@ -120,6 +149,8 @@ jobs:
                   retention-days: 14
                   if-no-files-found: error
 
+    # Pull requests will not triggered platform packaging.
+    # This will provide faster feedback during development.
     package:
         name: Package (${{ matrix.platform }})
         needs: [test, static-analysis]
@@ -127,7 +158,9 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 20
 
+        # Reuse the same packaging steps.
         strategy:
+            # If one packaging fail, the rest will still continue.
             fail-fast: false
             matrix:
                 include:
@@ -162,6 +195,7 @@ jobs:
               with:
                   name: game-${{ matrix.platform }}
                   path: lwjgl3/build/construo/dist/GoosePatrol-${{ matrix.platform }}.zip
+                  # As the artifact already been compressed.
                   compression-level: 0
                   retention-days: 14
                   if-no-files-found: error
@@ -182,11 +216,7 @@ jobs:
               with:
                   path: artifacts
 
-            - name: Inspect downloaded artifacts
-              run: |
-                  du -sh artifacts/*
-                  find artifacts -maxdepth 3 -type d
-
+            # Assemble the website after documentation and platform ready.
             - name: Assemble website
               run: bash scripts/assemble-website.sh
 
@@ -197,18 +227,22 @@ jobs:
                   test -s build/site/checkstyle/assessment2/index.html
                   du -sh build/site
 
+            # Prepare the assembled website for GitHub Pages deployment.
             - name: Upload GitHub Pages artifact
               uses: actions/upload-pages-artifact@v5
               with:
                   path: build/site/
 
     deploy:
+        # Publish the website form main after the website successful assembly.
         name: Deploy GitHub Pages
         needs: assemble-website
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         timeout-minutes: 15
 
+
+        # Allow this job modify GitHub Pages and publish the website.
         permissions:
             contents: read
             pages: write
@@ -222,6 +256,7 @@ jobs:
             group: pages
             cancel-in-progress: false
 
+        # Actual Deployment
         steps:
             - name: Deploy to GitHub Pages
               id: deployment
