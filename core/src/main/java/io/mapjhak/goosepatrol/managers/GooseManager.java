@@ -73,7 +73,7 @@ public class GooseManager {
 
     /**
      * Creates a new manager
-     * 
+     *
      * @param student   the student the geese will target
      * @param mapbounds the bounds of the map
      */
@@ -86,7 +86,7 @@ public class GooseManager {
 
     /**
      * Called once per frame when the game is playing
-     * 
+     *
      * @param dt          time since last frame
      * @param groundItems items on the ground
      * @return true if the student lost sanity this frame
@@ -112,7 +112,7 @@ public class GooseManager {
 
             if (!goose.isHarmless() && goose.collidesWith(student)) {
                 if (student.onGooseContact()) {
-                    SfxMusic.studentHit.play(0.5f);
+                    SfxMusic.playSFX(SfxMusic.studentHit, 0.5f);
                     studentHit = true;
                     goose.attack();
                 }
@@ -138,7 +138,7 @@ public class GooseManager {
 
     /**
      * Scares all geese within a radius away from a point
-     * 
+     *
      * @param point
      * @param radius
      */
@@ -153,7 +153,7 @@ public class GooseManager {
 
     /**
      * Drwas all geese
-     * 
+     *
      * @param batch to draw on
      */
     void draw(SpriteBatch batch) {
@@ -173,7 +173,7 @@ public class GooseManager {
 
     /**
      * Based on wave, spawn the appropriate amount of geese
-     * 
+     *
      * @param wave
      */
     void spawnWave(Wave wave) {
@@ -228,7 +228,7 @@ public class GooseManager {
         geese.add(new Goose(walkAnimation.getKeyFrame(0.0f), bestSpawn, student));
 
         // add a sound instance for the spawned goose and set it to loop.
-        long gooseSoundInstance = SfxMusic.honk.play(0.2f);
+        long gooseSoundInstance = SfxMusic.playSFX(SfxMusic.honk, 0.2f);
         soundInstanceIDs.add(gooseSoundInstance);
         SfxMusic.honk.setPitch(gooseSoundInstance, MathUtils.random(0.8f, 1.2f));
         SfxMusic.honk.setLooping(gooseSoundInstance, true);
@@ -245,7 +245,8 @@ public class GooseManager {
             SfxMusic.honk.setVolume(soundInstanceIDs.get(i),
                     MathUtils.clamp(
                             5.0f / Math.max(gooseDist, 0.1f),
-                            0.0f, 1.0f));
+                            0.0f, 1.0f)
+                        * SfxMusic.getSfxVolumeFloat() * SfxMusic.getMasterVolumeFloat());
         }
     }
 
@@ -261,7 +262,7 @@ public class GooseManager {
 
     /**
      * Removes a specific sound at index
-     * 
+     *
      * @param index to remove
      */
     private void removeSound(int index) {
@@ -315,7 +316,7 @@ public class GooseManager {
 
     /**
      * Puts a random edge from the map into out
-     * 
+     *
      * @param out the Vector to put the value into
      */
     private void randomEdgePoint(Vector2 out) {

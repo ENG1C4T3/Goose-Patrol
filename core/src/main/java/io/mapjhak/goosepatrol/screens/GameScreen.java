@@ -5,10 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 import io.mapjhak.goosepatrol.Main;
@@ -16,6 +13,7 @@ import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.DebugManager;
 import io.mapjhak.goosepatrol.managers.GameManager;
 import com.badlogic.gdx.math.Vector2;
+import io.mapjhak.goosepatrol.managers.GameSession;
 
 /**
  * Screen displayed during the main loop of the game.
@@ -38,6 +36,8 @@ public class GameScreen extends ScreenAdapter {
     Label timerLabel;
     /** UI Element displaying the number of items used by the player. */
     Label itemsLabel;
+    /** UI Element displaying the current score*/
+    Label scoreLabel;
     /**
      * UI Element displaying the number of
      * {@link io.mapjhak.goosepatrol.components.HiddenEvent} triggered out of the
@@ -81,12 +81,18 @@ public class GameScreen extends ScreenAdapter {
     public void show() {
         super.show();
         gameManager.startGame();
-        SfxMusic.gameMusic.setVolume(0.5f);
+        SfxMusic.gameMusic.setVolume((SfxMusic.getMasterVolumeFloat()
+            * SfxMusic.getMusicVolumeFloat()
+            * 0.5f));
         SfxMusic.gameMusic.setLooping(true);
 
         timerLabel = new Label("05:00", skin, "title");
         timerLabel.setPosition(stage.getWidth() / 2 - 45, stage.getHeight() - 50);
         stage.addActor(timerLabel);
+
+        scoreLabel = new Label("Score: 0", skin, "title");
+        scoreLabel.setPosition(25, stage.getHeight()-50);
+        stage.addActor(scoreLabel);
 
         itemsLabel = new Label("", skin);
         itemsLabel.setPosition(20, 755);
@@ -106,7 +112,7 @@ public class GameScreen extends ScreenAdapter {
         stage.addActor(bar);
 
         ImageButton pauseButton = new ImageButton(skin);
-        pauseButton.setSize(40, 40);
+        pauseButton.setSize(60, 60);
         pauseButton.setPosition(stage.getWidth() - 65, stage.getHeight() - 65);
         pauseButton.addListener(new ClickListener() {
             @Override
@@ -121,25 +127,45 @@ public class GameScreen extends ScreenAdapter {
         });
         stage.addActor(pauseButton);
 
+        // PAUSE MENU
+
+        Image pauseBackground1 = new Image(skin, "leaderboard-background");
+        pauseBackground1.setSize(400, 500);
+        pauseBackground1.setPosition((stage.getWidth()/2) - (pauseBackground1.getWidth()/2),
+            (stage.getHeight()/2) - (pauseBackground1.getHeight()/2));
+        pauseMenu.addActor(pauseBackground1);
+
+        Image pauseBackground2 = new Image(skin, "leaderboard-row");
+        pauseBackground2.setSize(375, 475);
+        pauseBackground2.setPosition((stage.getWidth()/2) - (pauseBackground2.getWidth()/2),
+            (stage.getHeight()/2) - (pauseBackground2.getHeight()/2));
+        pauseMenu.addActor(pauseBackground2);
+
+        Table pauseMenuTable = new Table();
+        pauseMenuTable.setPosition((stage.getWidth()/2), (stage.getHeight()/2) - 50);
+        pauseMenuTable.defaults().minWidth(300).minHeight(75);
+
         Label pauseLabel = new Label("(Paused)", skin, "title");
         pauseLabel.setFontScale(2);
         pauseLabel.setPosition(stage.getWidth()/2f - 120, stage.getHeight()/1.5f);
         pauseMenu.addActor(pauseLabel);
 
-        TextButton settingsButton = new TextButton("Settings", skin);
-        settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        settingsButton.setPosition(
-                20,
-                stage.getHeight() - 20 - BUTTON_HEIGHT);
-        settingsButton.addListener(new ClickListener() {
+
+        TextButton controlsButton = new TextButton("Controls", skin, "large");
+        controlsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        controlsButton.setPosition(
+            20,
+            stage.getHeight() - 20 - BUTTON_HEIGHT);
+        controlsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new SettingsScreen(game, gameManager));
             }
         });
-        pauseMenu.addActor(settingsButton);
+        pauseMenuTable.add(controlsButton);
+        pauseMenuTable.row();
 
-        TextButton restartButton = new TextButton("Restart", skin);
+        TextButton restartButton = new TextButton("Restart", skin, "large");
         restartButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         restartButton.setPosition(
                 40 + BUTTON_WIDTH,
@@ -153,9 +179,24 @@ public class GameScreen extends ScreenAdapter {
                 SfxMusic.gameMusic.pause();
             }
         });
-        pauseMenu.addActor(restartButton);
+        pauseMenuTable.add(restartButton);
+        pauseMenuTable.row();
 
-        TextButton quitButton = new TextButton("Quit", skin);
+        TextButton settingsButton = new TextButton("Settings", skin, "large");
+        settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        settingsButton.setPosition(
+            20,
+            stage.getHeight() - 20 - BUTTON_HEIGHT);
+        settingsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new SettingsScreen(game, gameManager));
+            }
+        });
+        pauseMenuTable.add(settingsButton);
+        pauseMenuTable.row();
+
+        TextButton quitButton = new TextButton("Quit", skin, "large");
         quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         quitButton.setPosition(
                 60 + BUTTON_WIDTH * 2,
@@ -168,8 +209,10 @@ public class GameScreen extends ScreenAdapter {
                 game.setScreen(new TitleScreen(game));
             }
         });
-        pauseMenu.addActor(quitButton);
+        pauseMenuTable.add(quitButton);
+        pauseMenuTable.row();
 
+        pauseMenu.addActor(pauseMenuTable);
         pauseMenu.setVisible(false);
         stage.addActor(pauseMenu);
 
@@ -237,6 +280,7 @@ public class GameScreen extends ScreenAdapter {
     private void updateCounters() {
         itemsLabel.setText("Items used: " + gameManager.getItemsUsed());
         eventsLabel.setText("Events found: " + gameManager.getEventsTriggered() + "/" + gameManager.getEventCount());
+        scoreLabel.setText("Score: " + GameSession.getTotalScore());
     }
 
     /**

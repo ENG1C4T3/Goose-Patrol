@@ -1,6 +1,7 @@
 package io.mapjhak.goosepatrol.managers;
 
 import io.mapjhak.goosepatrol.components.ScoreData;
+import io.mapjhak.goosepatrol.screens.GameScreen;
 
 /**
  * Keeps track of the state and timing of one game session.

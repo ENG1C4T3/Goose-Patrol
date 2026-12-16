@@ -99,7 +99,7 @@ public class GameWorld {
 
     /**
      * WorldRenderer will able to collect it.
-     * 
+     *
      * @return
      */
     public CentralHall getCentralHall() {
@@ -270,11 +270,11 @@ public class GameWorld {
                 groundItems.add(new Item(projectiles.get(idx)));
 
                 if (projectiles.get(idx).data.type == ItemType.RUBBER_CHICKEN) {
-                    SfxMusic.rubber.play();
+                    SfxMusic.playSFX(SfxMusic.rubber, 1.0f);
                 }
 
                 projectiles.removeIndex(idx);
-                SfxMusic.itemLand.play(0.5f);
+                SfxMusic.playSFX(SfxMusic.itemLand, 0.5f);
             }
         }
         waveManager.update(dt);

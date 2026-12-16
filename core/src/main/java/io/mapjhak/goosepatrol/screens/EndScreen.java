@@ -73,31 +73,30 @@ public class EndScreen extends ScreenAdapter {
         Table leaderboardTable = new Table(skin);
 
         float tableX = (stage.getWidth() - leaderboardTable.getMaxWidth()) / 2f;
-        leaderboardTable.defaults().width(200).uniform();
-        leaderboardTable.defaults().height(50).uniform();
+        leaderboardTable.defaults().height(50);
         leaderboardTable.setPosition((tableX - (leaderboardTable.getMaxWidth() / 2f)) ,500);
 
         // Leaderboard Backing
         Image backgroundImage = new Image(skin, "leaderboard-background");
-        backgroundImage.setPosition((tableX - 320), 330);
-        backgroundImage.setSize(640, 340);
+        backgroundImage.setPosition((tableX - 345), 330);
+        backgroundImage.setSize(690, 340);
 
         stage.addActor(backgroundImage);
 
         for (int i = 0; i < 6; i++) {
             Image rowImage = new Image(skin, "leaderboard-row");
-            rowImage.setPosition(tableX - 300, (355 + i*50));
-            rowImage.setSize(600, 45);
+            rowImage.setPosition(tableX - 325, (355 + i*50));
+            rowImage.setSize(650, 45);
             stage.addActor(rowImage);
         }
 
         ImageTextButton rankColumnLabel = new ImageTextButton("Rank", skin, "default");
-        Label nameColumnLabel = new Label("Name", titleStyle);
-        Label scoreColumnLabel = new Label("Score", titleStyle);
+        ImageTextButton nameColumnLabel = new ImageTextButton("Name", skin, "default");
+        ImageTextButton scoreColumnLabel = new ImageTextButton("Score", skin, "default");
 
-        leaderboardTable.add(rankColumnLabel);
-        leaderboardTable.add(nameColumnLabel);
-        leaderboardTable.add(scoreColumnLabel);
+        leaderboardTable.add(rankColumnLabel).minWidth(150);
+        leaderboardTable.add(nameColumnLabel).minWidth(350);
+        leaderboardTable.add(scoreColumnLabel).minWidth(150);
         leaderboardTable.row();
 
         for (int i = 0; i < 5; i++) {
@@ -116,6 +115,7 @@ public class EndScreen extends ScreenAdapter {
             leaderboardTable.row();
         }
 
+        //leaderboardTable.setDebug(true);
         stage.addActor(leaderboardTable);
 
 
@@ -126,10 +126,14 @@ public class EndScreen extends ScreenAdapter {
         stage.addActor(scoreLabel);
 
 
-        TextField nameTextField = new TextField("Enter Name", skin);
+        TextField nameTextField = new TextField("", skin);
         nameTextField.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         nameTextField.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 50);
         stage.addActor(nameTextField);
+
+        Label enterNameLabel = new Label("Enter name:", skin);
+        enterNameLabel.setPosition(stage.getWidth() / 2f - BUTTON_WIDTH - 10, 100);
+        stage.addActor(enterNameLabel);
 
         TextButton postToLeaderboardButton = new TextButton("Submit Score", skin);
         postToLeaderboardButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -138,6 +142,7 @@ public class EndScreen extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 String message = leaderboard.newEntry(nameTextField.getText(), GameSession.getTotalScore());
+                enterNameLabel.setText(message);
                 game.setScreen(new EndScreen(game, gameManager));
 
             }

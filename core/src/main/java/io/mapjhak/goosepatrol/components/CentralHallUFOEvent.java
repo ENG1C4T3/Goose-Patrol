@@ -61,7 +61,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Place trigger Area.
-     * 
+     *
      * @param triggerArea
      */
     public CentralHallUFOEvent(Rectangle triggerArea) {
@@ -94,7 +94,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Drops the key card once when key card holder has been fully fed.
-     * 
+     *
      * @param groundItems
      */
     private void dropKeyCard(Array<Item> groundItems, float elapsedTime) {
@@ -147,7 +147,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * When the required time elapsed, unlock the UFO event.
-     * 
+     *
      * @param dt          dt since the previous update
      * @param elapsedTime elapsed time, supply by session
      * @param student     player
@@ -194,7 +194,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
             if (!goose.isHarmless()
                     && goose.collidesWith(student)
                     && student.onGooseContact()) {
-                SfxMusic.studentHit.play(0.5f);
+                SfxMusic.playSFX(SfxMusic.studentHit, 0.5f);
                 goose.attack();
             }
 
@@ -210,7 +210,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Check palyer at correct place and event availability
-     * 
+     *
      * @param student the player
      * @return
      */
@@ -221,7 +221,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Activate the event
-     * 
+     *
      * @param student the player
      */
     @Override
@@ -238,7 +238,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Try to board when the player return to the entrance with goose key card.
-     * 
+     *
      * @param student
      * @return
      */
@@ -265,7 +265,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Draws the entrance when event avaliable.
-     * 
+     *
      * @param shape
      */
     @Override
@@ -287,7 +287,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
 
     /**
      * Return event state.
-     * 
+     *
      * @return return event state.
      */
     public EventState getEventState() {
