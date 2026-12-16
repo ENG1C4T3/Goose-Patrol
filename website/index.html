@@ -1,11 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <!-- font inclusion. this will be replaced by the logo proper later -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -75,27 +76,29 @@
             transition: 0.3s;
         }
 
-        .switch input:checked + .slider::before {
+        .switch input:checked+.slider::before {
             transform: translate(1.7rem, -50%);
         }
 
-        .switch input:focus-visible + .slider {
+        .switch input:focus-visible+.slider {
             outline: 2px solid #b0c4ef;
         }
     </style>
 </head>
+
 <body>
     <img src="resources/logo.svg" alt="MAP JHAK" class="logo-image">
     <div class="title-row">
-    <h2>Goose Patrol</h2>
-    <div class="stage-toggle">
-        <span class="label" id="assessment1-label">assessment 1</span>
-        <label class="switch">
-            <input type="checkbox" id="stage-switch" checked aria-label="Toggle between assessment 1 and assessment 2">
-            <span class="slider"></span>
-        </label>
-        <span class="label active" id="assessment2-label">assessment 2</span>
-    </div>
+        <h2>Goose Patrol</h2>
+        <div class="stage-toggle">
+            <span class="label" id="assessment1-label">assessment 1</span>
+            <label class="switch">
+                <input type="checkbox" id="stage-switch" checked
+                    aria-label="Toggle between assessment 1 and assessment 2">
+                <span class="slider"></span>
+            </label>
+            <span class="label active" id="assessment2-label">assessment 2</span>
+        </div>
     </div>
     <p>
         Goose Patrol is a Casual Bullet Hell game where you are a student and you must
@@ -124,7 +127,11 @@
             Cucumber test report
         </a>
         <br>
-        <a href="testing/assessment2/cucumber/index.html">
+        <a href="testing/assessment2/junit/index.html">
+            JUnit test report
+        </a>
+        <br>
+        <a href="checkstyle/assessment2/index.html">
             Checkstyle report
         </a>
         <br>
@@ -136,52 +143,52 @@
     <h3>Deliverables</h3>
     <ul class="assessment1">
         <li><a href="pdf/assessment1/Requirements.pdf">
-            PDF: Requirements
-        </a></li>
+                PDF: Requirements
+            </a></li>
         <li><a href="pdf/assessment1/Architecture.pdf">
-            PDF: Architecture
-        </a></li>
+                PDF: Architecture
+            </a></li>
         <li><a href="pdf/assessment1/Method%20Selection%20and%20Planning.pdf">
-            PDF: Method Selection & Planning
-        </a></li>
+                PDF: Method Selection & Planning
+            </a></li>
         <li><a href="pdf/assessment1/Risk%20Assessment%20&%20Mitigation.pdf">
-            PDF: Risk Assessment & Mitigation
-        </a></li>
+                PDF: Risk Assessment & Mitigation
+            </a></li>
         <li><a href="pdf/assessment1/Implementation.pdf">
-            PDF: Implementation
-        </a></li>
+                PDF: Implementation
+            </a></li>
         <li><a href="./downloads.html">
-            Website: Downloads (Code & Executables)
-        </a></li>
+                Website: Downloads (Code & Executables)
+            </a></li>
         <li><a href="https://github.com/map-jhak/Goose-Patrol">
-            Website: Game repository
-        </a></li>
+                Website: Game repository
+            </a></li>
         <li><a href="https://github.com/map-jhak/map-jhak.github.io">
-            Website: Website repository
-        </a></li>
+                Website: Website repository
+            </a></li>
     </ul>
     <ul class="assessment2">
         <li><a href="pdf/assessment2/Change2.pdf">
-            PDF: Change report
-        </a></li>
+                PDF: Change report
+            </a></li>
         <li><a href="pdf/assessment2/Impl2.pdf">
-            PDF: Implementation
-        </a></li>
+                PDF: Implementation
+            </a></li>
         <li><a href="./downloads.html">
-            Website: Downloads (Code & Executables)
-        </a></li>
+                Website: Downloads (Code & Executables)
+            </a></li>
         <li><a href="https://github.com/ENG1C4T3/Goose-Patrol">
-            Website: Main repository
-        </a></li>
+                Website: Main repository
+            </a></li>
         <li><a href="pdf/assessment2/Test2.pdf">
-            PDF: Testing
-        </a></li>
+                PDF: Testing
+            </a></li>
         <li><a href="pdf/assessment2/Eval2.pdf">
-            PDF: User Evaluation
-        </a></li>
+                PDF: User Evaluation
+            </a></li>
         <li><a href="pdf/assessment2/CI2.pdf">
-            PDF: Continuous Integration
-        </a></li>
+                PDF: Continuous Integration
+            </a></li>
     </ul>
     <script>
         const stageSwitch = document.getElementById("stage-switch");
@@ -192,7 +199,7 @@
 
         function updateStage() {
             const isassessment2 = stageSwitch.checked;
-            try { localStorage.setItem("stage", isassessment2 ? "assessment2" : "assessment1"); } catch (e) {}
+            try { localStorage.setItem("stage", isassessment2 ? "assessment2" : "assessment1"); } catch (e) { }
             assessment1.forEach(el => el.hidden = isassessment2);
             assessment2.forEach(el => el.hidden = !isassessment2);
             assessment1Label.classList.toggle("active", !isassessment2);
@@ -202,8 +209,9 @@
         stageSwitch.addEventListener("change", updateStage);
         assessment1Label.addEventListener("click", () => { stageSwitch.checked = false; updateStage(); });
         assessment2Label.addEventListener("click", () => { stageSwitch.checked = true; updateStage(); });
-        try { stageSwitch.checked = localStorage.getItem("stage") !== "assessment1"; } catch (e) {}
+        try { stageSwitch.checked = localStorage.getItem("stage") !== "assessment1"; } catch (e) { }
         updateStage();
     </script>
 </body>
+
 </html>
