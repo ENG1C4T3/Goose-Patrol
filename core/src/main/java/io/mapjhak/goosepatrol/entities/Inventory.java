@@ -47,7 +47,7 @@ public class Inventory {
         }
         // Money does not go into inventory slots, gives points
         else if (item.data.type == ItemType.MONEY) {
-            SfxMusic.coin.play();
+            SfxMusic.playSFX(SfxMusic.coin, 0.7f);
             GameSession.addScore(ScoreData.MONEY_GOT.score);
             return true;
         }
@@ -62,7 +62,7 @@ public class Inventory {
 
     /**
      * Returns whether or not play has item without using slot.
-     * 
+     *
      * @param type
      * @return
      */

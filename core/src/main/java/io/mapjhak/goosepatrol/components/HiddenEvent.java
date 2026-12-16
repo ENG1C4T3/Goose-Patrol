@@ -151,7 +151,7 @@ public class HiddenEvent {
         bossGoose.tick(dt);
 
         if (bossGoose.collidesWith(student) && student.onGooseContact()) {
-            SfxMusic.studentHit.play(0.5f);
+            SfxMusic.playSFX(SfxMusic.studentHit, 0.5f);
         }
 
         // check hitbox

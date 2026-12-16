@@ -4,6 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Scanner;
 
 
@@ -23,6 +24,24 @@ public class Leaderboard {
         int[] newScores = scores.clone();
         boolean addedScore = false;
         int i = 0;
+        // If the name is already on the list and the score is higher than before,
+        // replace it with the higher score
+        if (Arrays.asList(names).contains(newName)) {
+            while (i < 5) {
+               if (Objects.equals(names[i], newName)) {
+                   if (newScore > scores[i]){
+                       System.out.println("Updating name: " + newName);
+                       names[i] = newName;
+                       scores[i] = newScore;
+                       selectionSort();
+                       printLeaderboard();
+                   }
+                   return;
+               }
+               i++;
+            }
+        }
+        // Replace the first lower score on the board
         while (!addedScore && i < 5) {
             if (newScore > scores[i]) {
                 newScores[i] = newScore;
@@ -31,6 +50,7 @@ public class Leaderboard {
             }
             i++;
         }
+        // Shift all other scores down if a new score was added
         if (addedScore) {
             while (i < 5) {
                 newScores[i] = scores[i-1];
@@ -47,16 +67,15 @@ public class Leaderboard {
         File leaderboardFile = new File(filename);
 
         try (Scanner fileReader = new Scanner(leaderboardFile)) {
-            int lineNumber = 0;
-            while ((lineNumber < 5) && fileReader.hasNextLine()) {
-                String name = fileReader.next();
-                names[lineNumber] = name;
+            int entryNumber = 0;
+            while ((entryNumber < 5) && fileReader.hasNextLine()) {
+                String name = fileReader.nextLine();
+                names[entryNumber] = name;
 
-                int score = fileReader.nextInt();
-                scores[lineNumber] = score;
+                int score = Integer.parseInt(fileReader.nextLine());
+                scores[entryNumber] = score;
 
-                lineNumber += 1;
-                fileReader.nextLine();
+                entryNumber += 1;
             }
         } catch (FileNotFoundException e) {
             deleteLeaderboardData();
@@ -67,7 +86,7 @@ public class Leaderboard {
     private void saveLeaderboardData() {
         try (FileWriter fileWriter = new FileWriter(leaderboardFile, false)) {
             for (int i = 0; i < 5; i++) {
-                fileWriter.write(names[i] + " " + scores[i] + "\n");
+                fileWriter.write(names[i] + "\n" + scores[i] + "\n");
             }
         } catch (IOException e) {
             System.out.println("An error occurred when writing to leaderboard file");
@@ -75,13 +94,13 @@ public class Leaderboard {
     }
 
     public String newEntry(String newName, int newScore) {
-        if (newName.contains(" ") | newName.isEmpty() | Arrays.asList(names).contains(newName)) {
-            return "Invalid Name!";
+        if (newName.isEmpty()) {
+            return "Name can't be empty!";
         }
         else {
             addEntry(newName, newScore);
             saveLeaderboardData();
-            return "";
+            return "Enter name:";
         }
 
     }
@@ -96,6 +115,23 @@ public class Leaderboard {
             saveLeaderboardData();
         } catch (IOException e) {
             System.out.println("An error occurred when clearing leaderboard file");
+        }
+    }
+
+    // Sorts names and scores by score
+    private void selectionSort() {
+        printLeaderboard();
+        for (int i = 0; i < 5; i++) {
+            int key = scores[i];
+            String keyName = names[i];
+            int j = i-1;
+            while (j >= 0 && scores[j] < key) {
+                scores[j + 1] = scores[j];
+                names[j + 1] = names[j];
+                j--;
+            }
+            scores[j+1] = key;
+            names[j+1] = keyName;
         }
     }
 

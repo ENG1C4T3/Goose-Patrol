@@ -366,7 +366,7 @@ public class Student extends Entity {
 
         sessionStats.recordItemUsedByType(item.data.type);
         GameSession.addScore(ScoreData.ITEM_USED.score);
-        SfxMusic.itemThrow.play(0.3f);
+        SfxMusic.playSFX(SfxMusic.itemThrow,0.3f);
 
         return projectile;
     }
@@ -389,7 +389,7 @@ public class Student extends Entity {
         GameSession.addScore(ScoreData.ITEM_USED.score);
         changeSanity(item.data.sanityGain);
 
-        SfxMusic.studentConsume.play(0.5f);
+        SfxMusic.playSFX(SfxMusic.studentConsume, 0.5f);
 
         return true;
     }
@@ -442,7 +442,7 @@ public class Student extends Entity {
         // play the fluster sound only once, at the moment the student becomes flustered
         boolean flustered = isFlustered();
         if (flustered && !flusteredCheck) {
-            SfxMusic.studentFluster.play(0.5f);
+            SfxMusic.playSFX(SfxMusic.studentFluster, 0.5f);
         }
         flusteredCheck = flustered;
     }
