@@ -8,7 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 
 /**
  * Control the action of UFO takeoff by a sequence of position and motion.
- * 
+ *
  * Actor store the motion of UFO, including move position, rotation and scale.
  * UFOTakeoffAnimation
  */
@@ -22,7 +22,7 @@ public class UFOTakeoffAnimation {
 
     /**
      * Starts the takeoff, which is the sequence of motion of the UFO
-     * 
+     *
      * @param centre         the coordinate of initial centre in the game world.
      * @param transformToUFO change the texture of the central hall into UFO.
      */
@@ -69,7 +69,7 @@ public class UFOTakeoffAnimation {
 
     /**
      * Update the sequence of action while the animation is active
-     * 
+     *
      * @param dt time since previous update
      */
     public void update(float dt) {
@@ -80,7 +80,7 @@ public class UFOTakeoffAnimation {
 
     /**
      * Copies current animation state to the object.
-     * 
+     *
      * @param sprite
      */
     public void applyTo(Sprite sprite) {
@@ -97,7 +97,7 @@ public class UFOTakeoffAnimation {
 
     /**
      * return whether the takeoff has started.
-     * 
+     *
      * @return
      */
     public boolean isStarted() {
@@ -106,7 +106,7 @@ public class UFOTakeoffAnimation {
 
     /**
      * return whether the take of has finished
-     * 
+     *
      * @return
      */
     public boolean isFinished() {

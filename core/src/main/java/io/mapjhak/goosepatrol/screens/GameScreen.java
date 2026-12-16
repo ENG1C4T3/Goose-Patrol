@@ -82,8 +82,8 @@ public class GameScreen extends ScreenAdapter {
         super.show();
         gameManager.startGame();
         SfxMusic.gameMusic.setVolume((SfxMusic.getMasterVolumeFloat()
-            * SfxMusic.getMusicVolumeFloat()
-            * 0.5f));
+                * SfxMusic.getMusicVolumeFloat()
+                * 0.5f));
         SfxMusic.gameMusic.setLooping(true);
 
         timerLabel = new Label("05:00", skin, "title");
@@ -91,7 +91,7 @@ public class GameScreen extends ScreenAdapter {
         stage.addActor(timerLabel);
 
         scoreLabel = new Label("Score: 0", skin, "title");
-        scoreLabel.setPosition(25, stage.getHeight()-50);
+        scoreLabel.setPosition(25, stage.getHeight() - 50);
         stage.addActor(scoreLabel);
 
         itemsLabel = new Label("", skin);
@@ -131,31 +131,30 @@ public class GameScreen extends ScreenAdapter {
 
         Image pauseBackground1 = new Image(skin, "leaderboard-background");
         pauseBackground1.setSize(400, 500);
-        pauseBackground1.setPosition((stage.getWidth()/2) - (pauseBackground1.getWidth()/2),
-            (stage.getHeight()/2) - (pauseBackground1.getHeight()/2));
+        pauseBackground1.setPosition((stage.getWidth() / 2) - (pauseBackground1.getWidth() / 2),
+                (stage.getHeight() / 2) - (pauseBackground1.getHeight() / 2));
         pauseMenu.addActor(pauseBackground1);
 
         Image pauseBackground2 = new Image(skin, "leaderboard-row");
         pauseBackground2.setSize(375, 475);
-        pauseBackground2.setPosition((stage.getWidth()/2) - (pauseBackground2.getWidth()/2),
-            (stage.getHeight()/2) - (pauseBackground2.getHeight()/2));
+        pauseBackground2.setPosition((stage.getWidth() / 2) - (pauseBackground2.getWidth() / 2),
+                (stage.getHeight() / 2) - (pauseBackground2.getHeight() / 2));
         pauseMenu.addActor(pauseBackground2);
 
         Table pauseMenuTable = new Table();
-        pauseMenuTable.setPosition((stage.getWidth()/2), (stage.getHeight()/2) - 50);
+        pauseMenuTable.setPosition((stage.getWidth() / 2), (stage.getHeight() / 2) - 50);
         pauseMenuTable.defaults().minWidth(300).minHeight(75);
 
         Label pauseLabel = new Label("(Paused)", skin, "title");
         pauseLabel.setFontScale(2);
-        pauseLabel.setPosition(stage.getWidth()/2f - 120, stage.getHeight()/1.5f);
+        pauseLabel.setPosition(stage.getWidth() / 2f - 120, stage.getHeight() / 1.5f);
         pauseMenu.addActor(pauseLabel);
-
 
         TextButton controlsButton = new TextButton("Controls", skin, "large");
         controlsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         controlsButton.setPosition(
-            20,
-            stage.getHeight() - 20 - BUTTON_HEIGHT);
+                20,
+                stage.getHeight() - 20 - BUTTON_HEIGHT);
         controlsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -185,8 +184,8 @@ public class GameScreen extends ScreenAdapter {
         TextButton settingsButton = new TextButton("Settings", skin, "large");
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         settingsButton.setPosition(
-            20,
-            stage.getHeight() - 20 - BUTTON_HEIGHT);
+                20,
+                stage.getHeight() - 20 - BUTTON_HEIGHT);
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

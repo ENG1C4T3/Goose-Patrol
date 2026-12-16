@@ -31,13 +31,11 @@ public class Projectile extends Entity {
      * @param student the student that threw the projectile
      */
     Projectile(
-        ItemType type,
-        float moveSpeed,
-        Student student
-    ) {
+            ItemType type,
+            float moveSpeed,
+            Student student) {
         super(
-            ItemData.getFromType(type).texture
-        );
+                ItemData.getFromType(type).texture);
         speed = moveSpeed;
         data = ItemData.getFromType(type);
         lifetime = ItemData.getFromType(type).projectileLifetime;
@@ -52,11 +50,10 @@ public class Projectile extends Entity {
      */
     Projectile(Item item, float moveSpeed, Student student) {
         super(
-            item.getSprite().getTexture(),
-            item.getCentre(),
-            item.getRotation(),
-            item.getCollision().radius
-        );
+                item.getSprite().getTexture(),
+                item.getCentre(),
+                item.getRotation(),
+                item.getCollision().radius);
 
         data = item.data;
         lifetime = item.data.projectileLifetime;

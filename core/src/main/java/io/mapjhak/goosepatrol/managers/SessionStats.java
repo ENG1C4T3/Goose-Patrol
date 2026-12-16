@@ -20,7 +20,7 @@ public class SessionStats {
 
     /**
      * Record the number of Item used by type in the current playthough.
-     * 
+     *
      * Record when player use item.
      */
     public void recordItemUsedByType(ItemType type) {
@@ -29,7 +29,7 @@ public class SessionStats {
 
     /**
      * Record the number of Event triggered by each event in the current playthough.
-     * 
+     *
      * Record when a event triggered by player.
      */
     public void recordEventTriggeredByType(HiddenEvent.EventType type) {
@@ -38,7 +38,7 @@ public class SessionStats {
 
     /**
      * Record the number of Event Completed by each event in the current playthough.
-     * 
+     *
      * Record when player completed an event.
      */
     public void recordEventCompletedByType(HiddenEvent.EventType type) {
@@ -68,7 +68,7 @@ public class SessionStats {
 
     /**
      * Return the number of requied item used in the current palythough.
-     * 
+     *
      * @return
      */
     public int getItemUsedByType(ItemType type) {
@@ -78,7 +78,7 @@ public class SessionStats {
 
     /**
      * Return the number of events triggered in the current palythough.
-     * 
+     *
      * @return
      */
     public int getEventTriggeredByType(HiddenEvent.EventType type) {
@@ -88,7 +88,7 @@ public class SessionStats {
 
     /**
      * Return the number of event completed in the current palythough.
-     * 
+     *
      * @return
      */
     public int getEventCompletedByType(HiddenEvent.EventType type) {
@@ -98,7 +98,7 @@ public class SessionStats {
 
     /**
      * Return the number of money collected in the current palythough.
-     * 
+     *
      * @return
      */
     public int getMoneyCollected() {
@@ -121,7 +121,7 @@ public class SessionStats {
 
     /**
      * Return the number of the items used in the current playthough.
-     * 
+     *
      * @return
      */
     public int getItemUsed() {

@@ -14,6 +14,7 @@ public class GdxHooks {
      */
     @BeforeAll
     public static void startGdx() {
-        new HeadlessApplication(new ApplicationAdapter() {}, new HeadlessApplicationConfiguration());
+        new HeadlessApplication(new ApplicationAdapter() {
+        }, new HeadlessApplicationConfiguration());
     }
 }

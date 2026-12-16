@@ -14,17 +14,17 @@ import io.mapjhak.goosepatrol.Main;
 import io.mapjhak.goosepatrol.managers.GameManager;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 
-
 /**
  * Screen to handle changing settings, can be accessed from multiple places and
  * handles returning to the correct one
  */
-public class SettingsScreen extends ScreenAdapter{
+public class SettingsScreen extends ScreenAdapter {
 
     /** The Screen to return to when exiting the menu */
     Screen next;
 
-    // todo i feel like passing the screen classes directly would be better but this works
+    // todo i feel like passing the screen classes directly would be better but this
+    // works
 
     /**
      * Constructs a new {@link SettingsScreen} when accessed from the main menu
@@ -32,7 +32,7 @@ public class SettingsScreen extends ScreenAdapter{
      *
      * @param game  The main game instance, used for screen transitions.
      */
-    public SettingsScreen (final Main game) {
+    public SettingsScreen(final Main game) {
         super(game);
         next = new TitleScreen(game);
     }
@@ -43,7 +43,7 @@ public class SettingsScreen extends ScreenAdapter{
      * @param game          The main game instance, used for screen transitions.
      * @param gameManager   The active {@link GameManager} with the current sessions state.
      */
-    public SettingsScreen (final Main game, GameManager gameManager) {
+    public SettingsScreen(final Main game, GameManager gameManager) {
         super(game);
         next = new GameScreen(game, gameManager);
     }
@@ -60,15 +60,13 @@ public class SettingsScreen extends ScreenAdapter{
         TextButton backButton = new TextButton("Back", skin);
         backButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         backButton.setPosition(
-            100,
-            (stage.getHeight() - 100)
-        );
+                100,
+                (stage.getHeight() - 100));
 
         // VOLUME
         Table volumeSettingsTable = new Table();
-        volumeSettingsTable.setPosition(stage.getWidth()/1.5f, stage.getHeight()/1.5f);
+        volumeSettingsTable.setPosition(stage.getWidth() / 1.5f, stage.getHeight() / 1.5f);
         volumeSettingsTable.defaults().minWidth(200).minHeight(50);
-
 
         // Master Volume
         HorizontalGroup masterVolumeGroup = new HorizontalGroup();
@@ -102,7 +100,6 @@ public class SettingsScreen extends ScreenAdapter{
         volumeSettingsTable.add(masterVolumeGroup);
         volumeSettingsTable.row();
 
-
         // Music Volume
         HorizontalGroup musicVolumeGroup = new HorizontalGroup();
 
@@ -134,7 +131,6 @@ public class SettingsScreen extends ScreenAdapter{
         musicVolumeGroup.addActor(musicVolumeUpButton);
         volumeSettingsTable.add(musicVolumeGroup);
         volumeSettingsTable.row();
-
 
         // SFX Volume
         HorizontalGroup SFXVolumeGroup = new HorizontalGroup();
@@ -169,7 +165,6 @@ public class SettingsScreen extends ScreenAdapter{
 
         stage.addActor(volumeSettingsTable);
 
-
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -179,7 +174,7 @@ public class SettingsScreen extends ScreenAdapter{
         stage.addActor(backButton);
 
         TextButton clearLeaderboardButton = new TextButton("Clear Leaderboard", skin);
-        clearLeaderboardButton.setSize(BUTTON_WIDTH*2, BUTTON_HEIGHT);
+        clearLeaderboardButton.setSize(BUTTON_WIDTH * 2, BUTTON_HEIGHT);
         clearLeaderboardButton.setPosition(stage.getWidth() / 2f, 50);
         clearLeaderboardButton.addListener(new ClickListener() {
             @Override

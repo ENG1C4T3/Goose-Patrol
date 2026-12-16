@@ -14,7 +14,7 @@ import io.mapjhak.goosepatrol.Main;
  * THe Title screen displayed when the application first launches, or when returning from a game.
  * Shows Game logo and navigation menu
  */
-public class TitleScreen extends ScreenAdapter{
+public class TitleScreen extends ScreenAdapter {
 
     /** Texture loaded for the logo */
     private Texture logoTexture;
@@ -46,17 +46,15 @@ public class TitleScreen extends ScreenAdapter{
         float logoHeight = logoWidth * logoTexture.getHeight() / logoTexture.getWidth();
         logo.setSize(logoWidth, logoHeight);
         logo.setPosition(
-            (stage.getWidth() - logoWidth) / 2f,
-            stage.getHeight() - logoHeight - 20);
+                (stage.getWidth() - logoWidth) / 2f,
+                stage.getHeight() - logoHeight - 20);
         stage.addActor(logo);
-
 
         TextButton playButton = new TextButton("Play", skin);
         playButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         playButton.setPosition(
-            (stage.getWidth() - BUTTON_WIDTH)/ 2f,
-            (stage.getHeight() - BUTTON_HEIGHT)/ 2f + BUTTON_HEIGHT + 20
-        );
+                (stage.getWidth() - BUTTON_WIDTH) / 2f,
+                (stage.getHeight() - BUTTON_HEIGHT) / 2f + BUTTON_HEIGHT + 20);
         playButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -65,16 +63,14 @@ public class TitleScreen extends ScreenAdapter{
         });
         stage.addActor(playButton);
 
-
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         settingsButton.setPosition(
-            (stage.getWidth() - BUTTON_WIDTH) / 2f,
-            (stage.getHeight() - BUTTON_HEIGHT) / 2f
-        );
+                (stage.getWidth() - BUTTON_WIDTH) / 2f,
+                (stage.getHeight() - BUTTON_HEIGHT) / 2f);
         settingsButton.addListener(new ClickListener() {
             @Override
-            public  void clicked(InputEvent event, float x, float y) {
+            public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new SettingsScreen(game));
             }
         });
@@ -82,7 +78,8 @@ public class TitleScreen extends ScreenAdapter{
 
         TextButton quitButton = new TextButton("Quit", skin);
         quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        quitButton.setPosition((stage.getWidth() - BUTTON_WIDTH) / 2f, (stage.getHeight() - BUTTON_HEIGHT) / 2f - BUTTON_HEIGHT -20);
+        quitButton.setPosition((stage.getWidth() - BUTTON_WIDTH) / 2f,
+                (stage.getHeight() - BUTTON_HEIGHT) / 2f - BUTTON_HEIGHT - 20);
         quitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -111,7 +108,5 @@ public class TitleScreen extends ScreenAdapter{
         super.dispose();
         logoTexture.dispose();
     }
-
-
 
 }

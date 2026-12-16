@@ -24,7 +24,6 @@ public class SfxMusic {
 
     public static final Music gameMusic = Gdx.audio.newMusic(Gdx.files.internal("music/gleese.wav"));
 
-
     public static void setMasterVolume(int volume) {
         MASTER_VOLUME = volume;
     }

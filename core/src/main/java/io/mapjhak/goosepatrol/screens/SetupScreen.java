@@ -17,7 +17,7 @@ import io.mapjhak.goosepatrol.managers.DebugManager;
  * The Setup screen for the game where the user selects difficulty and day/night mode
  * Also shows the tutorial infographic
  */
-public class SetupScreen extends ScreenAdapter{
+public class SetupScreen extends ScreenAdapter {
 
     /** Group containing difficulty selection buttons */
     Group difficultyMenu;
@@ -51,9 +51,8 @@ public class SetupScreen extends ScreenAdapter{
         TextButton playButton = new TextButton("Play", skin);
         playButton.setSize(BUTTON_WIDTH * 1.5f, BUTTON_HEIGHT * 1.5f);
         playButton.setPosition(
-            (stage.getWidth() - BUTTON_WIDTH * 1.5f) / 2f,
-            (stage.getHeight() - BUTTON_HEIGHT * 1.5f)/ 2f - 300
-        );
+                (stage.getWidth() - BUTTON_WIDTH * 1.5f) / 2f,
+                (stage.getHeight() - BUTTON_HEIGHT * 1.5f) / 2f - 300);
         playButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -63,27 +62,27 @@ public class SetupScreen extends ScreenAdapter{
         stage.addActor(playButton);
 
         final TextButton lightDarkButton = new TextButton("Day", skin);
-        lightDarkButton.setSize(BUTTON_WIDTH,BUTTON_HEIGHT);
+        lightDarkButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         lightDarkButton.setPosition(
 
-            (stage.getWidth() - BUTTON_WIDTH) / 2f,
-            (stage.getHeight() - BUTTON_HEIGHT) / 2f - 100 - BUTTON_HEIGHT - 20
+                (stage.getWidth() - BUTTON_WIDTH) / 2f,
+                (stage.getHeight() - BUTTON_HEIGHT) / 2f - 100 - BUTTON_HEIGHT - 20
 
         );
 
         if (MapSettings.nightMode) {
 
-            lightDarkButton.setText("Night") ;
+            lightDarkButton.setText("Night");
         }
 
         lightDarkButton.addListener(new ClickListener() {
             @Override
-            public void clicked(InputEvent event,float x , float y) {
+            public void clicked(InputEvent event, float x, float y) {
                 if (MapSettings.nightMode) {
-                    MapSettings.nightMode=false;
+                    MapSettings.nightMode = false;
                     lightDarkButton.setText("Day");
 
-                }else{
+                } else {
                     MapSettings.nightMode = true;
                     lightDarkButton.setText("Night");
                 }
@@ -97,7 +96,8 @@ public class SetupScreen extends ScreenAdapter{
         beginnerButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (DebugManager.debugMode) System.out.println("Set difficulty to Beginner");
+                if (DebugManager.debugMode)
+                    System.out.println("Set difficulty to Beginner");
             }
         });
         difficultyMenu.addActor(beginnerButton);
@@ -108,26 +108,27 @@ public class SetupScreen extends ScreenAdapter{
         normalButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (DebugManager.debugMode) System.out.println("Set difficulty to Normal");
+                if (DebugManager.debugMode)
+                    System.out.println("Set difficulty to Normal");
             }
         });
         difficultyMenu.addActor(normalButton);
 
         TextButton ExpertButton = new TextButton("Expert \n (N/A)", skin);
         ExpertButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        ExpertButton.setPosition(2*BUTTON_WIDTH+40, 0);
+        ExpertButton.setPosition(2 * BUTTON_WIDTH + 40, 0);
         ExpertButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (DebugManager.debugMode) System.out.println("Set difficulty to Expert");
+                if (DebugManager.debugMode)
+                    System.out.println("Set difficulty to Expert");
             }
         });
         difficultyMenu.addActor(ExpertButton);
 
         difficultyMenu.setPosition(
-            stage.getWidth()/2f-1.5f*BUTTON_WIDTH-20,
-            stage.getHeight()/2f - 60.0f
-        );
+                stage.getWidth() / 2f - 1.5f * BUTTON_WIDTH - 20,
+                stage.getHeight() / 2f - 60.0f);
         stage.addActor(difficultyMenu);
 
         tutorialImage = new Image(tutorialTexture);
@@ -145,7 +146,6 @@ public class SetupScreen extends ScreenAdapter{
         Gdx.gl.glClearColor(0.2f, 0.2f, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         super.render(delta);
-
 
     }
 

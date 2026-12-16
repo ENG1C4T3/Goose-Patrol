@@ -55,7 +55,7 @@ public class WaveManager {
 
     /**
      * Updates the wave managemer's state
-     * 
+     *
      * @param dt time since last frame
      */
     public void update(float dt) {

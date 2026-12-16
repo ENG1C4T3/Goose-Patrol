@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.Scanner;
 
-
 public class Leaderboard {
     private String[] names = {"--", "--", "--", "--", "--"};
     private int[] scores = {0, 0, 0, 0, 0};
@@ -28,17 +27,17 @@ public class Leaderboard {
         // replace it with the higher score
         if (Arrays.asList(names).contains(newName)) {
             while (i < 5) {
-               if (Objects.equals(names[i], newName)) {
-                   if (newScore > scores[i]){
-                       System.out.println("Updating name: " + newName);
-                       names[i] = newName;
-                       scores[i] = newScore;
-                       selectionSort();
-                       printLeaderboard();
-                   }
-                   return;
-               }
-               i++;
+                if (Objects.equals(names[i], newName)) {
+                    if (newScore > scores[i]) {
+                        System.out.println("Updating name: " + newName);
+                        names[i] = newName;
+                        scores[i] = newScore;
+                        selectionSort();
+                        printLeaderboard();
+                    }
+                    return;
+                }
+                i++;
             }
         }
         // Replace the first lower score on the board
@@ -53,8 +52,8 @@ public class Leaderboard {
         // Shift all other scores down if a new score was added
         if (addedScore) {
             while (i < 5) {
-                newScores[i] = scores[i-1];
-                newNames[i] = names[i-1];
+                newScores[i] = scores[i - 1];
+                newNames[i] = names[i - 1];
                 i++;
             }
         }
@@ -96,8 +95,7 @@ public class Leaderboard {
     public String newEntry(String newName, int newScore) {
         if (newName.isEmpty()) {
             return "Name can't be empty!";
-        }
-        else {
+        } else {
             addEntry(newName, newScore);
             saveLeaderboardData();
             return "Enter name:";
@@ -124,14 +122,14 @@ public class Leaderboard {
         for (int i = 0; i < 5; i++) {
             int key = scores[i];
             String keyName = names[i];
-            int j = i-1;
+            int j = i - 1;
             while (j >= 0 && scores[j] < key) {
                 scores[j + 1] = scores[j];
                 names[j + 1] = names[j];
                 j--;
             }
-            scores[j+1] = key;
-            names[j+1] = keyName;
+            scores[j + 1] = key;
+            names[j + 1] = keyName;
         }
     }
 
@@ -139,15 +137,23 @@ public class Leaderboard {
     public void printLeaderboard() {
         System.out.println("LEADERBOARD:");
         for (int i = 0; i < 5; i++) {
-            System.out.println((i+1) + ": " + names[i] + " " + scores[i]);
+            System.out.println((i + 1) + ": " + names[i] + " " + scores[i]);
         }
     }
 
     // Getters and setters
 
-    public int[] getScores() {return scores;}
-    public void setScores(int[] newScores) {scores = newScores;}
+    public int[] getScores() {
+        return scores;
+    }
+    public void setScores(int[] newScores) {
+        scores = newScores;
+    }
 
-    public String[] getNames() {return names;}
-    public void setNames(String[] newNames) {names = newNames;}
+    public String[] getNames() {
+        return names;
+    }
+    public void setNames(String[] newNames) {
+        names = newNames;
+    }
 }

@@ -35,8 +35,8 @@ public class GooseManager {
      * What points the geese could spawn in
      */
     private static final float[][] LAKE_SPAWN_POINTS = {
-            { 136.0f, 88.0f }, { 168.0f, 56.0f }, { 216.0f, 40.0f },
-            { 728.0f, 104.0f }, { 776.0f, 136.0f }, { 1000.0f, 88.0f }
+            {136.0f, 88.0f}, {168.0f, 56.0f}, {216.0f, 40.0f},
+            {728.0f, 104.0f}, {776.0f, 136.0f}, {1000.0f, 88.0f}
     };
 
     private final GooseBehaviour gooseBehaviour = new GooseBehaviour();
@@ -246,7 +246,7 @@ public class GooseManager {
                     MathUtils.clamp(
                             5.0f / Math.max(gooseDist, 0.1f),
                             0.0f, 1.0f)
-                        * SfxMusic.getSfxVolumeFloat() * SfxMusic.getMasterVolumeFloat());
+                            * SfxMusic.getSfxVolumeFloat() * SfxMusic.getMasterVolumeFloat());
         }
     }
 
@@ -326,16 +326,16 @@ public class GooseManager {
         float top = bounds.y + bounds.height;
 
         switch (MathUtils.random(3)) {
-            case 0:
+            case 0 :
                 out.set(MathUtils.random(left, right), bottom);
                 break;
-            case 1:
+            case 1 :
                 out.set(MathUtils.random(left, right), top);
                 break;
-            case 2:
+            case 2 :
                 out.set(left, MathUtils.random(bottom, top));
                 break;
-            default:
+            default :
                 out.set(right, MathUtils.random(bottom, top));
                 break;
         }

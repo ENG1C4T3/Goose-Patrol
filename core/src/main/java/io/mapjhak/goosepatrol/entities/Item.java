@@ -31,12 +31,11 @@ public class Item extends Entity {
      */
     public Item(ItemType type) {
         super(
-            // makeTexture(),
-            ItemData.getFromType(type).texture,
-            new Vector2(0.0f, 0.0f),
-            0.0f,
-            ItemData.getFromType(type).textureSize
-        );
+                // makeTexture(),
+                ItemData.getFromType(type).texture,
+                new Vector2(0.0f, 0.0f),
+                0.0f,
+                ItemData.getFromType(type).textureSize);
 
         data = ItemData.getFromType(type);
         lifetime = ItemData.getFromType(type).itemLifetime;
@@ -48,11 +47,10 @@ public class Item extends Entity {
      */
     public Item(Projectile projectile) {
         super(
-            projectile.getSprite().getTexture(),
-            projectile.getCentre(),
-            projectile.getRotation(),
-            projectile.getCollision().radius
-        );
+                projectile.getSprite().getTexture(),
+                projectile.getCentre(),
+                projectile.getRotation(),
+                projectile.getCollision().radius);
 
         active = true;
         data = projectile.data;
@@ -75,7 +73,8 @@ public class Item extends Entity {
      */
     @Override
     public void tick(float dt) {
-        if (active) lifetime -= dt;
+        if (active)
+            lifetime -= dt;
 
     }
 
