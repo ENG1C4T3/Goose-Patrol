@@ -25,7 +25,6 @@ public class EndScreen extends ScreenAdapter {
     GameManager gameManager;
     static Leaderboard leaderboard;
 
-
     /**
      * Constructs the End Screen
      *
@@ -51,11 +50,11 @@ public class EndScreen extends ScreenAdapter {
             System.out.println("Items used: " + gameManager.getItemsUsed());
             System.out.println("Bread used: " + gameManager.getItemsUsed(ItemType.SLICE_OF_BREAD));
             System.out.println("Rubber chickens used: " + gameManager.getItemsUsed(ItemType.RUBBER_CHICKEN));
-            System.out.println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount());
+            System.out
+                    .println("Events found: " + gameManager.getEventsTriggered() + " / " + gameManager.getEventCount());
             System.out.println("Event score: " + gameManager.getEventScore());
             leaderboard.printLeaderboard();
         }
-
 
         Label.LabelStyle titleStyle = new Label.LabelStyle(skin.getFont("LilitaOne32px"), Color.WHITE);
         Label titleLabel = new Label(gameManager.getEndMessage(), titleStyle);
@@ -74,7 +73,7 @@ public class EndScreen extends ScreenAdapter {
 
         float tableX = (stage.getWidth() - leaderboardTable.getMaxWidth()) / 2f;
         leaderboardTable.defaults().height(50);
-        leaderboardTable.setPosition((tableX - (leaderboardTable.getMaxWidth() / 2f)) ,500);
+        leaderboardTable.setPosition((tableX - (leaderboardTable.getMaxWidth() / 2f)), 500);
 
         // Leaderboard Backing
         Image backgroundImage = new Image(skin, "leaderboard-background");
@@ -85,7 +84,7 @@ public class EndScreen extends ScreenAdapter {
 
         for (int i = 0; i < 6; i++) {
             Image rowImage = new Image(skin, "leaderboard-row");
-            rowImage.setPosition(tableX - 325, (355 + i*50));
+            rowImage.setPosition(tableX - 325, (355 + i * 50));
             rowImage.setSize(650, 45);
             stage.addActor(rowImage);
         }
@@ -102,29 +101,27 @@ public class EndScreen extends ScreenAdapter {
         for (int i = 0; i < 5; i++) {
 
             if (i == 0) {
-                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "gold"));
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i + 1), skin, "gold"));
             } else if (i == 1) {
-                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "silver"));
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i + 1), skin, "silver"));
             } else if (i == 2) {
-                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "bronze"));
-            } else{
-                leaderboardTable.add(new ImageTextButton(Integer.toString(i+1), skin, "default"));
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i + 1), skin, "bronze"));
+            } else {
+                leaderboardTable.add(new ImageTextButton(Integer.toString(i + 1), skin, "default"));
             }
             leaderboardTable.add(new Label(leaderboardNames[i], titleStyle));
             leaderboardTable.add(new Label(Integer.toString(leaderboardScores[i]), titleStyle)).center();
             leaderboardTable.row();
         }
 
-        //leaderboardTable.setDebug(true);
+        // leaderboardTable.setDebug(true);
         stage.addActor(leaderboardTable);
-
 
         // Score and posting to leaderboard
 
         Label scoreLabel = new Label("Total score: " + GameSession.getTotalScore(), titleStyle);
         scoreLabel.setPosition((stage.getWidth() - scoreLabel.getWidth()) / 2f, 150);
         stage.addActor(scoreLabel);
-
 
         TextField nameTextField = new TextField("", skin);
         nameTextField.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -137,7 +134,7 @@ public class EndScreen extends ScreenAdapter {
 
         TextButton postToLeaderboardButton = new TextButton("Submit Score", skin);
         postToLeaderboardButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        postToLeaderboardButton.setPosition(stage.getWidth() / 2f  + 10, 50);
+        postToLeaderboardButton.setPosition(stage.getWidth() / 2f + 10, 50);
         postToLeaderboardButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -148,7 +145,6 @@ public class EndScreen extends ScreenAdapter {
             }
         });
         stage.addActor(postToLeaderboardButton);
-
 
         TextButton playAgainButton = new TextButton("Play Again", skin);
         playAgainButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);

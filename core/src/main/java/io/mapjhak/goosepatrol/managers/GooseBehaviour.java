@@ -37,7 +37,7 @@ public class GooseBehaviour {
 
     /**
      * Makes a goose react to the ground items
-     * 
+     *
      * @param goose       to react
      * @param groundItems for the goose to reach to
      * @param dt          time since last frame
@@ -65,7 +65,7 @@ public class GooseBehaviour {
     /**
      * Find either an attracting item within range or a scaring item within
      * range
-     * 
+     *
      * @param goose the goose to find an item for
      * @param items the list of items on the ground
      * @param scary whether the item is scary or not
@@ -98,7 +98,7 @@ public class GooseBehaviour {
 
     /**
      * Tries for a given goose to eat the food
-     * 
+     *
      * @param goose
      * @param groundItems the list of items on the floor
      * @param dt          time since last frame

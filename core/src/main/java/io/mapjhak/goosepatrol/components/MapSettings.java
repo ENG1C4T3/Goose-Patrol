@@ -13,8 +13,7 @@ public class MapSettings {
     public static String getMapFile() {
         if (nightMode) {
             return "campusWestNight.tmx";
-        }
-        else {
+        } else {
             return "campusWest.tmx";
         }
     }

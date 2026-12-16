@@ -169,15 +169,15 @@ public class GameSession {
      */
     public String getEndMessage(float sanity) {
         switch (endReason) {
-            case SANITY_RUNOUT:
+            case SANITY_RUNOUT :
                 return "Your sanity ran out!";
-            case TIME_SURVIVED:
+            case TIME_SURVIVED :
                 return "You survived!";
-            case WAVES_RUNOUT:
+            case WAVES_RUNOUT :
                 return "All waves cleared!";
-            case UFO_ESCAPE:
+            case UFO_ESCAPE :
                 return "You escaped aboard Central Hall!";
-            default:
+            default :
                 return "";
         }
     }

@@ -10,4 +10,5 @@ import org.junit.platform.suite.api.Suite;
 @Suite
 @IncludeEngines("cucumber")
 @SelectPackages("io/mapjhak/goosepatrol")
-public class RunCucumberTest { }
+public class RunCucumberTest {
+}

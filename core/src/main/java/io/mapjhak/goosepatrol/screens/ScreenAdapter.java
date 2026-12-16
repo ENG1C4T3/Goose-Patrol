@@ -55,7 +55,8 @@ public class ScreenAdapter implements Screen {
         stage = new Stage(new FitViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
         skin = new Skin(Gdx.files.internal("goose-skin/UI/UI.json"));
-        // smooths the font when the window is stretched bigger, otherwise the edges go jagged
+        // smooths the font when the window is stretched bigger, otherwise the edges go
+        // jagged
         skin.getFont("LilitaOne20px").getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
     }
 
@@ -67,7 +68,8 @@ public class ScreenAdapter implements Screen {
     @Override
     public void render(float delta) {
         // Draw your screen here. "delta" is the time since last render in seconds.
-        // with a big lag spike, a delta time of say 1s would break animations, set the max delta to 1/30s
+        // with a big lag spike, a delta time of say 1s would break animations, set the
+        // max delta to 1/30s
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
 
         stage.draw();
@@ -82,12 +84,16 @@ public class ScreenAdapter implements Screen {
      */
     @Override
     public void resize(int width, int height) {
-        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
-        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if(width <= 0 || height <= 0) return;
+        // If the window is minimized on a desktop (LWJGL3) platform, width and height
+        // are 0, which causes problems.
+        // In that case, we don't resize anything, and wait for the window to be a
+        // normal size before updating.
+        if (width <= 0 || height <= 0)
+            return;
 
         // Resize your screen here. The parameters represent the new window size.
-        // without this the stage keeps the old window size, so clicks get mapped to the wrong place and buttons stop working
+        // without this the stage keeps the old window size, so clicks get mapped to the
+        // wrong place and buttons stop working
         stage.getViewport().update(width, height, true);
     }
 

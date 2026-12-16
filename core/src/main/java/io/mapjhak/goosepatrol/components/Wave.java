@@ -1,6 +1,5 @@
 package io.mapjhak.goosepatrol.components;
 
-
 /**
  * Wave stores information about each wave.
  */

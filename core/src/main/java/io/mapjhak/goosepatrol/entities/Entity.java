@@ -13,7 +13,7 @@ import com.badlogic.gdx.math.MathUtils;
  * {@link com.badlogic.gdx.graphics.g2d.Sprite}, a
  * collision geometry {@link com.badlogic.gdx.math.Circle}, and its centre,
  * and rotation.
- * 
+ *
  * It is a generic class for any object with a texture and collision detection.
  */
 
@@ -33,13 +33,12 @@ public class Entity {
      * @param radius of the collision geometry circle of this entity
      */
     public Entity(
-        Texture texture,
-        Vector2 centre,
-        float rotation,
-        float radius
-    ) {
+            Texture texture,
+            Vector2 centre,
+            float rotation,
+            float radius) {
         sprite = new Sprite(texture);
-        
+
         // Note for future editors. If you need to edit a sprite,
         // It may make more sense for you to set its centre
         // The Sprite.setPosition method bases itself off of the lower right corner.
@@ -59,14 +58,14 @@ public class Entity {
      * @param radius of the collision geometry circle of this entity
      */
     public Entity(
-        TextureRegion textureRegion,
-        Vector2 centre,
-        float rotation,
-        float radius
-    ) {
+            TextureRegion textureRegion,
+            Vector2 centre,
+            float rotation,
+            float radius) {
         sprite = new Sprite(textureRegion);
-        
-        // setCenter is used because Sprite.setPosition works from the bottom left corner
+
+        // setCenter is used because Sprite.setPosition works from the bottom left
+        // corner
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, radius);
 
@@ -81,9 +80,8 @@ public class Entity {
      * @param centre of this entity
      */
     public Entity(
-        Texture texture,
-        Vector2 centre
-    ) {
+            Texture texture,
+            Vector2 centre) {
         sprite = new Sprite(texture);
         sprite.setCenter(centre.x, centre.y);
         collision = new Circle(centre, 1.0f);
@@ -93,8 +91,7 @@ public class Entity {
 
         // hitbox radius is half of the smaller side of the sprite
         collision.setRadius(
-            Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f
-        );
+                Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f);
     }
 
     /**
@@ -103,8 +100,7 @@ public class Entity {
      * @param texture for the sprite of this entity
      */
     public Entity(
-        Texture texture
-    ) {
+            Texture texture) {
         sprite = new Sprite(texture);
         centre = new Vector2(0.0f, 0.0f);
 
@@ -114,16 +110,23 @@ public class Entity {
         rotation = 0.0f;
 
         collision.setRadius(
-            Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f
-        );
+                Math.min(this.sprite.getHeight(), this.sprite.getWidth()) * 0.5f);
     }
 
     // Getters
 
-    public Sprite getSprite()    { return sprite; }
-    public Circle getCollision() { return collision; }
-    public Vector2 getCentre()   { return centre; }
-    public float getRotation()   { return rotation; }
+    public Sprite getSprite() {
+        return sprite;
+    }
+    public Circle getCollision() {
+        return collision;
+    }
+    public Vector2 getCentre() {
+        return centre;
+    }
+    public float getRotation() {
+        return rotation;
+    }
 
     // Setters
 
@@ -138,7 +141,7 @@ public class Entity {
         // rotation is kept in radians but sprite wants degrees
         sprite.setRotation(newRotation * MathUtils.radiansToDegrees);
     }
-    
+
     public void setTexture(Texture newTexture) {
         sprite.setTexture(newTexture);
     }
@@ -150,10 +153,8 @@ public class Entity {
      * @return true if this entity collides with otherEntity
      */
     public boolean collidesWith(Entity otherEntity) {
-        return
-        collision.overlaps(
-            otherEntity.collision
-        );
+        return collision.overlaps(
+                otherEntity.collision);
     }
 
     /**
@@ -171,9 +172,8 @@ public class Entity {
     public void moveFacing(float distance) {
         // rotation is in radians, cos and sin turn it into x and y step
         setCentre(centre.add(
-            distance * MathUtils.cos(this.rotation),
-            distance * MathUtils.sin(this.rotation)
-        ));
+                distance * MathUtils.cos(this.rotation),
+                distance * MathUtils.sin(this.rotation)));
     }
 
     /**
@@ -181,11 +181,10 @@ public class Entity {
      * @param dv move vector
      */
     public void moveCentre(Vector2 dv) {
-        // centre.add() changes centre itself, 
+        // centre.add() changes centre itself,
         // setCentre then moves the sprite and hitbox with it
         setCentre(
-            centre.add(dv)
-        );
+                centre.add(dv));
     }
 
     /**
@@ -193,5 +192,6 @@ public class Entity {
      * but each class @Override's tick() do their actions.
      * @param dt time since last frame in seconds
      */
-    public void tick(float dt) {};
+    public void tick(float dt) {
+    };
 }

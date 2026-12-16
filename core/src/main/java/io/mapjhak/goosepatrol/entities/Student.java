@@ -366,7 +366,7 @@ public class Student extends Entity {
 
         sessionStats.recordItemUsedByType(item.data.type);
         GameSession.addScore(ScoreData.ITEM_USED.score);
-        SfxMusic.playSFX(SfxMusic.itemThrow,0.3f);
+        SfxMusic.playSFX(SfxMusic.itemThrow, 0.3f);
 
         return projectile;
     }

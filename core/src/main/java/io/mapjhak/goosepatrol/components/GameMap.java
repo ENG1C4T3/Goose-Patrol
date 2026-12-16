@@ -1,7 +1,6 @@
 
 package io.mapjhak.goosepatrol.components;
 
-
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
@@ -43,7 +42,6 @@ public class GameMap {
      */
     private Array<Rectangle> obstacles = new Array<>();
     private Array<Rectangle> playerObstacles = new Array<>();
-
 
     /**
      * GameMap constructor that creates a tilemap and collision
@@ -110,7 +108,6 @@ public class GameMap {
         }
     }
 
-
     /**
      * Renders the tile map.
      * @param camera the camera to be used for rendering
@@ -157,7 +154,7 @@ public class GameMap {
      * @param hitbox the collision shape to check against
      * @return true if hitbox was within bounds
      */
-    public boolean isWithinBounds(Circle hitbox){
+    public boolean isWithinBounds(Circle hitbox) {
         return bounds.contains(hitbox);
     }
 
@@ -167,7 +164,9 @@ public class GameMap {
      * {@link com.badlogic.gdx.math.Rectangle}
      */
     // Returns true if the hitbox is inside the map and not touching any wall
-    public boolean collidesWith(Circle hitbox) { return (collidesWithWater(hitbox) && collidesWithBuilding(hitbox));}
+    public boolean collidesWith(Circle hitbox) {
+        return (collidesWithWater(hitbox) && collidesWithBuilding(hitbox));
+    }
 
     // Returns true if the hitbox is inside the map and not touching a solid object
     public boolean collidesWithBuilding(Circle hitbox) {
@@ -205,11 +204,10 @@ public class GameMap {
         return true;
     }
 
-
     /**
      * @return TiledMap
      */
-    public TiledMap getTiledMap(){
+    public TiledMap getTiledMap() {
         return tiledMap;
     }
 
@@ -224,6 +222,5 @@ public class GameMap {
             tiledMap.dispose();
         }
     }
-
 
 }

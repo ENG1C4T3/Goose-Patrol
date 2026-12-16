@@ -45,7 +45,7 @@ public class HiddenEventManager {
 
     /**
      * Adds event to manager
-     * 
+     *
      * @param event to add
      */
     public void addEvent(HiddenEvent event) {
@@ -59,7 +59,7 @@ public class HiddenEventManager {
     /**
      * Checks if the player can trigger an event, if so updates count. Checks for
      * ongoing events too
-     * 
+     *
      * @param dt          time since last frame
      * @param student
      * @param projectiles
@@ -98,7 +98,7 @@ public class HiddenEventManager {
 
     /**
      * Draws the glow around secret events for each one
-     * 
+     *
      * @param shape the renderer to draw the events
      */
     public void drawGlows(ShapeRenderer shape) {
@@ -109,7 +109,7 @@ public class HiddenEventManager {
 
     /**
      * Displays a message on the screen for the duration of MESSAGE_DURATION.
-     * 
+     *
      * @param text the string to show
      */
     private void showMessage(String text) {
@@ -119,7 +119,7 @@ public class HiddenEventManager {
 
     /**
      * Draws anything from events that need to be drawn, such as the Boss Goose.
-     * 
+     *
      * @param batch to draw into
      */
     public void draw(SpriteBatch batch) {

@@ -78,7 +78,7 @@ public class Goose extends Entity {
 
     /**
      * Creates this goose
-     * 
+     *
      * @param textureRegion to use for this goose, for animated textures
      * @param spawnPoint    where the goose exists
      * @param target        sets its target as the student
@@ -92,7 +92,7 @@ public class Goose extends Entity {
 
     /**
      * Distracts this goose to a piece of food if it's not full
-     * 
+     *
      * @param food to distract it
      */
     public void distractTo(Vector2 food) {
@@ -147,7 +147,7 @@ public class Goose extends Entity {
 
     /**
      * Called every frame to eat some food
-     * 
+     *
      * @param dt time since last frame
      * @return result of feed()
      */
@@ -161,7 +161,7 @@ public class Goose extends Entity {
 
     /**
      * Feeds food to the goose and updates its state accordingly
-     * 
+     *
      * @return true if the goose consumed the food
      */
     public boolean feed() {
@@ -186,7 +186,7 @@ public class Goose extends Entity {
 
     /**
      * Scares this goose away from a certain point
-     * 
+     *
      * @param point to scare this goose away from
      */
     public void scareFrom(Vector2 point) {
@@ -229,7 +229,7 @@ public class Goose extends Entity {
     /**
      * (non-Javadoc)
      * A goose tick
-     * 
+     *
      * @see io.mapjhak.goosepatrol.entities.Entity#tick(float)
      */
     @Override
@@ -250,11 +250,11 @@ public class Goose extends Entity {
         }
 
         switch (state) {
-            case CHASING:
+            case CHASING :
                 moveTowards(target.getCentre(), CHASE_SPEED, dt);
                 break;
 
-            case DISTRACTED:
+            case DISTRACTED :
                 // it touches the food (and eats it) before reaching the middle,
                 // so getting to the middle while still distracted means the food is gone
                 if (moveTowards(foodPosition, CHASE_SPEED, dt)) {
@@ -262,7 +262,7 @@ public class Goose extends Entity {
                 }
                 break;
 
-            case FLEEING:
+            case FLEEING :
                 moveAwayFrom(scarePosition, FLEE_SPEED, dt);
                 stateTimer -= dt;
                 if (stateTimer <= 0.0f) {
@@ -270,7 +270,7 @@ public class Goose extends Entity {
                 }
                 break;
 
-            case LEAVING:
+            case LEAVING :
                 moveAwayFrom(target.getCentre(), LEAVE_SPEED, dt);
                 stateTimer -= dt;
                 break;
@@ -280,26 +280,28 @@ public class Goose extends Entity {
 
     public float getSpeed() {
         switch (state) {
-            case CHASING:
+            case CHASING :
                 return CHASE_SPEED;
-            case DISTRACTED:
+            case DISTRACTED :
                 return CHASE_SPEED;
-            case FLEEING:
+            case FLEEING :
                 return FLEE_SPEED;
-            case LEAVING:
+            case LEAVING :
                 return LEAVE_SPEED;
-            default:
+            default :
                 return 0.0f;
         }
     }
 
-    public void setChaseSpeed(float newSpeed) {CHASE_SPEED = newSpeed;}
+    public void setChaseSpeed(float newSpeed) {
+        CHASE_SPEED = newSpeed;
+    }
 
     // Private Helpers
 
     /**
      * Move this goose to a point
-     * 
+     *
      * @param point to move toward
      * @param speed to move with
      * @param dt    time since last frame
@@ -318,7 +320,7 @@ public class Goose extends Entity {
 
     /**
      * Move this goose away from a point
-     * 
+     *
      * @param point to move away from
      * @param speed to move with
      * @param dt    time since last frame
@@ -346,7 +348,7 @@ public class Goose extends Entity {
     /**
      * Alternatve hitbox radius calculation for a
      * {@link com.badlogic.gdx.graphics.g2d.TextureRegion}
-     * 
+     *
      * @param textureRegion
      * @return
      */

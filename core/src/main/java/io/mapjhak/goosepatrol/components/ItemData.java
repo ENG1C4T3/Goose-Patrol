@@ -210,19 +210,19 @@ public class ItemData {
      */
     public static ItemData getFromType(ItemType type) {
         switch (type) {
-            case SLICE_OF_BREAD:
+            case SLICE_OF_BREAD :
                 return sliceOfBread;
-            case CRISPS:
+            case CRISPS :
                 return crisps;
-            case LOAF_OF_BREAD:
+            case LOAF_OF_BREAD :
                 return loafOfBread;
-            case RUBBER_CHICKEN:
+            case RUBBER_CHICKEN :
                 return rubberChicken;
-            case MONEY:
+            case MONEY :
                 return money;
-            case KEY_CARD:
+            case KEY_CARD :
                 return gooseKeyCard;
-            default:
+            default :
                 return missingItem;
         }
     }
