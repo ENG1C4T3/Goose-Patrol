@@ -1,20 +1,17 @@
 package io.mapjhak.goosepatrol.managers;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-import io.mapjhak.goosepatrol.components.GameMap;
-import io.mapjhak.goosepatrol.components.ItemType;
-import io.mapjhak.goosepatrol.components.MapSettings;
-import io.mapjhak.goosepatrol.components.StudentController;
+import io.mapjhak.goosepatrol.components.*;
 import io.mapjhak.goosepatrol.entities.Goose;
 import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
+
+import java.util.Objects;
 
 /**
  * GameManager is the class that manages most aspects of the gameplay itself,
@@ -33,6 +30,7 @@ public class GameManager {
     private final StudentController studentController;
     private final GameWorld gameWorld;
     private final SessionStats sessionStats = new SessionStats();
+    private final AchievementManager achievementManager = new AchievementManager("data/achievements.json");
     public final Viewport viewport = new ExtendViewport(400.0f, 300.0f);
 
     /**
@@ -62,6 +60,7 @@ public class GameManager {
                 gameWorld.getGooseManager(),
                 gameWorld.getWaveManager(),
                 gameWorld.getHiddenEventManager(),
+                achievementManager,
                 gameWorld.getGroundItems(),
                 gameWorld.getProjectiles(),
                 gameWorld.getCentralHall());
@@ -75,6 +74,8 @@ public class GameManager {
         gameWorld.placeStartingMapItems();
 
         gameWorld.startWaves();
+
+        achievementManager.newGame();
 
         if (!gameSession.isRunning()) {
             pause();
@@ -196,6 +197,8 @@ public class GameManager {
                 gameWorld.getStudent().getSanity());
     }
 
+    public AchievementManager getAchievementManager() { return achievementManager; }
+
     public void tick(float dt) {
         if (!gameSession.shouldUpdate()) {
             return;
@@ -211,6 +214,8 @@ public class GameManager {
             }
             return;
         }
+
+        achievementManager.passTime(dt);
 
         gameSession.tick(dt);
 
@@ -228,6 +233,68 @@ public class GameManager {
         if (gameSession.isRunning()
                 && gameWorld.tryUFOEscape()) {
             gameSession.startCutscene();
+        }
+
+        checkAchievements();
+    }
+
+    /**
+     *   Checks if achievement conditions have been fulfilled and unlocks them
+     */
+    private void checkAchievements() {
+
+        // Escaped I achievement
+        String endMessage = gameSession.getState().toString();
+        if (gameSession.gameOver() && !Objects.equals(endMessage, "SANITY_RUNOUT")) {
+            achievementManager.unlockAchievement("Easy_Win");
+        }
+
+        // TODO: IMPLEMENT NORMAL_WIN
+
+        // TODO: IMPLEMENT HARD_WIN
+
+        // TODO: IMPLEMENT EVENT_1
+
+        // TODO: IMPLEMENT EVENT_2
+
+        // Quacken achievement
+        if (sessionStats.getEventTriggeredByType(HiddenEvent.EventType.BOSS_GOOSE) != 0) {
+            achievementManager.unlockAchievement("Boss_Goose");
+        }
+
+        // What...? achievement
+        if (gameWorld.getCentralHall().isEndingStarted()) {
+            achievementManager.unlockAchievement("UFO_Escape");
+        }
+
+        // Ooh Shiny achievement
+        int coinsCollected = sessionStats.getMoneyCollected();
+        int totalCoins = MapItemData.MONEY.itemCount;
+        if (coinsCollected == totalCoins) {
+            achievementManager.unlockAchievement("Get_All_Coins");
+        }
+
+        // Just One More achievement
+        int currentCrispsUsed = 0;
+        if (sessionStats.getItemUsedByType(ItemType.CRISPS) > currentCrispsUsed) {
+            if (sessionStats.getLastDamageHealed() == 0) {
+                achievementManager.unlockAchievement("Full_Sanity_Eat");
+            }
+        }
+
+        // Close Call achievement
+        if (gameWorld.areWavesFinished() && (gameSession.getRemainingTime() < 10) ) {
+            achievementManager.unlockAchievement("Few_Seconds_Remaining");
+        }
+
+        // Untouchable achievement
+        if (gameSession.gameOver() && sessionStats.getDamageTakenCount() == 0) {
+            achievementManager.unlockAchievement("No_Damage");
+        }
+
+        // Greedy
+        if (gameSession.hasWon() && sessionStats.getGooseSatiate() == 0) {
+            achievementManager.unlockAchievement("No_Goose_Fed");
         }
     }
 

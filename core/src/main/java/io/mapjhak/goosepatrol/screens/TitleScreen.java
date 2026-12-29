@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.mapjhak.goosepatrol.Main;
+import io.mapjhak.goosepatrol.managers.GameManager;
 
 /**
  * THe Title screen displayed when the application first launches, or when returning from a game.
@@ -65,12 +66,26 @@ public class TitleScreen extends ScreenAdapter{
         });
         stage.addActor(playButton);
 
+        TextButton achievementsButton = new TextButton("Achievements", skin);
+        achievementsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+        achievementsButton.setPosition(
+            (stage.getWidth() - BUTTON_WIDTH) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT) / 2f
+        );
+        achievementsButton.addListener(new ClickListener() {
+            @Override
+            public  void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new AchievementScreen(game));
+            }
+        });
+        stage.addActor(achievementsButton);
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         settingsButton.setPosition(
             (stage.getWidth() - BUTTON_WIDTH) / 2f,
             (stage.getHeight() - BUTTON_HEIGHT) / 2f
+                - BUTTON_HEIGHT - 20
         );
         settingsButton.addListener(new ClickListener() {
             @Override
@@ -82,7 +97,11 @@ public class TitleScreen extends ScreenAdapter{
 
         TextButton quitButton = new TextButton("Quit", skin);
         quitButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-        quitButton.setPosition((stage.getWidth() - BUTTON_WIDTH) / 2f, (stage.getHeight() - BUTTON_HEIGHT) / 2f - BUTTON_HEIGHT -20);
+        quitButton.setPosition(
+            (stage.getWidth() - BUTTON_WIDTH) / 2f,
+            (stage.getHeight() - BUTTON_HEIGHT) / 2f
+                - (BUTTON_HEIGHT + 20)*2
+        );
         quitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

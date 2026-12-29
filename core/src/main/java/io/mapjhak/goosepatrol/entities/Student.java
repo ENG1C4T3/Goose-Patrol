@@ -206,9 +206,12 @@ public class Student extends Entity {
      * Changes sanity keeping it between 0 and the maximum
      *
      * @param deltaSanity amount to add, negative to reduce sanity
+     * @return the amount of sanity gained from the item
      */
-    public void changeSanity(float deltaSanity) {
+    public float changeSanity(float deltaSanity) {
+        float sanityBefore = getSanity();
         setSanity(sanity + deltaSanity);
+        return sanity - sanityBefore;
     }
 
     /**
@@ -387,7 +390,8 @@ public class Student extends Entity {
         item = inventory.takeItem(getSelectedSlot());
         sessionStats.recordItemUsedByType(item.data.type);
         GameSession.addScore(ScoreData.ITEM_USED.score);
-        changeSanity(item.data.sanityGain);
+        float sanityChange = changeSanity(item.data.sanityGain);
+        sessionStats.recordLastDamageHealed(sanityChange);
 
         SfxMusic.playSFX(SfxMusic.studentConsume, 0.5f);
 

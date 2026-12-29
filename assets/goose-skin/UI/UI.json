@@ -58,12 +58,24 @@ com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle: {
 		over: button-highlighted
 		disabled: button-disabled
 	}
+	achievement-locked: {
+		up: achievement-locked
+	}
+	achievement-bronze: {
+		up: achievement-bronze
+	}
+	achievement-silver: {
+		up: achievement-silver
+	}
+	achievement-gold: {
+		up: achievement-gold
+	}
 }
 com.badlogic.gdx.scenes.scene2d.ui.ImageButton$ImageButtonStyle: {
 	default: {
 		parent: default
-		imageUp: play-icon
-		imageChecked: pause-icon
+		imageUp: pause-icon
+		imageChecked: play-icon
 	}
 }
 com.badlogic.gdx.scenes.scene2d.ui.ImageTextButton$ImageTextButtonStyle: {

@@ -151,7 +151,7 @@ public class GameScreen extends ScreenAdapter {
         pauseMenu.addActor(pauseLabel);
 
 
-        TextButton controlsButton = new TextButton("Controls", skin, "large");
+        TextButton controlsButton = new TextButton("Achievements", skin, "large");
         controlsButton.setSize(BUTTON_WIDTH, BUTTON_HEIGHT);
         controlsButton.setPosition(
             20,
@@ -159,7 +159,7 @@ public class GameScreen extends ScreenAdapter {
         controlsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, gameManager));
+                game.setScreen(new AchievementScreen(game, gameManager));
             }
         });
         pauseMenuTable.add(controlsButton);

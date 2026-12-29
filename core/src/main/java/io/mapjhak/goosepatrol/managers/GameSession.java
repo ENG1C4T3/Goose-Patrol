@@ -18,6 +18,8 @@ public class GameSession {
      */
     private final float timeLimit = 300f;
 
+
+
     public enum SessionState {
         NOT_STARTED,
         PAUSED,
@@ -83,6 +85,10 @@ public class GameSession {
 
     public static void addScore(int scoreToAdd) {
         totalScore += scoreToAdd;
+    }
+
+    public static void multiplyScore(int scoreToMultiply) {
+        totalScore = totalScore * scoreToMultiply;
     }
 
     public SessionState getState() {
@@ -155,6 +161,8 @@ public class GameSession {
             addScore(timeRemaining * ScoreData.TIME_REMAINING.score);
         }
     }
+
+    public boolean hasWon() { return gameOver() && (endReason != EndReason.SANITY_RUNOUT); }
 
     public boolean gameOver() {
         return state == SessionState.FINISHED;

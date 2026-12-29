@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+import io.mapjhak.goosepatrol.components.Achievement;
 import io.mapjhak.goosepatrol.components.GameMap;
 import io.mapjhak.goosepatrol.components.StudentController;
 import io.mapjhak.goosepatrol.entities.CentralHall;
@@ -38,6 +39,7 @@ public class WorldRenderer {
     private final GooseManager gooseManager;
     private final WaveManager waveManager;
     private final HiddenEventManager hiddenEventManager;
+    private final AchievementManager achievementManager;
     private final Array<Item> groundItems;
     private final Array<Projectile> projectiles;
 
@@ -60,6 +62,7 @@ public class WorldRenderer {
             GooseManager gooseManager,
             WaveManager waveManager,
             HiddenEventManager hiddenEventManager,
+            AchievementManager achievementManager,
             Array<Item> groundItems,
             Array<Projectile> projectiles,
             CentralHall centralHall) {
@@ -71,6 +74,7 @@ public class WorldRenderer {
         this.gooseManager = gooseManager;
         this.waveManager = waveManager;
         this.hiddenEventManager = hiddenEventManager;
+        this.achievementManager = achievementManager;
         this.groundItems = groundItems;
         this.projectiles = projectiles;
         this.centralHall = centralHall;
@@ -149,6 +153,7 @@ public class WorldRenderer {
 
         drawAimMarker(camera, isRunning, elapsedTime);
         drawEventHud();
+        drawAchievementHud();
         drawInventory();
     }
 
@@ -311,6 +316,38 @@ public class WorldRenderer {
                     hudLayout,
                     (screenW - hudLayout.width) / 2.0f,
                     y);
+        }
+
+        spriteBatch.end();
+    }
+
+    private void drawAchievementHud() {
+        String message = achievementManager.getMessage();
+
+        if (message.isEmpty()) {
+            return;
+        }
+
+        float screenW = Gdx.graphics.getWidth();
+        float screenH = Gdx.graphics.getHeight();
+
+        hudMatrix.setToOrtho2D(0, 0, screenW, screenH);
+
+        Gdx.gl.glViewport(0, 0, (int) screenW, (int) screenH);
+        spriteBatch.setProjectionMatrix(hudMatrix);
+        spriteBatch.begin();
+
+        float y = 70.0f;
+
+        if (!message.isEmpty()) {
+            hudLayout.setText(hudFont, message);
+            hudFont.draw(
+                spriteBatch,
+                hudLayout,
+                (screenW - hudLayout.width) / 2.0f,
+                y);
+
+            y -= hudLayout.height + 12.0f;
         }
 
         spriteBatch.end();

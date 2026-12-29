@@ -8,12 +8,10 @@ public enum ScoreData {
     TIME_REMAINING(5),
 
     // Events
-    HAT_EVENT(100),
+    HAT_EVENT(150),
     LONG_BOI_EVENT(150),
     BOSS_EVENT(250),
     UFO_EVENT(300);
-
-    // Achievements (None yet)
 
     public final int score;
 

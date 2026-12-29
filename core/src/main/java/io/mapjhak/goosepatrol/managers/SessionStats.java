@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.HiddenEvent;
+import io.mapjhak.goosepatrol.managers.AchievementManager;
 
 /**
  * Collecting the data for the current playthough.
@@ -13,6 +14,7 @@ public class SessionStats {
     private int moneyCollected;
     private int gooseSatiated;
     private int damageTakenCount;
+    private float lastDamageHealed;
 
     private final EnumMap<ItemType, Integer> ItemUsed = new EnumMap<>(ItemType.class);
     private final EnumMap<HiddenEvent.EventType, Integer> EventCompleted = new EnumMap<>(HiddenEvent.EventType.class);
@@ -20,7 +22,7 @@ public class SessionStats {
 
     /**
      * Record the number of Item used by type in the current playthough.
-     * 
+     *
      * Record when player use item.
      */
     public void recordItemUsedByType(ItemType type) {
@@ -29,7 +31,7 @@ public class SessionStats {
 
     /**
      * Record the number of Event triggered by each event in the current playthough.
-     * 
+     *
      * Record when a event triggered by player.
      */
     public void recordEventTriggeredByType(HiddenEvent.EventType type) {
@@ -38,7 +40,7 @@ public class SessionStats {
 
     /**
      * Record the number of Event Completed by each event in the current playthough.
-     * 
+     *
      * Record when player completed an event.
      */
     public void recordEventCompletedByType(HiddenEvent.EventType type) {
@@ -48,9 +50,7 @@ public class SessionStats {
     /**
      * Record the number of money collected in the current playthough.
      */
-    public void recordMoneyCollected() {
-        moneyCollected++;
-    }
+    public void recordMoneyCollected() { moneyCollected++; }
 
     /**
      * Record the number of goose satiate in the current playthough.
@@ -66,9 +66,13 @@ public class SessionStats {
         damageTakenCount++;
     }
 
+    public void recordLastDamageHealed(float healed) {
+        lastDamageHealed = healed;
+    }
+
     /**
      * Return the number of requied item used in the current palythough.
-     * 
+     *
      * @return
      */
     public int getItemUsedByType(ItemType type) {
@@ -78,7 +82,7 @@ public class SessionStats {
 
     /**
      * Return the number of events triggered in the current palythough.
-     * 
+     *
      * @return
      */
     public int getEventTriggeredByType(HiddenEvent.EventType type) {
@@ -88,7 +92,7 @@ public class SessionStats {
 
     /**
      * Return the number of event completed in the current palythough.
-     * 
+     *
      * @return
      */
     public int getEventCompletedByType(HiddenEvent.EventType type) {
@@ -98,7 +102,7 @@ public class SessionStats {
 
     /**
      * Return the number of money collected in the current palythough.
-     * 
+     *
      * @return
      */
     public int getMoneyCollected() {
@@ -121,7 +125,7 @@ public class SessionStats {
 
     /**
      * Return the number of the items used in the current playthough.
-     * 
+     *
      * @return
      */
     public int getItemUsed() {
@@ -152,6 +156,10 @@ public class SessionStats {
             totalEventTriggered += count;
         }
         return totalEventTriggered;
+    }
+
+    public float getLastDamageHealed() {
+        return lastDamageHealed;
     }
 
 }
