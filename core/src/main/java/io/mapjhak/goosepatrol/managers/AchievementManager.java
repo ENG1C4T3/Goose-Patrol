@@ -17,13 +17,13 @@ import java.util.Objects;
  * - GameManager (to unlock achievements during a game)
  * - AchievementScreen (to display the current unlocked achievements)
  * - WorldRenderer (to display a message to the screen when unlocking an achievement)
- *
+ * <p>
  * It stores all data in each Achievement class in a JSON file that is passed
  * in its creation.
  */
 public class AchievementManager {
     private final int NUMBER_OF_ACHIEVEMENTS = 12;
-    private static final Achievement [] achievements = new Achievement[12];
+    private static final Achievement[] achievements = new Achievement[12];
     private int achievementsGot = 0;
 
     private final String achievementFile;
@@ -41,7 +41,8 @@ public class AchievementManager {
 
     /**
      * Reads a JSON file and initializes all achievements with the JSON data.
-     * @param path  the file path to read the JSON data from
+     *
+     * @param path the file path to read the JSON data from
      */
     public void parseData(String path) {
         String jsonString = Gdx.files.internal(path).readString();
@@ -76,8 +77,9 @@ public class AchievementManager {
 
     /**
      * Returns the achievement with the name of the string given
-     * @param name  the name of the achievement to return
-     * @return      an Achievement object
+     *
+     * @param name the name of the achievement to return
+     * @return an Achievement object
      */
     public Achievement getAchievement(String name) {
         for (int i = 0; i < NUMBER_OF_ACHIEVEMENTS; i++) {
@@ -90,8 +92,9 @@ public class AchievementManager {
 
     /**
      * Returns the achievement in the array with the index given
+     *
      * @param index The index of the Achievement object
-     * @return      an Achievement object
+     * @return an Achievement object
      */
     public Achievement getAchievement(int index) {
         return achievements[index];
@@ -100,7 +103,8 @@ public class AchievementManager {
     /**
      * Returns the current message.
      * Returns empty string if the message timer has run out.
-     * @return  a String containing the current message
+     *
+     * @return a String containing the current message
      */
     public String getMessage() {
         return messageTimer > 0f ? message : "";
@@ -127,7 +131,8 @@ public class AchievementManager {
      * Gives points if not unlocked this game.
      * If achievement hasn't been unlocked before,
      * updates message to be displayed on screen.
-     * @param name  The name of the achievement
+     *
+     * @param name The name of the achievement
      */
     public void unlockAchievement(String name) {
         Achievement achievement = getAchievement(name);
@@ -142,7 +147,7 @@ public class AchievementManager {
             achievement.setUnlocked("yes");
             achievementsGot++;
             SfxMusic.playSFX(SfxMusic.achievementGet, 1);
-            message = "Achievement unlocked! ("+ achievement.getTitle() +")";
+            message = "Achievement unlocked! (" + achievement.getTitle() + ")";
             messageTimer = MESSAGE_DURATION;
             saveAchievements();
         }
