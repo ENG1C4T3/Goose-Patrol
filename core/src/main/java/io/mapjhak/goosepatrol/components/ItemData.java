@@ -184,6 +184,21 @@ public class ItemData {
             0f,
             12f);
 
+    public static ItemData hat = new ItemData(
+        new Texture(Gdx.files.internal("hat-item.png")),
+        "Hat",
+        ItemType.HAT,
+        0f,
+        true,
+        false,
+        1f,
+        15f,
+        99999f,
+        0f,
+        0f,
+        0f,
+        12f);
+
     /**
      * Missing item type should never appear in game, but acts as a stand-in
      * to prevent crashes if a missing item does exist
@@ -222,6 +237,8 @@ public class ItemData {
                 return money;
             case KEY_CARD :
                 return gooseKeyCard;
+            case HAT:
+                return hat;
             default :
                 return missingItem;
         }

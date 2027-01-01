@@ -5,16 +5,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
-import io.mapjhak.goosepatrol.components.CentralHallUFOEvent;
-import io.mapjhak.goosepatrol.components.GameMap;
-import io.mapjhak.goosepatrol.components.HiddenEvent;
-import io.mapjhak.goosepatrol.components.ItemType;
-import io.mapjhak.goosepatrol.components.SfxMusic;
-import io.mapjhak.goosepatrol.components.MapItemData;
-import io.mapjhak.goosepatrol.entities.CentralHall;
-import io.mapjhak.goosepatrol.entities.Item;
-import io.mapjhak.goosepatrol.entities.Projectile;
-import io.mapjhak.goosepatrol.entities.Student;
+import io.mapjhak.goosepatrol.components.*;
+import io.mapjhak.goosepatrol.entities.*;
 
 import java.util.Objects;
 import java.util.Random;
@@ -33,6 +25,7 @@ public class GameWorld {
 
     private final HiddenEventManager hiddenEventManager;
     private final CentralHallUFOEvent centralHallUFOEvent;
+    private final HatEvent hatEvent;
 
     private final CentralHall centralHall;
 
@@ -44,6 +37,8 @@ public class GameWorld {
     private static final Rectangle BOSS_GOOSE_AREA = new Rectangle(624.0f, 560.0f, 32.0f, 32.0f);
 
     private static final Rectangle CENTRAL_HALL_ENTRANCE = new Rectangle(1040f, 516f, 32f, 40f);
+
+    private static final Rectangle HAT_GOOSE_AREA = new Rectangle(272, 88, 32, 32);
 
     private boolean canStudentStandHere() {
         return gameMap.collidesWith(student.getCollision())
@@ -95,6 +90,9 @@ public class GameWorld {
         centralHallUFOEvent = new CentralHallUFOEvent(
                 new Rectangle(CENTRAL_HALL_ENTRANCE));
         hiddenEventManager.addEvent(centralHallUFOEvent);
+
+        hatEvent = new HatEvent(new Rectangle(HAT_GOOSE_AREA), gooseManager);
+        hiddenEventManager.addEvent(hatEvent);
     }
 
     /**
@@ -206,8 +204,14 @@ public class GameWorld {
             Item item = groundItems.get(idx);
             item.tick(dt);
 
+            // Hat has been dropped in the water
+            if (item.data.type == ItemType.HAT &&
+                !gameMap.collidesWithWater(item.getCollision())) {
+                hatEvent.hatInWater();
+            }
+
             boolean canPickUp = item.getCentre().dst(student.getCentre()) < item.data.pickUpRadius
-                    && !item.active;
+                    && (!item.active | item.data.type == ItemType.HAT);
 
             if (canPickUp && student.addItem(item)) {
                 if (item.data.type == ItemType.MONEY) {

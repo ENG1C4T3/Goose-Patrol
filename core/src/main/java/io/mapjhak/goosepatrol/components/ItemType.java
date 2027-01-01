@@ -11,5 +11,6 @@ public enum ItemType {
     RUBBER_CHICKEN,
     LOAF_OF_BREAD,
     MONEY,
-    KEY_CARD;
+    KEY_CARD,
+    HAT;
 }

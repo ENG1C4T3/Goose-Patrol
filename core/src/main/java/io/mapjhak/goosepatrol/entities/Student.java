@@ -12,9 +12,11 @@ import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameSession;
+import io.mapjhak.goosepatrol.managers.GameWorld;
 import io.mapjhak.goosepatrol.managers.SessionStats;
 
 import java.util.Objects;
+import java.util.Random;
 
 /**
  * Student class. Stores the player character, its inventory and sanity.
@@ -67,6 +69,8 @@ public class Student extends Entity {
     // visuals
     private static final String WALK_ANIM_PATH = "animations/student/walk.png";
     private static final String THROW_ANIM_PATH = "animations/student/throw.png";
+    private static final String HAT_WALK_ANIM_PATH = "animations/student/walk-hat.png";
+    private static final String HAT_THROW_ANIM_PATH = "animations/student/throw-hat.png";
     private static final int SLICE_SIZE = 25;
     private static final int WALK_SLICES_X = 1;
     private static final int WALK_SLICES_Y = 12;
@@ -79,6 +83,8 @@ public class Student extends Entity {
 
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> throwAnimation;
+    private static Animation<TextureRegion> hatWalkAnimation;
+    private static Animation<TextureRegion> hatThrowAnimation;
     private static float walkTimer = 0.0f;
     // starts above the throw animation length, the student
     // starts with walk animation and not a throw
@@ -97,6 +103,8 @@ public class Student extends Entity {
     private Rectangle movementBounds = null;
 
     private boolean flusteredCheck = false;
+
+    private boolean willLoseHat = false;
 
     /**
      * Creates this student with full sanity and starting items
@@ -225,6 +233,10 @@ public class Student extends Entity {
         return startledTimer > 0.0f;
     }
 
+    public boolean willLoseHat() {
+        return willLoseHat;
+    }
+
     /**
      * Reduces sanity on goose contact and starts a short safe window
      *
@@ -233,6 +245,9 @@ public class Student extends Entity {
     public boolean onGooseContact() {
         if (isStartled()) {
             return false;
+        }
+        if (hasSpecialItem(ItemType.HAT)) {
+            willLoseHat = true;
         }
         float sanityBefore = sanity;
         changeSanity(-GOOSE_CONTACT_SANITY_LOSS);
@@ -371,6 +386,22 @@ public class Student extends Entity {
         return projectile;
     }
 
+    public Projectile dropItemFromHere(ItemType itemType, Vector2 centre) {
+        Item item = new Item(itemType);
+
+        item.setCentre(centre);
+
+        // Projectile has a random rotation
+        Random r = new Random();
+        float randomRotation = r.nextFloat((float) Math.PI*2f);
+        item.setRotation(randomRotation);
+
+        Projectile projectile = item.toProjectile(this, THROW_SPEED/2);
+        SfxMusic.playSFX(SfxMusic.itemThrow, 0.3f);
+
+        return projectile;
+    }
+
     /**
      * Consumes one selected item for its sanity gain.
      * Updates use counts and plays a sound.
@@ -392,6 +423,13 @@ public class Student extends Entity {
         SfxMusic.playSFX(SfxMusic.studentConsume, 0.5f);
 
         return true;
+    }
+
+    public Projectile loseHat() {
+        inventory.removeSpecialItem(ItemType.HAT);
+        willLoseHat = false;
+        GameSession.addScore(-ScoreData.HAT_EVENT.score);
+        return dropItemFromHere(ItemType.HAT, getCentre());
     }
 
     /**
@@ -469,11 +507,21 @@ public class Student extends Entity {
 
         // if throwTimer > total throw time, do a walk animation
         if (throwTimer > THROW_FRAME_T * THROW_SLICES_X * THROW_SLICES_Y) {
-            getSprite().setRegion(
+            if (hasSpecialItem(ItemType.HAT)) {
+                getSprite().setRegion(
+                    hatWalkAnimation.getKeyFrame(walkTimer, true));
+            } else {
+                getSprite().setRegion(
                     walkAnimation.getKeyFrame(walkTimer, true));
+            }
         } else {
-            getSprite().setRegion(
+            if (hasSpecialItem(ItemType.HAT)) {
+                getSprite().setRegion(
+                    hatThrowAnimation.getKeyFrame(walkTimer, false));
+            } else {
+                getSprite().setRegion(
                     throwAnimation.getKeyFrame(throwTimer, false));
+            }
         }
 
         getSprite().setColor(1.0f, green, blue, alpha);
@@ -488,14 +536,20 @@ public class Student extends Entity {
         // load sheet textures
         Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
         Texture throwSheet = new Texture(Gdx.files.internal(THROW_ANIM_PATH));
+        Texture hatWalkSheet = new Texture(Gdx.files.internal(HAT_WALK_ANIM_PATH));
+        Texture hatThrowSheet = new Texture(Gdx.files.internal(HAT_THROW_ANIM_PATH));
 
         // split sheet into slices
         TextureRegion[][] walkSlices = TextureRegion.split(walkSheet, SLICE_SIZE, SLICE_SIZE);
         TextureRegion[][] throwSlices = TextureRegion.split(throwSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] hatWalkSlices = TextureRegion.split(hatWalkSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] hatThrowSlices = TextureRegion.split(hatThrowSheet, SLICE_SIZE, SLICE_SIZE);
 
         // flatten two-dimensional slice arrays into one-dimensional frame arrays
         TextureRegion[] walkFrames = new TextureRegion[WALK_SLICES_X * WALK_SLICES_Y];
         TextureRegion[] throwFrames = new TextureRegion[THROW_SLICES_X * THROW_SLICES_Y];
+        TextureRegion[] hatWalkFrames = new TextureRegion[WALK_SLICES_X * WALK_SLICES_Y];
+        TextureRegion[] hatThrowFrames = new TextureRegion[THROW_SLICES_X * THROW_SLICES_Y];
 
         for (int i = 0; i < WALK_SLICES_X * WALK_SLICES_Y; i++) {
             walkFrames[i] = walkSlices[i / WALK_SLICES_X][i % WALK_SLICES_X];
@@ -505,9 +559,19 @@ public class Student extends Entity {
             throwFrames[i] = throwSlices[i / THROW_SLICES_X][i % THROW_SLICES_X];
         }
 
+        for (int i = 0; i < WALK_SLICES_X * WALK_SLICES_Y; i++) {
+            hatWalkFrames[i] = hatWalkSlices[i / WALK_SLICES_X][i % WALK_SLICES_X];
+        }
+
+        for (int i = 0; i < THROW_SLICES_X * THROW_SLICES_Y; i++) {
+            hatThrowFrames[i] = hatThrowSlices[i / THROW_SLICES_X][i % THROW_SLICES_X];
+        }
+
         // create animations
         walkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, walkFrames);
         throwAnimation = new Animation<TextureRegion>(THROW_FRAME_T, throwFrames);
+        hatWalkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, hatWalkFrames);
+        hatThrowAnimation = new Animation<TextureRegion>(THROW_FRAME_T, hatThrowFrames);
 
         return walkAnimation.getKeyFrame(0.0f);
     }

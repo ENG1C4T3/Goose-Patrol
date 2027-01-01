@@ -111,7 +111,10 @@ public class HiddenEvent {
             finished = true;
         } else if (eventType == EventType.BOSS_GOOSE) {
             Vector2 spawn = new Vector2(triggerArea.x + triggerArea.width, triggerArea.y + triggerArea.height);
-            bossGoose = new Goose(new TextureRegion(new Texture(Gdx.files.internal("goose.png"))), spawn, student);
+            bossGoose = new Goose(new TextureRegion(new Texture(Gdx.files.internal("goose.png"))),
+                spawn,
+                student,
+                false);
             bossGoose.setChaseSpeed(80.0f);
 
             // set boss scaling
@@ -127,7 +130,7 @@ public class HiddenEvent {
             bossHealth = BOSS_HEALTH;
             bossTimer = BOSS_TIME_LIMIT;
             message = "A boss goose appeared! Feed it " + BOSS_HEALTH + " times in "
-                    + (int) BOSS_TIME_LIMIT + " seconds! (+" + BOSS_BREAD_GIVEN + " bread)";
+                + (int) BOSS_TIME_LIMIT + " seconds! (+" + BOSS_BREAD_GIVEN + " bread)";
         }
     }
 
@@ -371,6 +374,7 @@ public class HiddenEvent {
     public enum EventType {
         BREAD_STASH,
         BOSS_GOOSE,
-        CENTRAL_HALL_UFO
+        CENTRAL_HALL_UFO,
+        HAT_GOOSE
     }
 }

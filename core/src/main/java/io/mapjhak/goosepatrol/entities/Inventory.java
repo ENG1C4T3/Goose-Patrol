@@ -37,6 +37,11 @@ public class Inventory {
             specialItems.add(item.data.type);
             return true;
         }
+        if (item.data.type == ItemType.HAT) {
+            specialItems.add(item.data.type);
+            GameSession.addScore(ScoreData.HAT_EVENT.score);
+            return true;
+        }
         if (item.data.type == ItemType.SLICE_OF_BREAD) {
             for (int idx = 0; idx < MAX_INVENTORY_SIZE; ++idx) {
                 if (items[idx] != null
@@ -117,6 +122,10 @@ public class Inventory {
      */
     public void removeItem(int index) {
         takeItem(index);
+    }
+
+    public void removeSpecialItem(ItemType itemType) {
+        specialItems.remove(itemType);
     }
 
     private void removeEmptySlot(int index) {

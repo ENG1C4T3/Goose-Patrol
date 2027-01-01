@@ -187,7 +187,7 @@ public class GameMap {
     }
 
     // Returns true if the hitbox is inside the map and not touching water
-    private boolean collidesWithWater(Circle hitbox) {
+    public boolean collidesWithWater(Circle hitbox) {
 
         // is the hitbox outside the map?
         if (!isWithinBounds(hitbox)) {

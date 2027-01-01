@@ -2,6 +2,7 @@ package io.mapjhak.goosepatrol.entities;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import io.mapjhak.goosepatrol.components.ItemType;
 
 // Goose class. one hungry goose, the main "enemy" of the game.
 // Geese never get hurt. they get fed instead and a full goose calms down and walks away.
@@ -63,6 +64,11 @@ public class Goose extends Entity {
     private State state = State.CHASING;
     private float satiety = 0.0f;
 
+    private final boolean isNormal;
+    private boolean canWearHat;
+    private boolean willDropHat = false;
+    private boolean hasHat = false;
+
     private float digestTimer = 0.0f;
     private float stateTimer = 0.0f; // counts down while FLEEING or LEAVING
     private float eatTimer = 0.0f;
@@ -82,10 +88,25 @@ public class Goose extends Entity {
      * @param textureRegion to use for this goose, for animated textures
      * @param spawnPoint    where the goose exists
      * @param target        sets its target as the student
+     * @param isNormal      if goose is a regular wave goose
      */
+    public Goose(TextureRegion textureRegion, Vector2 spawnPoint, Student target, boolean isNormal) {
+        super(textureRegion, spawnPoint.cpy(), 0.0f, hitboxRadius(textureRegion));
+        this.target = target;
+        if (isNormal) {
+            this.isNormal = true;
+            canWearHat = true;
+        } else {
+            this.isNormal = false;
+            canWearHat = false;
+        }
+    }
+
     public Goose(TextureRegion textureRegion, Vector2 spawnPoint, Student target) {
         super(textureRegion, spawnPoint.cpy(), 0.0f, hitboxRadius(textureRegion));
         this.target = target;
+        isNormal = true;
+        canWearHat = true;
     }
 
     // Reactions
@@ -113,6 +134,10 @@ public class Goose extends Entity {
 
         state = State.LEAVING;
         stateTimer = LEAVE_DURATION;
+        if (hasHat) {
+            willDropHat = true;
+        }
+        canWearHat = false;
     }
 
     public boolean isFullyFed() {
@@ -174,11 +199,14 @@ public class Goose extends Entity {
         if (satiety >= MAX_SATIETY) {
             state = State.LEAVING;
             stateTimer = LEAVE_DURATION;
+            willDropHat = true;
+            canWearHat = false;
         } else {
             // not full yet, so it goes back to the student for a while
             // this stops the player from just spamming food
             state = State.CHASING;
             digestTimer = DIGEST_DURATION;
+            canWearHat = isNormal;
         }
         return true;
 
@@ -196,7 +224,18 @@ public class Goose extends Entity {
         scarePosition.set(point);
         state = State.FLEEING;
         stateTimer = FLEE_DURATION;
+        willDropHat = true;
+        canWearHat = false;
     }
+
+    public void giveHat() {
+        hasHat = true;
+    }
+
+    public void loseHat() {
+        hasHat = false;
+    }
+
 
     // Getters
 
@@ -225,6 +264,24 @@ public class Goose extends Entity {
     public boolean isDispersed() {
         return state == State.LEAVING && stateTimer <= 0.0f;
     }
+
+    public boolean hasHat() {
+        return hasHat;
+    }
+
+    public boolean canWearHat() {
+        return canWearHat;
+    }
+
+    public boolean willDropHat() {
+        if (willDropHat) {
+            willDropHat = false;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
 
     /**
      * (non-Javadoc)
@@ -266,6 +323,7 @@ public class Goose extends Entity {
                 moveAwayFrom(scarePosition, FLEE_SPEED, dt);
                 stateTimer -= dt;
                 if (stateTimer <= 0.0f) {
+                    canWearHat = isNormal;
                     state = State.CHASING;
                 }
                 break;
