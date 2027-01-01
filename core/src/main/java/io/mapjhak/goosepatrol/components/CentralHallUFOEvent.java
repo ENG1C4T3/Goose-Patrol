@@ -83,7 +83,7 @@ public class CentralHallUFOEvent extends HiddenEvent {
         Goose goose = new Goose(
                 new TextureRegion(alienGooseTexture),
                 spawnPosition,
-                student);
+                student, false);
 
         alienGeese.add(goose);
         spawnedAlienGeese++;

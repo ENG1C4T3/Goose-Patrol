@@ -55,6 +55,8 @@ public class GooseManager {
     // goose animation parameters
     private static final String WALK_ANIM_PATH = "animations/goose/walk.png";
     private static final String THROW_ANIM_PATH = "animations/goose/attack.png";
+    private static final String HAT_WALK_ANIM_PATH = "animations/goose/walk-hat.png";
+    private static final String HAT_ATTACK_ANIM_PATH = "animations/goose/attack-hat.png";
 
     private static final int SLICE_SIZE = 25;
     private static final int SLICES_X = 2;
@@ -64,6 +66,8 @@ public class GooseManager {
     private static final float ATTACK_FRAME_T = 0.15f;
     private static Animation<TextureRegion> walkAnimation;
     private static Animation<TextureRegion> attackAnimation;
+    private static Animation<TextureRegion> hatWalkAnimation;
+    private static Animation<TextureRegion> hatAttackAnimation;
 
     /**
      * A list of sound instances that helps the game keep track of which geese
@@ -162,7 +166,7 @@ public class GooseManager {
         }
     }
 
-    Array<Goose> getGeese() {
+    public Array<Goose> getGeese() {
         return geese;
     }
 
@@ -234,6 +238,18 @@ public class GooseManager {
         SfxMusic.honk.setLooping(gooseSoundInstance, true);
     }
 
+    public Goose spawnGooseAt(Vector2 spawn) {
+        Goose newGoose = new Goose(walkAnimation.getKeyFrame(0.0f), spawn, student);
+        geese.add(newGoose);
+
+        long gooseSoundInstance = SfxMusic.playSFX(SfxMusic.honk, 0.2f);
+        soundInstanceIDs.add(gooseSoundInstance);
+        SfxMusic.honk.setPitch(gooseSoundInstance, MathUtils.random(0.8f, 1.2f));
+        SfxMusic.honk.setLooping(gooseSoundInstance, true);
+
+        return newGoose;
+    }
+
     /**
      * updates sounds for each goose
      */
@@ -294,11 +310,21 @@ public class GooseManager {
     public void updateAnimations() {
         for (Goose goose : geese) {
             if (goose.attackTimer > ATTACK_FRAME_T * SLICES_X * SLICES_Y) {
-                goose.getSprite().setRegion(
+                if (goose.hasHat()) {
+                    goose.getSprite().setRegion(
+                        hatWalkAnimation.getKeyFrame(goose.walkTimer, true));
+                } else {
+                    goose.getSprite().setRegion(
                         walkAnimation.getKeyFrame(goose.walkTimer, true));
+                }
             } else {
-                goose.getSprite().setRegion(
+                if (goose.hasHat()) {
+                    goose.getSprite().setRegion(
+                        hatAttackAnimation.getKeyFrame(goose.attackTimer, false));
+                } else {
+                    goose.getSprite().setRegion(
                         attackAnimation.getKeyFrame(goose.attackTimer, false));
+                }
             }
         }
     }
@@ -348,23 +374,34 @@ public class GooseManager {
         // load sheet textures
         Texture walkSheet = new Texture(Gdx.files.internal(WALK_ANIM_PATH));
         Texture attackSheet = new Texture(Gdx.files.internal(THROW_ANIM_PATH));
+        Texture hatWalkSheet = new Texture(Gdx.files.internal(HAT_WALK_ANIM_PATH));
+        Texture hatAttackSheet = new Texture(Gdx.files.internal(HAT_ATTACK_ANIM_PATH));
 
         // split sheet into slices
         TextureRegion[][] walkSlices = TextureRegion.split(walkSheet, SLICE_SIZE, SLICE_SIZE);
         TextureRegion[][] attackSlices = TextureRegion.split(attackSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] hatWalkSlices = TextureRegion.split(hatWalkSheet, SLICE_SIZE, SLICE_SIZE);
+        TextureRegion[][] hatAttackSlices = TextureRegion.split(hatAttackSheet, SLICE_SIZE, SLICE_SIZE);
 
         // flatten two-dimensional slice arrays into one-dimensional frame arrays
         TextureRegion[] walkFrames = new TextureRegion[SLICES_X * SLICES_Y];
         TextureRegion[] attackFrames = new TextureRegion[SLICES_X * SLICES_Y];
+        TextureRegion[] hatWalkFrames = new TextureRegion[SLICES_X * SLICES_Y];
+        TextureRegion[] hatAttackFrames = new TextureRegion[SLICES_X * SLICES_Y];
 
         for (int i = 0; i < SLICES_X * SLICES_Y; i++) {
             // the goose sheets are read column by column, not row by row like student
             walkFrames[i] = walkSlices[i % SLICES_X][i / SLICES_X];
             attackFrames[i] = attackSlices[i % SLICES_X][i / SLICES_X];
+            hatWalkFrames[i] = hatWalkSlices[i % SLICES_X][i / SLICES_X];
+            hatAttackFrames[i] = hatAttackSlices[i % SLICES_X][i / SLICES_X];
+
         }
 
         // create animations
         walkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, walkFrames);
         attackAnimation = new Animation<TextureRegion>(ATTACK_FRAME_T, attackFrames);
+        hatWalkAnimation = new Animation<TextureRegion>(WALK_FRAME_T, hatWalkFrames);
+        hatAttackAnimation = new Animation<TextureRegion>(ATTACK_FRAME_T, hatAttackFrames);
     }
 }

@@ -57,6 +57,10 @@ public class StudentController {
         readAim();
         readSlotKeys();
 
+        if (student.willLoseHat()) {
+            return student.loseHat();
+        }
+
         if (Gdx.input.isKeyJustPressed(Keys.E)) {
             student.consumeSelectedItem();
         }

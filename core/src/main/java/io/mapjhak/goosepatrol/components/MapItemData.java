@@ -7,7 +7,8 @@ public enum MapItemData {
     RUBBER_CHICKEN(3),
     LOAF_OF_BREAD(1),
     MONEY(50),
-    KEY_CARD(0);
+    KEY_CARD(0),
+    HAT(0);
 
     public final int itemCount;
 
