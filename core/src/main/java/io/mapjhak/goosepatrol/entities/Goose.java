@@ -323,6 +323,7 @@ public class Goose extends Entity {
                 moveAwayFrom(scarePosition, FLEE_SPEED, dt);
                 stateTimer -= dt;
                 if (stateTimer <= 0.0f) {
+                    canWearHat = isNormal;
                     state = State.CHASING;
                 }
                 break;
