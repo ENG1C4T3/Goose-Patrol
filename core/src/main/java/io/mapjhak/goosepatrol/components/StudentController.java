@@ -57,6 +57,7 @@ public class StudentController {
         readAim();
         readSlotKeys();
 
+        // Student drops hat when hit
         if (student.willLoseHat()) {
             return student.loseHat();
         }
@@ -69,8 +70,10 @@ public class StudentController {
         if (clicked || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
 
             return student.throwSelectedItem();
+        } else {
+            // Will return null if no bread is to be thrown
+            return student.checkBreadFrenzy();
         }
-        return null;
     }
 
     /**

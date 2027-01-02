@@ -130,6 +130,8 @@ public class GameSession {
         }
 
         endReason = EndReason.UFO_ESCAPE;
+        int timeRemaining = (int) (timeLimit - elapsedTime);
+        addScore(timeRemaining * ScoreData.TIME_REMAINING.score);
         state = SessionState.FINISHED;
     }
 
@@ -170,9 +172,9 @@ public class GameSession {
     public String getEndMessage(float sanity) {
         switch (endReason) {
             case SANITY_RUNOUT :
-                return "Your sanity ran out!";
+                return "Your sanity ran out...";
             case TIME_SURVIVED :
-                return "You survived!";
+                return "You ran out of time...";
             case WAVES_RUNOUT :
                 return "All waves cleared!";
             case UFO_ESCAPE :
