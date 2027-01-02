@@ -238,6 +238,11 @@ public class GooseManager {
         SfxMusic.honk.setLooping(gooseSoundInstance, true);
     }
 
+    /**
+     * Spawns new goose at given location
+     * @param spawn The location to spawn the goose at
+     * @return Goose
+     */
     public Goose spawnGooseAt(Vector2 spawn) {
         Goose newGoose = new Goose(walkAnimation.getKeyFrame(0.0f), spawn, student);
         geese.add(newGoose);

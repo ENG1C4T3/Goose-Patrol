@@ -9,6 +9,9 @@ import io.mapjhak.goosepatrol.entities.Projectile;
 import io.mapjhak.goosepatrol.entities.Student;
 import io.mapjhak.goosepatrol.managers.GooseManager;
 
+/**
+ * Controls the hat event and goose hat handling.
+ */
 public class HatEvent extends HiddenEvent {
     private final Rectangle triggerArea;
     private Goose hatGoose;
@@ -28,6 +31,11 @@ public class HatEvent extends HiddenEvent {
         this.triggerArea = triggerArea;
     }
 
+    /**
+     * Triggers the hat event.
+     * Spawns a goose wearing a hat and displays a message.
+     * @param student
+     */
     public void triggerEvent(Student student) {
         super.triggerEvent(student);
         Vector2 spawn = new Vector2(triggerArea.x + triggerArea.width, triggerArea.y + triggerArea.height);
@@ -37,6 +45,17 @@ public class HatEvent extends HiddenEvent {
     }
 
 
+    /**
+     * Updates every frame.
+     * Checks if a hat-wearing goose will drop its hat
+     * and if non-hat wearing geese will pick up hats.
+     * Also displays a message when the student loses the hat for the first time.
+     * @param dt
+     * @param elapsedTime
+     * @param student
+     * @param projectiles
+     * @param groundItems
+     */
     @Override
     public void update(
         float dt,
@@ -47,10 +66,12 @@ public class HatEvent extends HiddenEvent {
 
         super.update(dt, elapsedTime, student, projectiles, groundItems);
         Array<Goose> geese = gooseManager.getGeese();
+        // Displays a message first time student loses hat to geese
         if (student.hasSpecialItem(ItemType.HAT) && student.isStartled() && !lostHatThisGame) {
             lostHatThisGame = true;
             announce("The geese keep trying to steal your hat!\nYou'll have to get it back again.");
         }
+        // If hat is on a goose
         if (hatGoose != null) {
             if (hatGoose.willDropHat()) {
                 dropHat(groundItems);
@@ -58,6 +79,7 @@ public class HatEvent extends HiddenEvent {
                 hatGoose = null;
             }
         } else {
+            // If hat is not on a goose
             for (int idx = groundItems.size - 1; idx >= 0; --idx) {
                 Item item = groundItems.get(idx);
                 if (item.data.type == ItemType.HAT) {
@@ -77,12 +99,19 @@ public class HatEvent extends HiddenEvent {
         }
     }
 
+    /**
+     * For geese. Drops hat item at current position.
+     * @param groundItems
+     */
     private void dropHat(Array<Item> groundItems) {
         Item hat = new Item(ItemType.HAT);
         hat.setCentre(hatGoose.getCentre().cpy());
         groundItems.add(hat);
     }
 
+    /**
+     * Displays a message the first time it is called.
+     */
     public void hatInWater() {
         if (!hatInWaterThisGame) {
             hatInWaterThisGame = true;

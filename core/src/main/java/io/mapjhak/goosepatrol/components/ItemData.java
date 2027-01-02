@@ -100,7 +100,7 @@ public class ItemData {
             ItemType.SLICE_OF_BREAD,
             0.0f,
             true,
-            true,
+            false,
             0.8f,
             10.0f,
             20.0f,
@@ -145,12 +145,12 @@ public class ItemData {
             ItemType.LOAF_OF_BREAD,
             1.0f,
             true,
-            true,
+            false,
             0.5f,
             10.0f,
             20.0f,
             10.0f,
-            120.0f,
+            0.0f,
             0.0f,
             26.0f);
 

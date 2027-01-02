@@ -12,7 +12,6 @@ import io.mapjhak.goosepatrol.components.ItemType;
 import io.mapjhak.goosepatrol.components.ScoreData;
 import io.mapjhak.goosepatrol.components.SfxMusic;
 import io.mapjhak.goosepatrol.managers.GameSession;
-import io.mapjhak.goosepatrol.managers.GameWorld;
 import io.mapjhak.goosepatrol.managers.SessionStats;
 
 import java.util.Objects;
@@ -54,6 +53,9 @@ public class Student extends Entity {
 
     // pixels per second
     private static final float THROW_SPEED = 100.0f;
+
+    // Delay between drops of bread during bread frenzy
+    private final float BREAD_FRENZY_DELAY = 0.5f;
 
     // update the information to statistic of current session
     private final SessionStats sessionStats;
@@ -105,6 +107,9 @@ public class Student extends Entity {
     private boolean flusteredCheck = false;
 
     private boolean willLoseHat = false;
+
+    private float breadFrenzyTimer = 0.0f;
+    private int breadFrenzyAmountLeft = 0;
 
     /**
      * Creates this student with full sanity and starting items
@@ -182,11 +187,10 @@ public class Student extends Entity {
     }
 
     /**
-     * @return movement speed in px/s, reduced when sanity is low
+     * @return movement speed in px/s
      */
     public float getCurrentSpeed() {
-        float sanityRatio = sanity / MAX_SANITY;
-        return BASE_SPEED * MathUtils.lerp(MIN_SPEED_FACTOR, 1.0f, sanityRatio);
+        return BASE_SPEED;
     }
 
     // Sanity
@@ -368,6 +372,12 @@ public class Student extends Entity {
 
         item = inventory.takeItem(getSelectedSlot());
 
+        // Activates bread frenzy when using loaf of bread
+        if (item.data.type == ItemType.LOAF_OF_BREAD) {
+            activateBreadFrenzy(5);
+            return null;
+        }
+
         // reset animation timers
         throwTimer = 0.0f;
         walkTimer = 0.0f;
@@ -386,6 +396,12 @@ public class Student extends Entity {
         return projectile;
     }
 
+    /**
+     * Returns a thrown projectile of an item in a random direction at the point given.
+     * @param itemType The type of item to be thrown
+     * @param centre The point for the item to be thrown from
+     * @return Projectile
+     */
     public Projectile dropItemFromHere(ItemType itemType, Vector2 centre) {
         Item item = new Item(itemType);
 
@@ -394,9 +410,9 @@ public class Student extends Entity {
         // Projectile has a random rotation
         Random r = new Random();
         float randomRotation = r.nextFloat((float) Math.PI*2f);
-        item.setRotation(randomRotation);
 
         Projectile projectile = item.toProjectile(this, THROW_SPEED/2);
+        projectile.setRotation(randomRotation);
         SfxMusic.playSFX(SfxMusic.itemThrow, 0.3f);
 
         return projectile;
@@ -425,6 +441,35 @@ public class Student extends Entity {
         return true;
     }
 
+    /**
+     * Checks if bread is to be thrown due to bread frenzy
+     * Returns null if no bread is to be thrown
+     * @return Projectile of bread slice
+     */
+    public Projectile checkBreadFrenzy() {
+        if (breadFrenzyTimer <= 0) {
+            breadFrenzyTimer = BREAD_FRENZY_DELAY;
+            if (breadFrenzyAmountLeft > 0) {
+                breadFrenzyAmountLeft--;
+                return dropItemFromHere(ItemType.SLICE_OF_BREAD, getCentre());
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Activates bread frenzy with the desired amount of bread
+     * @param breadAmount The amount of bread to be thrown in the bread frenzy
+     */
+    public void activateBreadFrenzy(int breadAmount) {
+        breadFrenzyAmountLeft = breadAmount;
+    }
+
+    /**
+     * Takes away hat from the student and returns the dropped hat
+     * Decreases score from hat loss
+     * @return Hat projectile
+     */
     public Projectile loseHat() {
         inventory.removeSpecialItem(ItemType.HAT);
         willLoseHat = false;
@@ -483,6 +528,8 @@ public class Student extends Entity {
             SfxMusic.playSFX(SfxMusic.studentFluster, 0.5f);
         }
         flusteredCheck = flustered;
+
+        breadFrenzyTimer -= dt;
     }
 
     /**
