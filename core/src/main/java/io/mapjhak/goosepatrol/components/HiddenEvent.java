@@ -190,6 +190,7 @@ public class HiddenEvent {
             return false;
         }
 
+        SfxMusic.playSFX(SfxMusic.eventTrigger, 1.0f);
         triggered = true;
         hintStrength = 0f;
         message = initialMessage;
